@@ -1131,138 +1131,6 @@ pickPoolOnly: false,
         pad.appendChild(badCard);
       }
     }
-      if (state.pickModal) {
-        const bg = el('div', 'modal-bg');
-        bg.onclick = (e) => { if (e.target === bg) { state.pickModal = null; render(); } };
-        const sheet = el('div', 'modal-sheet');
-        sheet.appendChild(el('div', 'sheet-handle'));
-
-        if (state.pickModal.type === 'rank') {
-          const head = el('div', 'flex-between');
-          const t = el('div', '', 'Ранг для статистики');
-          t.style.cssText = 'font-size:20px;font-weight:800;';
-          head.appendChild(t);
-          const cls = el('button', 'pill circle-btn', '›');
-          cls.onclick = () => { state.pickModal = null; render(); };
-          head.appendChild(cls);
-          sheet.appendChild(head);
-
-          const sub = el('div', 'muted-sm', 'Советы и шансы считаем по матчам этого ранга');
-          sub.style.cssText = 'margin:6px 0 14px 0;font-size:13px;';
-          sheet.appendChild(sub);
-
-          PICK_RANKS.forEach(rk => {
-            const row = el('div', 'rank-opt-row');
-            const left = el('div', 'flex-gap12');
-            const med = imgEl(MEDAL_BASE + 'rank_icon_' + rk.medal + '.png');
-            med.style.cssText = 'width:40px;height:40px;object-fit:contain;';
-            left.appendChild(med);
-            const nm = el('b', '', rk.title);
-            nm.style.fontSize = '16px';
-            left.appendChild(nm);
-            row.appendChild(left);
-
-            if (state.pickRank === rk.id) {
-              const chk = el('span', '', '✓');
-              chk.style.cssText = 'color:#38bdf8;font-size:18px;font-weight:900;';
-              row.appendChild(chk);
-            }
-            row.onclick = () => { state.pickRank = rk.id; state.pickModal = null; render(); };
-            sheet.appendChild(row);
-          });
-
-          const closeBtn = el('button', 'btn-sheet-close', 'Свернуть');
-          closeBtn.onclick = () => { state.pickModal = null; render(); };
-          sheet.appendChild(closeBtn);
-        } else if (state.pickModal.type === 'hero') {
-          const target = state.pickModal.target;
-          const cnt = target === 'enemy' ? state.pickEnemies.length + ' из 5' : (target === 'ally' ? state.pickAllies.length + ' из 4' : '');
-          const head = el('div', 'flex-between');
-          const hLeft = el('div', 'flex-gap8');
-          const hTitle = el('b', '', target === 'enemy' ? 'Их команда' : (target === 'ally' ? 'Твоя команда' : 'Выбери своего героя'));
-          hTitle.style.fontSize = '20px';
-          hLeft.appendChild(hTitle);
-          if (cnt) hLeft.appendChild(el('span', 'muted-sm', cnt));
-          head.appendChild(hLeft);
-
-          const cls = el('button', 'pill circle-btn', '✕');
-          cls.onclick = () => { state.pickModal = null; render(); };
-          head.appendChild(cls);
-          sheet.appendChild(head);
-
-          const sub = el('div', 'muted-sm', 'Ищи как привык: по-русски или коротко');
-          sub.style.margin = '6px 0 10px 0';
-          sheet.appendChild(sub);
-
-          const inp = el('input', 'tier-search-input');
-          inp.id = 'pickHeroSearch';
-          inp.style.width = '100%';
-          inp.placeholder = '🔍 Имя героя: «войд», «пудж»';
-          inp.value = state.pickSearch;
-          inp.oninput = (e) => {
-            state.pickSearch = e.target.value;
-            const pos = e.target.selectionStart;
-            render();
-            const ni = document.getElementById('pickHeroSearch');
-            if (ni) { ni.focus(); ni.setSelectionRange(pos, pos); }
-          };
-          sheet.appendChild(inp);
-
-          const note = el('div', 'muted-sm', 'Тех, кто уже в драфте, не показываем.');
-          note.style.margin = '10px 0 4px 0';
-          sheet.appendChild(note);
-
-          const qRaw = (state.pickSearch || '').trim().toLowerCase();
-          const qMap = RU_HERO_SEARCH[qRaw] || qRaw;
-          const taken = new Set([
-            ...state.pickEnemies.map(x => x.id),
-            ...state.pickAllies.map(x => x.id),
-            ...(state.pickSelf ? [state.pickSelf.id] : [])
-          ]);
-
-          const grid = el('div', 'hero-pick-grid');
-          Object.values(state.heroes)
-            .map(h => ({
-              id: h.id,
-              name: h.localized_name || 'Hero',
-              raw: (h.name || '').replace('npc_dota_hero_', ''),
-              attr: h.primary_attr || 'default',
-              wr: ((h['7_win'] || 0) + (h['8_win'] || 0)) / Math.max(1, (h['7_pick'] || 0) + (h['8_pick'] || 0)) * 100
-            }))
-            .filter(h => h.raw && !taken.has(h.id))
-            .filter(h => !qMap || h.name.toLowerCase().includes(qMap))
-            .sort((a, b) => a.name.localeCompare(b.name))
-            .forEach(h => {
-              const cell = el('div', 'hp-grid-item');
-              cell.appendChild(imgEl(HERO_IMG + h.raw + '.png'));
-              cell.appendChild(el('div', '', h.name));
-              cell.onclick = () => {
-                if (target === 'enemy') {
-                  state.pickEnemies.push(h);
-                  if (!state.pickMatchupsCache[h.id]) {
-                    fetch(API_BASE + '/heroes/' + h.id + '/matchups')
-                      .then(r => r.json())
-                      .then(d => { state.pickMatchupsCache[h.id] = d; render(); })
-                      .catch(() => {});
-                  }
-                } else if (target === 'ally') {
-                  state.pickAllies.push(h);
-                } else {
-                  state.pickSelf = h;
-                }
-                state.pickModal = null;
-                render();
-              };
-              grid.appendChild(cell);
-            });
-          sheet.appendChild(grid);
-        }
-
-        bg.appendChild(sheet);
-        document.getElementById('modalRoot').appendChild(bg);
-        return;
-      }
-
       // 2. Раздел «Твои игры» (DEEP MATCH)
       if (state.matches.length) {
         const gZone = el('div', 'games-zone');
@@ -2621,6 +2489,139 @@ let ITEM_ID_MAP = null;
           if (state.inspectHero && state.inspectHero.id === h.id) renderModal();
         }
       } catch (e) {}
+      // Hero picker belongs to the shared modal renderer, not a duplicate buildPick function.
+      if (state.pickModal) {
+        const bg = el('div', 'modal-bg');
+        bg.onclick = (e) => { if (e.target === bg) { state.pickModal = null; render(); } };
+        const sheet = el('div', 'modal-sheet');
+        sheet.appendChild(el('div', 'sheet-handle'));
+
+        if (state.pickModal.type === 'rank') {
+          const head = el('div', 'flex-between');
+          const t = el('div', '', 'Ранг для статистики');
+          t.style.cssText = 'font-size:20px;font-weight:800;';
+          head.appendChild(t);
+          const cls = el('button', 'pill circle-btn', '›');
+          cls.onclick = () => { state.pickModal = null; render(); };
+          head.appendChild(cls);
+          sheet.appendChild(head);
+
+          const sub = el('div', 'muted-sm', 'Советы и шансы считаем по матчам этого ранга');
+          sub.style.cssText = 'margin:6px 0 14px 0;font-size:13px;';
+          sheet.appendChild(sub);
+
+          PICK_RANKS.forEach(rk => {
+            const row = el('div', 'rank-opt-row');
+            const left = el('div', 'flex-gap12');
+            const med = imgEl(MEDAL_BASE + 'rank_icon_' + rk.medal + '.png');
+            med.style.cssText = 'width:40px;height:40px;object-fit:contain;';
+            left.appendChild(med);
+            const nm = el('b', '', rk.title);
+            nm.style.fontSize = '16px';
+            left.appendChild(nm);
+            row.appendChild(left);
+
+            if (state.pickRank === rk.id) {
+              const chk = el('span', '', '✓');
+              chk.style.cssText = 'color:#38bdf8;font-size:18px;font-weight:900;';
+              row.appendChild(chk);
+            }
+            row.onclick = () => { state.pickRank = rk.id; state.pickModal = null; render(); };
+            sheet.appendChild(row);
+          });
+
+          const closeBtn = el('button', 'btn-sheet-close', 'Свернуть');
+          closeBtn.onclick = () => { state.pickModal = null; render(); };
+          sheet.appendChild(closeBtn);
+        } else if (state.pickModal.type === 'hero') {
+          const target = state.pickModal.target;
+          const cnt = target === 'enemy' ? state.pickEnemies.length + ' из 5' : (target === 'ally' ? state.pickAllies.length + ' из 4' : '');
+          const head = el('div', 'flex-between');
+          const hLeft = el('div', 'flex-gap8');
+          const hTitle = el('b', '', target === 'enemy' ? 'Их команда' : (target === 'ally' ? 'Твоя команда' : 'Выбери своего героя'));
+          hTitle.style.fontSize = '20px';
+          hLeft.appendChild(hTitle);
+          if (cnt) hLeft.appendChild(el('span', 'muted-sm', cnt));
+          head.appendChild(hLeft);
+
+          const cls = el('button', 'pill circle-btn', '✕');
+          cls.onclick = () => { state.pickModal = null; render(); };
+          head.appendChild(cls);
+          sheet.appendChild(head);
+
+          const sub = el('div', 'muted-sm', 'Ищи как привык: по-русски или коротко');
+          sub.style.margin = '6px 0 10px 0';
+          sheet.appendChild(sub);
+
+          const inp = el('input', 'tier-search-input');
+          inp.id = 'pickHeroSearch';
+          inp.style.width = '100%';
+          inp.placeholder = '🔍 Имя героя: «войд», «пудж»';
+          inp.value = state.pickSearch;
+          inp.oninput = (e) => {
+            state.pickSearch = e.target.value;
+            const pos = e.target.selectionStart;
+            render();
+            const ni = document.getElementById('pickHeroSearch');
+            if (ni) { ni.focus(); ni.setSelectionRange(pos, pos); }
+          };
+          sheet.appendChild(inp);
+
+          const note = el('div', 'muted-sm', 'Тех, кто уже в драфте, не показываем.');
+          note.style.margin = '10px 0 4px 0';
+          sheet.appendChild(note);
+
+          const qRaw = (state.pickSearch || '').trim().toLowerCase();
+          const qMap = RU_HERO_SEARCH[qRaw] || qRaw;
+          const taken = new Set([
+            ...state.pickEnemies.map(x => x.id),
+            ...state.pickAllies.map(x => x.id),
+            ...(state.pickSelf ? [state.pickSelf.id] : [])
+          ]);
+
+          const grid = el('div', 'hero-pick-grid');
+          Object.values(state.heroes)
+            .map(h => ({
+              id: h.id,
+              name: h.localized_name || 'Hero',
+              raw: (h.name || '').replace('npc_dota_hero_', ''),
+              attr: h.primary_attr || 'default',
+              wr: ((h['7_win'] || 0) + (h['8_win'] || 0)) / Math.max(1, (h['7_pick'] || 0) + (h['8_pick'] || 0)) * 100
+            }))
+            .filter(h => h.raw && !taken.has(h.id))
+            .filter(h => !qMap || h.name.toLowerCase().includes(qMap))
+            .sort((a, b) => a.name.localeCompare(b.name))
+            .forEach(h => {
+              const cell = el('div', 'hp-grid-item');
+              cell.appendChild(imgEl(HERO_IMG + h.raw + '.png'));
+              cell.appendChild(el('div', '', h.name));
+              cell.onclick = () => {
+                if (target === 'enemy') {
+                  state.pickEnemies.push(h);
+                  if (!state.pickMatchupsCache[h.id]) {
+                    fetch(API_BASE + '/heroes/' + h.id + '/matchups')
+                      .then(r => r.json())
+                      .then(d => { state.pickMatchupsCache[h.id] = d; render(); })
+                      .catch(() => {});
+                  }
+                } else if (target === 'ally') {
+                  state.pickAllies.push(h);
+                } else {
+                  state.pickSelf = h;
+                }
+                state.pickModal = null;
+                render();
+              };
+              grid.appendChild(cell);
+            });
+          sheet.appendChild(grid);
+        }
+
+        bg.appendChild(sheet);
+        document.getElementById('modalRoot').appendChild(bg);
+        return;
+      }
+
     }
     /* =========================================================================
        МОДУЛЬ 8: НИЖНЕЕ МЕНЮ, РЕНДЕР И ЗАГРУЗКА ДАННЫХ ИЗ OPENDOTA
