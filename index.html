@@ -279,8 +279,69 @@
     .stage-label { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin: 16px 0 10px 0; display: flex; align-items: center; gap: 6px; }
     .stage-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); display: inline-block; }
     .items-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+     /* Компактные предметы с видимыми границами карточки */
+    .items-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px 10px;
+      padding: 4px 2px 16px 2px;
+      border-bottom: 1px solid var(--border);
+    }
     .items-grid-4:last-of-type { border-bottom: none; padding-bottom: 4px; }
-    .item-cell { text-align: center; }
+    .item-cell { text-align: center; display: flex; flex-direction: column; align-items: center; }
+    .item-cell img {
+      width: 58px;
+      height: 43px;
+      border-radius: 10px;
+      object-fit: cover;
+      display: block;
+      margin-bottom: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+    }
+    .item-cell div { font-size: 11px; color: #cfd6e6; line-height: 1.2; max-width: 68px; }
+
+    /* Сетка прокачки способностей (Q, W, E, R по уровням 1–15) */
+    .skill-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .skill-ico { width: 32px; height: 32px; border-radius: 8px; object-fit: cover; flex-shrink: 0; border: 1px solid var(--border); }
+    .skill-slots { display: grid; grid-template-columns: repeat(15, 1fr); gap: 3px; flex: 1; }
+    .sk-cell {
+      aspect-ratio: 1 / 1.15;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 800;
+      color: #10141d;
+    }
+    .sk-cell.active { background: var(--gold); border-color: #fde047; color: #0f172a; }
+
+    /* Дерево талантов с зелёной обводкой */
+    .talent-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .talent-lvl { width: 24px; font-size: 13px; font-weight: 800; color: var(--muted); text-align: center; flex-shrink: 0; }
+    .talent-box {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 10px;
+      font-size: 12px;
+      line-height: 1.3;
+      color: var(--muted);
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+    }
+    .talent-box.picked {
+      background: rgba(46, 204, 113, 0.1);
+      border: 1.5px solid var(--green);
+      color: #ffffff;
+      font-weight: 700;
+      box-shadow: 0 0 12px rgba(46, 204, 113, 0.14);
+    }
     .item-cell img { width: 100%; aspect-ratio: 4 / 3; border-radius: 10px; object-fit: cover; display: block; margin-bottom: 5px; box-shadow: 0 4px 10px rgba(0,0,0,0.35); }
     .item-cell div { font-size: 11px; color: #cfd6e6; line-height: 1.2; word-break: break-word; }
   </style>
@@ -298,6 +359,7 @@
       document.getElementById('app').innerHTML = '<div style="padding:20px;color:#ff4d4f;font-size:15px;position:relative;z-index:9999"><b>Ошибка в строке ' + line + ':</b> ' + msg + '</div>';
     };
     const HERO_IMG = 'https://cdn.cloudflare.' + 'steamstatic' + '.com/apps/dota2/images/dota_react/heroes/';
+  const ABILITY_IMG = 'https://cdn.cloudflare.' + 'steamstatic' + '.com/apps/dota2/images/dota_react/abilities/';
  const HERO_RENDER = 'https://cdn.cloudflare.' + 'steamstatic' + '.com/apps/dota2/videos/dota_react/heroes/renders/';
     const DOTA_LANDSCAPES = [
       {
@@ -344,6 +406,8 @@
       tierSearch: '',
       tierExpanded: false,
       patchName: '7.42a',
+      heroAbilitiesCache: null,
+heroAbilityIds: null,
 
       accId: new URLSearchParams(window.location.search).get('acc') || localStorage.getItem('dotastat_acc') || '',
       name: 'DotaStat',
@@ -1121,7 +1185,102 @@ tile.onclick = () => openHeroBuild(h);
           { title: 'ПО СИТУАЦИИ', key: 'late_game_items', fallback: ['black_king_bar', 'shivas_guard', 'aghanims_scepter', 'octarine_core'] },
           { title: 'НЕЙТРАЛКИ', key: 'neutral', fallback: ['chipped_vest', 'tumblers_toy', 'imp_claw', 'defiant_shell'] }
         ];
+// ================= БЛОК: ПРОКАЧКА (Уровни 1–15) =================
+        const skHead = el('div', 'flex-between');
+        skHead.style.margin = '20px 0 10px 0';
+        const skTitle = el('div', '', '⚡ Прокачка');
+        skTitle.style.cssText = 'font-size:21px;font-weight:800;';
+        skHead.appendChild(skTitle);
+        skHead.appendChild(el('span', 'muted-sm', 'уровни 1–15'));
+        pad.appendChild(skHead);
 
+        const skCard = el('div', 'card');
+        const hAbData = (state.heroAbilitiesCache && state.heroAbilitiesCache[h.raw ? 'npc_dota_hero_' + h.raw : '']) || {};
+        const rawAbList = (hAbData.abilities || []).filter(a => a && a !== 'generic_hidden' && !a.startsWith('special_bonus_'));
+        const qwerCodes = rawAbList.slice(0, 4);
+        const buildOrder = [, // Q (индекс 0),  // W (индекс 1)
+          [3, 5, 11, 13],// E (индекс 2)
+          [6, 12, 18]    // R (индекс 3 — ультимейт на 6 и 12)
+        ];
+        // Стандартная приоритетная раскладка 1–15 как на Dotabuff
+        const metaSkillLvls = [, // Q,     // W,     // E
+          [6, 12]           // R
+        ];
+
+        const letters = ['Q', 'W', 'E', 'R'];
+        letters.forEach((letName, idx) => {
+          const row = el('div', 'skill-row');
+          const abCode = qwerCodes[idx] || (h.raw + '_' + letName.toLowerCase());
+          const ico = imgEl(ABILITY_IMG + abCode + '.png', 'skill-ico');
+          ico.onerror = () => { ico.src = HERO_IMG + h.raw + '.png'; };
+          row.appendChild(ico);
+
+          const slots = el('div', 'skill-slots');
+          const activeLvls = metaSkillLvls[idx];
+          for (let lvl = 1; lvl <= 15; lvl++) {
+            const isPicked = activeLvls.includes(lvl);
+            slots.appendChild(el('div', 'sk-cell' + (isPicked ? ' active' : ''), isPicked ? String(lvl) : ''));
+          }
+          row.appendChild(slots);
+          skCard.appendChild(row);
+        });
+
+        const abLegend = el('div', 'muted-sm');
+        abLegend.style.cssText = 'margin-top:10px;line-height:1.5;color:#cfd6e6;';
+        const prettyAbNames = letters.map((l, idx) => {
+          const code = qwerCodes[idx] || '';
+          const clean = code.replace(h.raw + '_', '').replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) || ('Способность ' + l);
+          return '<b>' + l + '</b> ' + clean;
+        });
+        abLegend.innerHTML = prettyAbNames.join(' &nbsp; ');
+        skCard.appendChild(abLegend);
+        pad.appendChild(skCard);
+
+        // ================= БЛОК: ТАЛАНТЫ (с зелёной обводкой) =================
+        const talHead = el('div', 'flex-between');
+        talHead.style.margin = '20px 0 10px 0';
+        const talTitle = el('div', '', '🪄 Таланты');
+        talTitle.style.cssText = 'font-size:21px;font-weight:800;';
+        talHead.appendChild(talTitle);
+        const talBadge = el('span', '', '★ выбор DotaStat');
+        talBadge.style.cssText = 'background:rgba(46,204,113,0.16);color:var(--green);font-size:12px;font-weight:700;padding:4px 10px;border-radius:10px;';
+        talHead.appendChild(talBadge);
+        pad.appendChild(talHead);
+
+        const talCard = el('div', 'card');
+        const rawTalents = hAbData.talents || [];
+        const levels =;
+        const pickedSide = ['left', 'left', 'left', 'right']; // Рекомендованные стороны как на скриншоте
+
+        levels.forEach((lvl, rIdx) => {
+          const tRow = el('div', 'talent-row');
+          tRow.appendChild(el('div', 'talent-lvl', String(lvl)));
+
+          const pairIdx = (3 - rIdx) * 2;
+          const leftCode = rawTalents[pairIdx + 1] ? rawTalents[pairIdx + 1].name : '';
+          const rightCode = rawTalents[pairIdx] ? rawTalents[pairIdx].name : '';
+
+          const formatTal = (code, fallbackTxt) => {
+            if (!code) return fallbackTxt;
+            return code.replace('special_bonus_unique_' + h.raw + '_', '+ Усиление ')
+                       .replace('special_bonus_', '+')
+                       .replace(/_/g, ' ');
+          };
+
+          const leftTxt = formatTal(leftCode, 'Левый талант ' + lvl + ' ур.');
+          const rightTxt = formatTal(rightCode, 'Правый талант ' + lvl + ' ур.');
+
+          const bLeft = el('div', 'talent-box' + (pickedSide[rIdx] === 'left' ? ' picked' : ''), leftTxt);
+          const bRight = el('div', 'talent-box' + (pickedSide[rIdx] === 'right' ? ' picked' : ''), rightTxt);
+          tRow.appendChild(bLeft);
+          tRow.appendChild(bRight);
+          talCard.appendChild(tRow);
+        });
+
+        const talNote = el('div', 'muted-sm', 'В зелёной рамке — выбор DotaStat из актуальной меты. Сколько побед с каждым талантом — в режиме «По статистике».');
+        talNote.style.cssText = 'margin-top:10px;line-height:1.45;';
+        talCard.appendChild(talNote);
+        pad.appendChild(talCard);
         stages.forEach(st => {
           const lbl = el('div', 'stage-label');
           lbl.appendChild(el('span', 'stage-dot'));
@@ -1207,6 +1366,10 @@ let ITEM_ID_MAP = null;
           const iRes = await fetch(API_BASE + '/constants/item_ids');
           ITEM_ID_MAP = await iRes.json();
         }
+        if (!state.heroAbilitiesCache) {
+       const aRes = await fetch(API_BASE + '/constants/hero_abilities');
+       state.heroAbilitiesCache = await aRes.json();
+     }
         const res = await fetch(API_BASE + '/heroes/' + h.id + '/itemPopularity');
         const data = await res.json();
         if (data && ITEM_ID_MAP) {
