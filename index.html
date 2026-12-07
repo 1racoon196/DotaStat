@@ -633,7 +633,16 @@ giftCard.appendChild(imgEl(HERO_IMG + 'void_spirit.png', 'card-bg-art'));
       /* =========================================================================
        МОДУЛЬ 6.5: ВКЛАДКА «ТИР-ЛИСТ» (точно по скриншоту)
        ========================================================================= */
-           const RU_HERO_SEARCH = {
+      const ROLES_TABS = [
+      { id: 'all', name: 'Любая', ico: '⊞' },
+      { id: 'Carry', name: 'Керри', ico: '⚔️' },
+      { id: 'Mid', name: 'Мид', ico: '🏹' },
+      { id: 'Durable', name: 'Оффлейн', ico: '🛡️' },
+      { id: 'Support', name: 'Поз 4', ico: '🔥' },
+      { id: 'Disabler', name: 'Поз 5', ico: '✨' }
+    ];
+        
+  const RU_HERO_SEARCH = {
       'войд': 'faceless void', 'пудж': 'pudge', 'инвокер': 'invoker', 'антимаг': 'anti-mage',
       'сф': 'shadow fiend', 'акс': 'axe', 'фантомка': 'phantom assassin', 'джаггер': 'juggernaut',
       'лина': 'lina', 'цм': 'crystal maiden', 'зевс': 'zeus', 'снайпер': 'sniper',
