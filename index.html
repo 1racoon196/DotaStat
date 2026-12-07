@@ -230,6 +230,33 @@
       mask-image: linear-gradient(180deg, rgba(0,0,0,0.95) 25%, rgba(0,0,0,0.45) 70%, transparent 100%);
       -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0.95) 25%, rgba(0,0,0,0.45) 70%, transparent 100%);
     }
+     /* Полноэкранная страница героя (как Abaddon на скриншотах) */
+    .hero-page {
+      position: fixed; inset: 0; background: var(--bg); z-index: 9500;
+      overflow-y: auto; padding-bottom: 105px;
+      animation: tabFadeIn 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .hp-banner {
+      position: relative; padding: 16px 16px 12px 16px; min-height: 280px;
+      background: linear-gradient(180deg, rgba(38, 26, 52, 0.78) 0%, rgba(16, 20, 29, 0.96) 84%, var(--bg) 100%);
+      overflow: hidden;
+    }
+    .hp-art {
+      position: absolute; top: 0; right: -25px; width: 88%; height: 300px;
+      object-fit: cover; opacity: 0.52; pointer-events: none; z-index: 1;
+      mask-image: radial-gradient(circle at 68% 40%, black 26%, transparent 74%);
+      -webkit-mask-image: radial-gradient(circle at 68% 40%, black 26%, transparent 74%);
+    }
+    .hp-title { font-size: 38px; font-weight: 900; letter-spacing: -0.6px; margin: 10px 0 8px 0; position: relative; z-index: 2; }
+    .badge-tier-s { background: rgba(255,255,255,0.12); color: #fff; font-size: 13px; font-weight: 800; padding: 5px 11px; border-radius: 10px; }
+    .badge-wr-blue { background: rgba(71, 139, 230, 0.22); color: #60a5fa; font-size: 13px; font-weight: 800; padding: 5px 12px; border-radius: 10px; }
+    .stage-label { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin: 16px 0 10px 0; display: flex; align-items: center; gap: 6px; }
+    .stage-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); display: inline-block; }
+    .items-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .items-grid-4:last-of-type { border-bottom: none; padding-bottom: 4px; }
+    .item-cell { text-align: center; }
+    .item-cell img { width: 100%; aspect-ratio: 4 / 3; border-radius: 10px; object-fit: cover; display: block; margin-bottom: 5px; box-shadow: 0 4px 10px rgba(0,0,0,0.35); }
+    .item-cell div { font-size: 11px; color: #cfd6e6; line-height: 1.2; word-break: break-word; }
   </style>
 </head>
 <body>
@@ -284,7 +311,10 @@
       heroes: {},
       matches: [],
       showAllMatches: false,
-      inspectMatch: null
+     inspectMatch: null,
+      inspectHero: null,
+      heroBuildTab: 'svit',
+      heroItemsCache: {}
     };
 if (state.accId) localStorage.setItem('dotastat_acc', state.accId);
 
@@ -858,6 +888,8 @@ giftCard.appendChild(imgEl(HERO_IMG + 'void_spirit.png', 'card-bg-art'));
       sPlusTop3.forEach(h => {
         const tile = el('div', 'hero-tile');
         tile.style.position = 'relative';
+        tile.style.cursor = 'pointer';
+tile.onclick = () => openHeroBuild(h);
         tile.appendChild(el('span', 'tile-badge', '★ ТОП'));
         tile.appendChild(imgEl(HERO_IMG + h.raw + '.png', 'h-pic'));
         const b = el('div', 'tile-body');
@@ -876,6 +908,7 @@ giftCard.appendChild(imgEl(HERO_IMG + 'void_spirit.png', 'card-bg-art'));
         const card = el('div', 'tier-list-card');
         arr.forEach(h => {
           const row = el('div', 'tier-row');
+          row.onclick = () => openHeroBuild(h);
           const left = el('div', 'flex-gap12');
           left.appendChild(imgEl(HERO_IMG + h.raw + '.png', 'tier-ava'));
           const inf = el('div');
@@ -933,6 +966,139 @@ giftCard.appendChild(imgEl(HERO_IMG + 'void_spirit.png', 'card-bg-art'));
     function renderModal() {
       const mRoot = document.getElementById('modalRoot');
       mRoot.innerHTML = '';
+       if (state.inspectHero) {
+        const h = state.inspectHero;
+        const page = el('div', 'hero-page');
+
+        const banner = el('div', 'hp-banner');
+        banner.appendChild(imgEl(HERO_IMG + h.raw + '.png', 'hp-art'));
+
+        // Верхняя панель (кнопка Назад для браузера + кнопка Поделиться справа)
+        const topBar = el('div', 'flex-between');
+        topBar.style.cssText = 'position:relative;z-index:2;margin-bottom:18px;';
+        const backBtn = el('button', 'pill', '← К списку');
+        backBtn.onclick = () => { state.inspectHero = null; render(); };
+        topBar.appendChild(backBtn);
+
+        const shareBtn = el('button', 'pill circle-btn');
+        shareBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>';
+        topBar.appendChild(shareBtn);
+        banner.appendChild(topBar);
+
+        // Плашка позиции с SVG-иконкой
+        const posList = getCleanPositions(h.name);
+        const mainPos = posList[0] || 'Оффлейн';
+        const posPill = el('div', 'pill');
+        posPill.style.cssText = 'position:relative;z-index:2;gap:6px;';
+        posPill.appendChild(el('span', 'muted-sm', 'Позиция:'));
+        const pIc = el('span', 'inline-role-svg');
+        pIc.innerHTML = ROLE_SVGS[getSvgKeyByPos(mainPos)];
+        posPill.appendChild(pIc);
+        posPill.appendChild(el('span', '', mainPos + ' ⌄'));
+        banner.appendChild(posPill);
+
+        // Имя героя
+        banner.appendChild(el('div', 'hp-title', h.name));
+
+        // Бейджи S тир + % побед
+        const badges = el('div', 'flex-gap8');
+        badges.style.cssText = 'position:relative;z-index:2;margin-bottom:8px;';
+        const tierSpan = el('span', 'badge-tier-s', '');
+        const sLetter = el('b', '', h.wr >= 53.5 ? 'S+' : 'S');
+        sLetter.style.color = '#ef4444';
+        tierSpan.appendChild(sLetter);
+        tierSpan.appendChild(el('span', '', ' тир'));
+        badges.appendChild(tierSpan);
+        badges.appendChild(el('span', 'badge-wr-blue', h.wr.toFixed(1).replace('.', ',') + ' % побед'));
+        banner.appendChild(badges);
+
+        const sub = el('div', 'muted-sm', 'OpenDota • за 7 дней • тир DotaStat • патч ' + (state.patchName || '7.42a'));
+        sub.style.cssText = 'position:relative;z-index:2;';
+        banner.appendChild(sub);
+
+        // Переключатель Сборка DotaStat / По статистике
+        const seg = el('div', 'seg-control');
+        const b1 = el('button', 'seg-btn' + (state.heroBuildTab === 'svit' ? ' active' : ''), '⭐ Сборка DotaStat');
+        b1.onclick = () => { state.heroBuildTab = 'svit'; renderModal(); };
+        const b2 = el('button', 'seg-btn' + (state.heroBuildTab === 'stat' ? ' active' : ''), '● По статистике');
+        b2.onclick = () => { state.heroBuildTab = 'stat'; renderModal(); };
+        seg.appendChild(b1); seg.appendChild(b2);
+        banner.appendChild(seg);
+
+        const goldNote = el('div', '', '★ Предметы, прокачка и таланты — из актуальной меты патча ' + (state.patchName || '7.42a'));
+        goldNote.style.cssText = 'font-size:12px;color:var(--gold);position:relative;z-index:2;margin-top:4px;';
+        banner.appendChild(goldNote);
+
+        page.appendChild(banner);
+
+        const pad = el('div', 'pad');
+
+        // Карточка Изменения в патче
+        const patchCard = el('div', 'card flex-between');
+        const pL = el('div', 'flex-gap12');
+        const pIco = el('div', '', '📰'); pIco.style.fontSize = '24px';
+        pL.appendChild(pIco);
+        const pT = el('div');
+        pT.appendChild(el('b', '', 'Изменения в ' + (state.patchName || '7.42a')));
+        pT.appendChild(el('div', 'muted-sm', 'Героя правили, проверь актуальный билд'));
+        pL.appendChild(pT);
+        patchCard.appendChild(pL);
+        const pEdit = el('span', '', '2 правки ⌄');
+        pEdit.style.cssText = 'color:var(--gold);font-size:12px;font-weight:700;white-space:nowrap;';
+        patchCard.appendChild(pEdit);
+        pad.appendChild(patchCard);
+
+        // Заголовок Предметы + позиция справа
+        const itHead = el('div', 'flex-between');
+        itHead.style.margin = '18px 0 10px 0';
+        const itHLeft = el('div', '', '🛒 Предметы');
+        itHLeft.style.cssText = 'font-size:21px;font-weight:800;';
+        itHead.appendChild(itHLeft);
+        itHead.appendChild(el('span', 'muted-sm', mainPos));
+        pad.appendChild(itHead);
+
+        // Общая карточка с 5 стадиями предметов (как на 2-м и 3-м скриншотах)
+        const itemsCard = el('div', 'card');
+        const pop = state.heroItemsCache[h.id];
+        const stages = [
+          { title: 'НАЧАЛЬНЫЕ ПРЕДМЕТЫ', key: 'start_game_items', fallback: ['tango', 'circlet', 'branches', 'quelling_blade'] },
+          { title: 'РАННЯЯ ИГРА', key: 'early_game_items', fallback: ['phase_boots', 'magic_wand', 'bracer', 'null_talisman'] },
+          { title: 'ОСНОВНЫЕ ПРЕДМЕТЫ', key: 'mid_game_items', fallback: META_BUILDS[h.attr] || META_BUILDS.default },
+          { title: 'ПО СИТУАЦИИ', key: 'late_game_items', fallback: ['black_king_bar', 'shivas_guard', 'aghanims_scepter', 'octarine_core'] },
+          { title: 'НЕЙТРАЛКИ', key: 'neutral', fallback: ['chipped_vest', 'tumblers_toy', 'imp_claw', 'defiant_shell'] }
+        ];
+
+        stages.forEach(st => {
+          const lbl = el('div', 'stage-label');
+          lbl.appendChild(el('span', 'stage-dot'));
+          lbl.appendChild(el('span', '', st.title));
+          itemsCard.appendChild(lbl);
+
+          const grid = el('div', 'items-grid-4');
+          const arr = (pop && pop[st.key] && pop[st.key].length) ? pop[st.key].slice(0, 8) : st.fallback;
+          arr.forEach(itCode => {
+            const cell = el('div', 'item-cell');
+            cell.appendChild(imgEl(ITEM_IMG + itCode + '.png'));
+            const prettyName = itCode.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+            cell.appendChild(el('div', '', prettyName));
+            grid.appendChild(cell);
+          });
+          itemsCard.appendChild(grid);
+        });
+        pad.appendChild(itemsCard);
+
+        // Ссылка Открыть гайд в Steam
+        const steamLink = el('div', '', '((o)) Открыть гайд в Steam ↗');
+        steamLink.style.cssText = 'text-align:center;color:#60a5fa;font-size:13px;font-weight:700;padding:8px 0 18px 0;cursor:pointer;';
+        steamLink.onclick = () => {
+          window.open('https://steamcommunity.com', '_blank');
+        };
+        pad.appendChild(steamLink);
+
+        page.appendChild(pad);
+        mRoot.appendChild(page);
+        return;
+       }
       if (!state.inspectMatch) return;
 
       const bg = el('div', 'modal-bg');
@@ -977,7 +1143,33 @@ giftCard.appendChild(imgEl(HERO_IMG + 'void_spirit.png', 'card-bg-art'));
       bg.appendChild(sheet);
       mRoot.appendChild(bg);
     }
-
+let ITEM_ID_MAP = null;
+    async function openHeroBuild(h) {
+      state.inspectHero = h;
+      render();
+      if (state.heroItemsCache[h.id]) return;
+      try {
+        if (!ITEM_ID_MAP) {
+          const iRes = await fetch(API_BASE + '/constants/item_ids');
+          ITEM_ID_MAP = await iRes.json();
+        }
+        const res = await fetch(API_BASE + '/heroes/' + h.id + '/itemPopularity');
+        const data = await res.json();
+        if (data && ITEM_ID_MAP) {
+          const parsed = {};
+          ['start_game_items', 'early_game_items', 'mid_game_items', 'late_game_items'].forEach(stage => {
+            if (data[stage]) {
+              parsed[stage] = Object.entries(data[stage])
+                .sort((a, b) => b[1] - a[1])
+                .map(([id]) => ITEM_ID_MAP[id])
+                .filter(name => name && !name.startsWith('recipe_'));
+            }
+          });
+          state.heroItemsCache[h.id] = parsed;
+          if (state.inspectHero && state.inspectHero.id === h.id) renderModal();
+        }
+      } catch (e) {}
+    }
     /* =========================================================================
        МОДУЛЬ 8: НИЖНЕЕ МЕНЮ, РЕНДЕР И ЗАГРУЗКА ДАННЫХ ИЗ OPENDOTA
        ========================================================================= */
@@ -1010,7 +1202,8 @@ giftCard.appendChild(imgEl(HERO_IMG + 'void_spirit.png', 'card-bg-art'));
       // Нативная кнопка «Назад» (←) в шапке Telegram (как на референсе)
     if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.BackButton) {
       const bb = window.Telegram.WebApp.BackButton;
-      if (state.tab !== 'home') {
+      if (state.tab !== 'home' || state.inspectHero) {
+
         bb.show();
       } else {
         bb.hide();
@@ -1078,29 +1271,29 @@ giftCard.appendChild(imgEl(HERO_IMG + 'void_spirit.png', 'card-bg-art'));
       render();
     }
 
-    const tgScript = document.createElement('script');
+        const tgScript = document.createElement('script');
     tgScript.src = 'https://telegram' + '.org/js/telegram-web-app.js';
     tgScript.onload = () => {
       if (window.Telegram && window.Telegram.WebApp) {
-        window.Telegram.WebApp.ready();
-        window.Telegram.WebApp.expand();
+        const tg = window.Telegram.WebApp;
+        tg.ready();
+        tg.expand();
+        if (tg.BackButton) {
+          tg.BackButton.onClick(() => {
+            if (state.inspectHero) {
+              state.inspectHero = null;
+              render();
+            } else {
+              state.tab = 'home';
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+              render();
+            }
+          });
+        }
       }
     };
     document.head.appendChild(tgScript);
- tgScript.onload = () => {
-    if (window.Telegram && window.Telegram.WebApp) {
-      const tg = window.Telegram.WebApp;
-      tg.ready();
-      tg.expand();
-      if (tg.BackButton) {
-        tg.BackButton.onClick(() => {
-          state.tab = 'home';
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-          render();
-        });
-      }
-    }
-  };
+
     render();
     loadAllData();
   </script>
