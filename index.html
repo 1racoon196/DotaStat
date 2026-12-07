@@ -41,7 +41,40 @@
         radial-gradient(circle at 80% 50%, rgba(46, 74, 138, 0.24) 0%, transparent 60%),
         radial-gradient(circle at 20% 85%, rgba(56, 88, 152, 0.28) 0%, transparent 60%);
       background-attachment: fixed;
+    }  
+    /* Глобальный фоновый слой Ringmaster с эффектом дымки */
+    .global-ringmaster {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 62vh;
+      object-fit: cover;
+      object-position: center 15%;
+      opacity: 0.24;
+      pointer-events: none;
+      z-index: 0;
+      filter: contrast(1.15) saturate(1.2);
+      mask-image: linear-gradient(180deg, rgba(0,0,0,0.95) 20%, rgba(0,0,0,0.4) 65%, transparent 100%);
+      -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0.95) 20%, rgba(0,0,0,0.4) 65%, transparent 100%);
     }
+
+    /* Внутренний арт справа внутри карточек (как в Пати, Гайде, Подарке) */
+    .card-bg-art {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 65%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.22;
+      pointer-events: none;
+      z-index: 0;
+      mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.85) 55%, black 100%);
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.85) 55%, black 100%);
+    }
+    .widget-box, .card { overflow: hidden; }
+
     /* =========================================================================
        МОДУЛЬ 2: СТИЛИ ВЕРХНЕЙ ШАПКИ, РАНГА И БАННЕРА
        ========================================================================= */
@@ -344,6 +377,8 @@
        МОДУЛЬ 6: НИЖНЯЯ ЧАСТЬ «ГЛАВНОЙ» (Твои игры + Виджеты 2x2 + Турниры)
        ========================================================================= */
     function buildHomeBottom(pad, wr, favHero, top3) {
+      wParty.style.background = 'linear-gradient(135deg, rgba(24,38,34,0.92), rgba(20,28,36,0.96))';
+wParty.appendChild(imgEl(HERO_IMG + 'earth_spirit.png', 'card-bg-art'));
       // 1. Верхняя пара карточек (Онлайн и Связки)
       const topPair = el('div', 'grid-2');
 
@@ -473,6 +508,8 @@
 
       const gHero = top3[0] || { name: 'Abaddon', raw: 'abaddon' };
       const wGuide = el('div', 'widget-box');
+      wGuide.style.background = 'linear-gradient(135deg, rgba(44,38,26,0.92), rgba(24,28,38,0.96))';
+wGuide.appendChild(imgEl(HERO_IMG + 'monkey_king.png', 'card-bg-art'));
       const wgH = el('div', 'flex-between');
       wgH.appendChild(el('b', '', '📚 Гайд дня'));
       wgH.appendChild(el('span', 'muted-sm', '›'));
@@ -491,6 +528,8 @@
 
       // 4. Нижние карточки (Итоги 2026, Подарок PRO, Турнир, Ландшафты)
       const yCard = el('div', 'card');
+      yCard.style.background = 'linear-gradient(135deg, rgba(46,42,28,0.9), rgba(24,30,44,0.95))';
+yCard.appendChild(imgEl(HERO_IMG + 'dawnbreaker.png', 'card-bg-art'));
       const yHead = el('div', 'card-head');
       yHead.appendChild(el('div', '', '📅 Твой 2026 в Доте'));
       yHead.appendChild(el('span', 'arrow', '›'));
@@ -499,6 +538,8 @@
       pad.appendChild(yCard);
 
       const giftCard = el('div', 'card');
+      giftCard.style.background = 'linear-gradient(135deg, rgba(42,30,56,0.9), rgba(24,30,44,0.95))';
+giftCard.appendChild(imgEl(HERO_IMG + 'void_spirit.png', 'card-bg-art'));
       const gHead = el('div', 'card-head');
       gHead.appendChild(el('div', '', '🎁 Подари PRO другу'));
       gHead.appendChild(el('span', 'arrow', '›'));
@@ -520,6 +561,7 @@
       pad.appendChild(tourCard);
 
       const landCard = el('div', 'card flex-between');
+      landCard.appendChild(imgEl(HERO_IMG + 'treant.png', 'card-bg-art'));
       const lLeft = el('div');
       lLeft.appendChild(el('b', '', '🗺️ Ландшафты'));
       lLeft.appendChild(el('div', 'muted-sm', 'Карты TI и Dota+ пришлём в чат'));
@@ -613,8 +655,10 @@
       const favRaw = (favHero.name || '').replace('npc_dota_hero_', '');
       const top3 = getTopHeroes(3);
 
+           app.appendChild(imgEl(HERO_IMG + 'ringmaster.png', 'global-ringmaster'));
       const zh = el('div', 'zone-header');
-      zh.appendChild(imgEl(HERO_IMG + (favRaw || 'nevermore') + '.png', 'bg-art'));
+      zh.style.background = 'transparent';
+
       const pad = el('div', 'pad');
 
       buildHomeTop(zh, pad, total, wins, wr, favHero, favRaw, top3);
