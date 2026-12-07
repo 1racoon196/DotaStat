@@ -35,6 +35,7 @@
         radial-gradient(1px 1px at 88% 26%, rgba(255,255,255,0.35) 50%, transparent 100%),
         radial-gradient(1.5px 1.5px at 22% 48%, rgba(255,255,255,0.4) 50%, transparent 100%),
         radial-gradient(1px 1px at 64% 55%, rgba(255,255,255,0.45) 50%, transparent 100%),
+         .flex-between { display: flex; justify-content: space-between; align-items: center; }
         radial-gradient(1.5px 1.5px at 82% 72%, rgba(255,255,255,0.4) 50%, transparent 100%),
         radial-gradient(1px 1px at 30% 84%, rgba(255,255,255,0.35) 50%, transparent 100%),
         radial-gradient(circle at 50% 0%, rgba(56, 88, 152, 0.36) 0%, transparent 55%),
@@ -636,14 +637,15 @@ giftCard.appendChild(imgEl(HERO_IMG + 'void_spirit.png', 'card-bg-art'));
       /* =========================================================================
        МОДУЛЬ 6.5: ВКЛАДКА «ТИР-ЛИСТ» (точно по скриншоту)
        ========================================================================= */
-         const ROLE_SVGS = {
-      all: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg>',
-      Carry: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.92 5H5l9 9 1-.94m4.96 6.06l-.84.84a.996.996 0 01-1.41 0l-3.12-3.12-2.68 2.66-1.41-1.41 1.42-1.42L3 7.75V3h4.75l8.92 8.92 1.42-1.42 1.41 1.41-2.67 2.67 3.12 3.12c.4.4.4 1.03.01 1.42z"/></svg>',
-      Mid: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h18v18H3V3zm2 2v11.17L16.17 5H5zm14 14V7.83L7.83 19H19z"/></svg>',
-      Durable: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/></svg>',
-      Support: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71L12 2z"/></svg>',
-      Disabler: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>'
+          const ROLE_SVGS = {
+      all: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>',
+      Carry: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/></svg>',
+      Mid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20L20 4"/><path d="M15 4h5v5"/><path d="M4 11c0-4.4 3.6-8 8-8"/><path d="M20 13c0 4.4-3.6 8-8 8"/><path d="M4 11l9 9"/></svg>',
+      Durable: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M13 7l-3 5h4l-3 5"/></svg>',
+      Support: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1.5 2 2.5 3.5 2.5 5.2a2.5 2.5 0 01-5 0C9.5 6.5 10.5 5 12 3z"/><path d="M4 16h11l3-2 2 1-4 4H6l-2-3z"/></svg>',
+      Disabler: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l.8 2.2L15 6l-2.2.8L12 9l-.8-2.2L9 6l2.2-.8L12 3z"/><path d="M17 8l.5 1.5L19 10l-1.5.5L17 12l-.5-1.5L15 10l1.5-.5L17 8z"/><path d="M4 16h11l3-2 2 1-4 4H6l-2-3z"/></svg>'
     };
+
 
     const ROLES_TABS = [
       { id: 'all', name: 'Любая' },
@@ -726,7 +728,7 @@ giftCard.appendChild(imgEl(HERO_IMG + 'void_spirit.png', 'card-bg-art'));
     }
 
         function buildTier(zh, pad) {
-      const topRow = el('div', 'flex-between');
+            const topRow = el('div', 'flex-between');
       topRow.style.cssText = 'margin-bottom:14px;position:relative;z-index:2;';
 
       const patchPill = el('div', 'pill patch-pill-glow');
@@ -736,9 +738,9 @@ giftCard.appendChild(imgEl(HERO_IMG + 'void_spirit.png', 'card-bg-art'));
 
       const rightPills = el('div', 'flex-gap8');
       rightPills.appendChild(el('div', 'pill', 'Все ранги'));
-      const qBtn = el('div', 'pill circle-btn', '?');
-      rightPills.appendChild(qBtn);
+      rightPills.appendChild(el('div', 'pill circle-btn', '?'));
       topRow.appendChild(rightPills);
+
       zh.appendChild(topRow);
 
       const title = el('div', '', '🏆 Тир-лист');
