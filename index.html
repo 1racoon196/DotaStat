@@ -1064,7 +1064,8 @@ pickPoolOnly: false,
           left.appendChild(inf);
           top.appendChild(left);
 
-          const wrBig = el('div', '', Math.round(h.finalWr) + ' %');
+          const shownWr = state.pickEnemies.length ? h.finalWr : (state.pickPoolOnly && h.personalWr !== null ? h.personalWr : h.wr);
+          const wrBig = el('div', '', Math.round(shownWr) + ' %');
           wrBig.style.cssText = 'font-size:20px;font-weight:900;color:var(--green);';
           top.appendChild(wrBig);
           card.appendChild(top);
@@ -1973,7 +1974,8 @@ tile.onclick = () => openHeroBuild(h);
           left.appendChild(inf);
           top.appendChild(left);
 
-          const wrBig = el('div', '', Math.round(h.finalWr) + ' %');
+          const shownWr = state.pickEnemies.length ? h.finalWr : (state.pickPoolOnly && h.personalWr !== null ? h.personalWr : h.wr);
+          const wrBig = el('div', '', Math.round(shownWr) + ' %');
           wrBig.style.cssText = 'font-size:20px;font-weight:900;color:var(--green);';
           top.appendChild(wrBig);
           card.appendChild(top);
