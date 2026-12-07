@@ -203,6 +203,9 @@
       border-color: rgba(96, 165, 250, 0.32);
       box-shadow: 0 0 18px rgba(71, 139, 230, 0.18);
     }
+    /* Векторные иконки ролей и позиций Dota 2 (в стиле Dotabuff) */
+    .role-svg { width: 17px; height: 17px; display: block; flex-shrink: 0; }
+    .inline-role-svg { width: 13px; height: 13px; vertical-align: -2px; margin-right: 4px; display: inline-block; }
 
   </style>
 </head>
@@ -633,14 +636,24 @@ giftCard.appendChild(imgEl(HERO_IMG + 'void_spirit.png', 'card-bg-art'));
       /* =========================================================================
        МОДУЛЬ 6.5: ВКЛАДКА «ТИР-ЛИСТ» (точно по скриншоту)
        ========================================================================= */
-      const ROLES_TABS = [
-      { id: 'all', name: 'Любая', ico: '⊞' },
-      { id: 'Carry', name: 'Керри', ico: '⚔️' },
-      { id: 'Mid', name: 'Мид', ico: '🏹' },
-      { id: 'Durable', name: 'Оффлейн', ico: '🛡️' },
-      { id: 'Support', name: 'Поз 4', ico: '🔥' },
-      { id: 'Disabler', name: 'Поз 5', ico: '✨' }
+         const ROLE_SVGS = {
+      all: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg>',
+      Carry: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.92 5H5l9 9 1-.94m4.96 6.06l-.84.84a.996.996 0 01-1.41 0l-3.12-3.12-2.68 2.66-1.41-1.41 1.42-1.42L3 7.75V3h4.75l8.92 8.92 1.42-1.42 1.41 1.41-2.67 2.67 3.12 3.12c.4.4.4 1.03.01 1.42z"/></svg>',
+      Mid: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h18v18H3V3zm2 2v11.17L16.17 5H5zm14 14V7.83L7.83 19H19z"/></svg>',
+      Durable: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/></svg>',
+      Support: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71L12 2z"/></svg>',
+      Disabler: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>'
+    };
+
+    const ROLES_TABS = [
+      { id: 'all', name: 'Любая' },
+      { id: 'Carry', name: 'Керри' },
+      { id: 'Mid', name: 'Мид' },
+      { id: 'Durable', name: 'Оффлейн' },
+      { id: 'Support', name: 'Поз 4' },
+      { id: 'Disabler', name: 'Поз 5' }
     ];
+
         
   const RU_HERO_SEARCH = {
       'войд': 'faceless void', 'пудж': 'pudge', 'инвокер': 'invoker', 'антимаг': 'anti-mage',
@@ -688,16 +701,19 @@ giftCard.appendChild(imgEl(HERO_IMG + 'void_spirit.png', 'card-bg-art'));
       statHint.style.cssText = 'font-size:12px;color:#60a5fa;position:relative;z-index:2;';
       zh.appendChild(statHint);
 
-      const rBar = el('div', 'roles-bar');
+           const rBar = el('div', 'roles-bar');
       ROLES_TABS.forEach(r => {
         const rb = el('button', 'role-btn' + (state.roleFilter === r.id ? ' active' : ''));
         rb.type = 'button';
-        rb.appendChild(el('span', '', r.ico));
+        const icoWrap = el('span', 'role-svg');
+        icoWrap.innerHTML = ROLE_SVGS[r.id] || '';
+        rb.appendChild(icoWrap);
         rb.appendChild(el('span', '', r.name));
         rb.onclick = () => { state.roleFilter = r.id; render(); };
         rBar.appendChild(rb);
       });
       zh.appendChild(rBar);
+
       const sWrap = el('div', 'tier-search-wrap');
       const sInp = el('input', 'tier-search-input');
       sInp.id = 'tierSearchBox';
