@@ -185,6 +185,24 @@
     .tier-ava { width: 46px; height: 46px; border-radius: 12px; object-fit: cover; flex-shrink: 0; }
     .tag-top-mini { background: rgba(241, 196, 15, 0.16); color: var(--gold); font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px; margin-left: 6px; }
     .btn-more-tier { width: 100%; background: var(--card); border: 1px solid var(--border); color: #fff; padding: 14px; border-radius: 16px; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 12px; }
+    /* Светящийся пульсирующий индикатор актуального патча */
+    .patch-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #60a5fa;
+      box-shadow: 0 0 8px #60a5fa, 0 0 16px rgba(96, 165, 250, 0.85);
+      display: inline-block;
+      animation: patchGlow 2s infinite ease-in-out;
+    }
+    @keyframes patchGlow {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 7px #60a5fa, 0 0 14px rgba(96, 165, 250, 0.8); }
+      50% { transform: scale(1.22); box-shadow: 0 0 12px #93c5fd, 0 0 22px rgba(96, 165, 250, 1); }
+    }
+    .patch-pill-glow {
+      border-color: rgba(96, 165, 250, 0.32);
+      box-shadow: 0 0 18px rgba(71, 139, 230, 0.18);
+    }
 
   </style>
 </head>
@@ -228,6 +246,7 @@
       roleFilter: 'all',
       tierSearch: '',
       tierExpanded: false,
+      patchName: '7.42a',
 
       accId: new URLSearchParams(window.location.search).get('acc') || localStorage.getItem('dotastat_acc') || '',
       name: 'DotaStat',
@@ -641,7 +660,10 @@ giftCard.appendChild(imgEl(HERO_IMG + 'void_spirit.png', 'card-bg-art'));
       // Верхний ряд пилюль: Патч 7.42a + Все ранги + ?
       const pRow = el('div', 'flex-between');
       pRow.style.cssText = 'margin-bottom:14px;position:relative;z-index:2;';
-      const patchPill = el('div', 'pill', '🔵 Патч 7.42a');
+   const patchPill = el('div', 'pill patch-pill-glow');
+patchPill.appendChild(el('span', 'patch-dot'));
+patchPill.appendChild(el('span', '', 'Патч ' + state.patchName));
+
       pRow.appendChild(patchPill);
 
       const rGroup = el('div', 'flex-gap8');
@@ -916,6 +938,14 @@ giftCard.appendChild(imgEl(HERO_IMG + 'void_spirit.png', 'card-bg-art'));
         const hList = await hRes.json();
         state.heroes = {};
         if (Array.isArray(hList)) hList.forEach(h => { state.heroes[h.id] = h; });
+        try {
+  const patchRes = await fetch(API_BASE + '/constants/patch');
+  const patches = await patchRes.json();
+  if (Array.isArray(patches) && patches.length) {
+    state.patchName = patches[patches.length - 1].name;
+  }
+} catch (e) {}
+
 
         const mList = await mRes.json();
         state.matches = Array.isArray(mList) ? mList : [];
