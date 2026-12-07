@@ -2651,6 +2651,8 @@ let ITEM_ID_MAP = null;
     function render() {
       const app = document.getElementById('app');
       app.innerHTML = '';
+      // Render inspection overlays first; the Pick tab appends its own hero-picker modal afterwards.
+      renderModal();
       // Нативная кнопка «Назад» (←) в шапке Telegram (как на референсе)
     if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.BackButton) {
       const bb = window.Telegram.WebApp.BackButton;
@@ -2692,7 +2694,6 @@ let ITEM_ID_MAP = null;
       app.appendChild(zh);
       app.appendChild(pad);
       renderNav();
-      renderModal();
     }
 
     async function loadAllData() {
