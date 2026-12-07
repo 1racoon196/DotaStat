@@ -406,6 +406,7 @@
       tierExpanded: false,
       patchName: '7.42a',
       heroAbilitiesCache: null,
+      abilitiesMap: null,
 heroAbilityIds: null,
 
       accId: new URLSearchParams(window.location.search).get('acc') || localStorage.getItem('dotastat_acc') || '',
@@ -1279,11 +1280,13 @@ tile.onclick = () => openHeroBuild(h);
 
           const formatTal = (code, fallbackTxt) => {
             if (!code) return fallbackTxt;
-            return code.replace('special_bonus_unique_' + h.raw + '_', '+ Усиление ')
+            const info = state.abilitiesMap && state.abilitiesMap[code];
+            if (info && info.dname) return info.dname;
+            return code.replace('special_bonus_unique_' + h.raw + '_', '+ ')
                        .replace('special_bonus_', '+')
                        .replace(/_/g, ' ');
           };
-
+        
           const leftTxt = formatTal(leftCode, 'Левый талант ' + lvl + ' ур.');
           const rightTxt = formatTal(rightCode, 'Правый талант ' + lvl + ' ур.');
 
@@ -1294,7 +1297,8 @@ tile.onclick = () => openHeroBuild(h);
           talCard.appendChild(tRow);
         });
 
-        const talNote = el('div', 'muted-sm', 'В зелёной рамке — выбор DotaStat из актуальной меты. Сколько побед с каждым талантом — в режиме «По статистике».');
+        const talNote = el('div', '', 'В зелёной рамке — выбор DotaStat из актуальной меты. Сколько побед с каждым талантом — в режиме «По статистике».');
+talNote.style.cssText = 'font-size:11px;color:var(--muted);opacity:0.75;margin-top:10px;line-height:1.4;';
         talNote.style.cssText = 'margin-top:10px;line-height:1.45;';
         talCard.appendChild(talNote);
         pad.appendChild(talCard);
@@ -1369,6 +1373,10 @@ let ITEM_ID_MAP = null;
        const aRes = await fetch(API_BASE + '/constants/hero_abilities');
        state.heroAbilitiesCache = await aRes.json();
      }
+         if (!state.abilitiesMap) {
+          const abMapRes = await fetch(API_BASE + '/constants/abilities');
+          state.abilitiesMap = await abMapRes.json();
+        }
         const res = await fetch(API_BASE + '/heroes/' + h.id + '/itemPopularity');
         const data = await res.json();
         if (data && ITEM_ID_MAP) {
