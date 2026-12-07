@@ -436,6 +436,21 @@
     .prof-name-lg { font-size: 24px !important; font-weight: 800 !important; letter-spacing: -0.3px !important; }
 .prof-rank-title { font-size: 28px !important; font-weight: 800 !important; letter-spacing: -0.4px !important; }
 .prem-card > div:first-of-type { display: flex; justify-content: space-between; align-items: center; }
+    /* Сетка выбора героя 5 в ряд (как на 1-м скриншоте) */
+    .hero-pick-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px 8px; margin-top: 12px; }
+    .hp-grid-item { text-align: center; cursor: pointer; }
+    .hp-grid-item img { width: 100%; aspect-ratio: 1 / 1; border-radius: 12px; object-fit: cover; display: block; margin-bottom: 4px; border: 1px solid rgba(255,255,255,0.08); }
+    .hp-grid-item div { font-size: 11px; font-weight: 700; color: #e6ebf5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Карточки контр-пиков «Кого взять» и «Точно не бери» */
+    .cp-card { background: rgba(26, 32, 46, 0.92); border: 1px solid var(--border); border-radius: 20px; padding: 14px; margin-bottom: 10px; }
+    .cp-strong-row { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; color: var(--muted); margin: 10px 0; padding: 8px 10px; background: rgba(255,255,255,0.03); border-radius: 10px; }
+    .cp-strong-row img { width: 20px; height: 20px; border-radius: 5px; object-fit: cover; }
+    .cp-actions { display: flex; justify-content: space-between; align-items: center; padding-top: 8px; border-top: 1px solid var(--border); font-size: 12px; font-weight: 700; }
+    .toggle-pill { width: 42px; height: 24px; border-radius: 12px; background: var(--card2); border: 1px solid var(--border); position: relative; cursor: pointer; transition: 0.2s; }
+    .toggle-pill.on { background: var(--blue); }
+    .toggle-knob { width: 18px; height: 18px; border-radius: 50%; background: #fff; position: absolute; top: 2px; left: 2px; transition: 0.2s; }
+    .toggle-pill.on .toggle-knob { left: 20px; }
     
   </style>
 </head>
@@ -502,7 +517,9 @@
       heroAbilitiesCache: null,
       abilitiesMap: null,
 heroAbilityIds: null,
-
+pickPoolOnly: false,
+      pickHiddenIds: [],
+      pickShowMore: false,
       accId: new URLSearchParams(window.location.search).get('acc') || localStorage.getItem('dotastat_acc') || '',
       name: 'DotaStat',
       avatar: FALLBACK_AVA,
@@ -715,6 +732,166 @@ if (state.accId) localStorage.setItem('dotastat_acc', state.accId);
       p2.appendChild(el('div', 'muted-sm', 'Mirana и Legion Commander'));
       topPair.appendChild(p2);
       pad.appendChild(topPair);
+      if (state.pickEnemies.length > 0) {
+        const curRoleObj = ROLES_TABS.find(r => r.id === state.pickRole) || ROLES_TABS[0];
+
+        // Заголовок «👍 Кого взять»
+        const recHead = el('div', 'prof-sec-head');
+        recHead.appendChild(el('div', 'prof-sec-title', '👍 Кого взять'));
+        const rTag = el('span', 'muted-sm', (curRoleObj.id === 'all' ? 'Любая позиция' : curRoleObj.name) + ' ⌄');
+        recHead.appendChild(rTag);
+        pad.appendChild(recHead);
+
+        const subHint = el('div', 'muted-sm', 'С учётом ' + curRank.short + ', победы и урона против их команды');
+        subHint.style.marginBottom = '10px';
+        pad.appendChild(subHint);
+
+        // Переключатель «Мой пул»
+        const poolCard = el('div', 'card flex-between');
+        poolCard.style.padding = '12px 14px';
+        const pLeft = el('div');
+        pLeft.appendChild(el('b', '', 'Мой пул'));
+        pLeft.appendChild(el('div', 'muted-sm', 'В твоих играх • подбор'));
+        poolCard.appendChild(pLeft);
+
+        const tog = el('div', 'toggle-pill' + (state.pickPoolOnly ? ' on' : ''));
+        tog.appendChild(el('div', 'toggle-knob'));
+        tog.onclick = () => { state.pickPoolOnly = !state.pickPoolOnly; render(); };
+        poolCard.appendChild(tog);
+        pad.appendChild(poolCard);
+
+        const takenIds = new Set([
+          ...state.pickEnemies.map(h => h.id),
+          ...state.pickAllies.map(h => h.id),
+          ...(state.pickSelf ? [state.pickSelf.id] : []),
+          ...state.pickHiddenIds
+        ]);
+        const myHeroIds = new Set(state.matches.map(m => m.hero_id));
+
+        const scored = getTopHeroes(140)
+          .filter(h => !takenIds.has(h.id))
+          .filter(h => !state.pickPoolOnly || myHeroIds.has(h.id))
+          .filter(h => {
+            if (state.pickRole === 'all') return true;
+            const posStr = getCleanPositions(h.name).join(', ');
+            if (state.pickRole === 'Carry') return posStr.includes('Керри');
+            if (state.pickRole === 'Mid') return posStr.includes('Мид');
+            if (state.pickRole === 'Durable') return posStr.includes('Оффлейн');
+            if (state.pickRole === 'Support') return posStr.includes('Поз 4');
+            if (state.pickRole === 'Disabler') return posStr.includes('Поз 5');
+            return true;
+          })
+          .map(h => {
+            let advSum = 0;
+            let bestVictim = state.pickEnemies[0];
+            let bestDiff = -999;
+
+            state.pickEnemies.forEach(en => {
+              const mList = state.pickMatchupsCache[en.id];
+              if (mList) {
+                const rec = mList.find(x => x.hero_id === h.id);
+                if (rec && rec.games_played >= 15) {
+                  const enemyWr = (rec.wins / rec.games_played) * 100;
+                  const diff = 50 - enemyWr;
+                  advSum += diff;
+                  if (diff > bestDiff) { bestDiff = diff; bestVictim = en; }
+                }
+              }
+            });
+            const finalWr = Math.min(64.5, Math.max(41.5, h.wr + advSum * 0.55));
+            return { ...h, adv: advSum, finalWr, bestVictim };
+          })
+          .sort((a, b) => b.finalWr - a.finalWr);
+
+        const bestList = scored.slice(0, state.pickShowMore ? 8 : 3);
+        const worstList = scored.slice(-4).reverse();
+
+        // Карточки лучших контр-пиков
+        bestList.forEach(h => {
+          const card = el('div', 'cp-card');
+          const top = el('div', 'flex-between');
+          const left = el('div', 'flex-gap12');
+          left.appendChild(imgEl(HERO_IMG + h.raw + '.png', 'tier-ava'));
+          const inf = el('div');
+          const nmRow = el('div', 'flex-gap8');
+          const nm = el('b', '', h.name); nm.style.fontSize = '16px';
+          nmRow.appendChild(nm);
+          if (h.wr >= 52.5) {
+            const sB = el('span', 'tag-gold', 'S ★ Сила');
+            nmRow.appendChild(sB);
+          }
+          inf.appendChild(nmRow);
+          const advTxt = (h.adv >= 0 ? '+' : '') + h.adv.toFixed(1).replace('.', ',') + ' %';
+          inf.appendChild(el('div', 'muted-sm', 'винрейт ' + advTxt));
+          left.appendChild(inf);
+          top.appendChild(left);
+
+          const wrBig = el('div', '', Math.round(h.finalWr) + ' %');
+          wrBig.style.cssText = 'font-size:20px;font-weight:900;color:var(--green);';
+          top.appendChild(wrBig);
+          card.appendChild(top);
+
+          if (h.bestVictim) {
+            const stRow = el('div', 'cp-strong-row');
+            stRow.appendChild(el('span', '', 'СИЛЬНЕЕ'));
+            stRow.appendChild(imgEl(HERO_IMG + h.bestVictim.raw + '.png'));
+            const vNm = el('span', '', h.bestVictim.name);
+            vNm.style.color = '#e6ebf5';
+            stRow.appendChild(vNm);
+            card.appendChild(stRow);
+          }
+
+          const acts = el('div', 'cp-actions');
+          const bLink = el('span', '', 'Билд и матчапы ›');
+          bLink.style.cssText = 'color:#60a5fa;cursor:pointer;';
+          bLink.onclick = () => openHeroBuild(h);
+          acts.appendChild(bLink);
+
+          const hLink = el('span', 'muted-sm', '↺ Скрыть героя');
+          hLink.style.cursor = 'pointer';
+          hLink.onclick = () => { state.pickHiddenIds.push(h.id); render(); };
+          acts.appendChild(hLink);
+
+          card.appendChild(acts);
+          pad.appendChild(card);
+        });
+
+        if (scored.length > 3) {
+          const moreBtn = el('button', 'btn-more-tier', state.pickShowMore ? 'Свернуть ⌃' : 'Показать ещё ' + Math.min(12, scored.length - 3) + ' ⌄');
+          moreBtn.onclick = () => { state.pickShowMore = !state.pickShowMore; render(); };
+          pad.appendChild(moreBtn);
+        }
+
+        // Заголовок «🛡️ Точно не бери»
+        const badHead = el('div', 'prof-sec-head');
+        badHead.appendChild(el('div', 'prof-sec-title', '🛡️ Точно не бери'));
+        badHead.appendChild(el('span', 'muted-sm', 'в этот драфт'));
+        pad.appendChild(badHead);
+
+        const badSub = el('div', 'muted-sm', 'С учётом ' + curRank.short + ', победы и урона против их команды');
+        badSub.style.marginBottom = '10px';
+        pad.appendChild(badSub);
+
+        const badCard = el('div', 'tier-list-card');
+        worstList.forEach(h => {
+          const row = el('div', 'tier-row');
+          const left = el('div', 'flex-gap12');
+          left.appendChild(imgEl(HERO_IMG + h.raw + '.png', 'tier-ava'));
+          const inf = el('div');
+          const nm = el('b', '', h.name); nm.style.fontSize = '15px';
+          inf.appendChild(nm);
+          inf.appendChild(el('div', 'muted-sm', 'против их команды'));
+          left.appendChild(inf);
+          row.appendChild(left);
+
+          const badWr = el('div', '', Math.round(h.finalWr) + ' %');
+          badWr.style.cssText = 'font-size:17px;font-weight:800;color:var(--red);';
+          row.appendChild(badWr);
+          row.onclick = () => openHeroBuild(h);
+          badCard.appendChild(row);
+        });
+        pad.appendChild(badCard);
+      }
 
       // 2. Раздел «Твои игры» (DEEP MATCH)
       if (state.matches.length) {
@@ -1805,6 +1982,89 @@ let ITEM_ID_MAP = null;
   buildHomeTop(zh, pad, total, wins, wr, favHero, favRaw, top3);
   buildHomeBottom(pad, wr, favHero, top3);
 }
+      } else if (state.pickModal.type === 'hero') {
+          const target = state.pickModal.target;
+          const cnt = target === 'enemy' ? state.pickEnemies.length + ' из 5' : (target === 'ally' ? state.pickAllies.length + ' из 4' : '');
+          const head = el('div', 'flex-between');
+          const hLeft = el('div', 'flex-gap8');
+          const hTitle = el('b', '', target === 'enemy' ? 'Их команда' : (target === 'ally' ? 'Твоя команда' : 'Выбери своего героя'));
+          hTitle.style.fontSize = '20px';
+          hLeft.appendChild(hTitle);
+          if (cnt) hLeft.appendChild(el('span', 'muted-sm', cnt));
+          head.appendChild(hLeft);
+
+          const cls = el('button', 'pill circle-btn', '✕');
+          cls.onclick = () => { state.pickModal = null; renderModal(); };
+          head.appendChild(cls);
+          sheet.appendChild(head);
+
+          const sub = el('div', 'muted-sm', 'Ищи как привык: по-русски или коротко');
+          sub.style.margin = '6px 0 10px 0';
+          sheet.appendChild(sub);
+
+          const inp = el('input', 'tier-search-input');
+          inp.id = 'pickHeroSearch';
+          inp.style.width = '100%';
+          inp.placeholder = '🔍 Имя героя: «войд», «пудж»';
+          inp.value = state.pickSearch;
+          inp.oninput = (e) => {
+            state.pickSearch = e.target.value;
+            const pos = e.target.selectionStart;
+            renderModal();
+            const ni = document.getElementById('pickHeroSearch');
+            if (ni) { ni.focus(); ni.setSelectionRange(pos, pos); }
+          };
+          sheet.appendChild(inp);
+
+          const note = el('div', 'muted-sm', 'Тех, кто уже в драфте, не показываем.');
+          note.style.margin = '10px 0 4px 0';
+          sheet.appendChild(note);
+
+          const qRaw = (state.pickSearch || '').trim().toLowerCase();
+          const qMap = RU_HERO_SEARCH[qRaw] || qRaw;
+          const taken = new Set([
+            ...state.pickEnemies.map(x => x.id),
+            ...state.pickAllies.map(x => x.id),
+            ...(state.pickSelf ? [state.pickSelf.id] : [])
+          ]);
+
+          const grid = el('div', 'hero-pick-grid');
+          Object.values(state.heroes)
+            .map(h => ({
+              id: h.id,
+              name: h.localized_name || 'Hero',
+              raw: (h.name || '').replace('npc_dota_hero_', ''),
+              attr: h.primary_attr || 'default',
+              wr: ((h['7_win'] || 0) + (h['8_win'] || 0)) / Math.max(1, (h['7_pick'] || 0) + (h['8_pick'] || 0)) * 100
+            }))
+            .filter(h => h.raw && !taken.has(h.id))
+            .filter(h => !qMap || h.name.toLowerCase().includes(qMap))
+            .sort((a, b) => a.name.localeCompare(b.name))
+            .forEach(h => {
+              const cell = el('div', 'hp-grid-item');
+              cell.appendChild(imgEl(HERO_IMG + h.raw + '.png'));
+              cell.appendChild(el('div', '', h.name));
+              cell.onclick = () => {
+                if (target === 'enemy') {
+                  state.pickEnemies.push(h);
+                  if (!state.pickMatchupsCache[h.id]) {
+                    fetch(API_BASE + '/heroes/' + h.id + '/matchups')
+                      .then(r => r.json())
+                      .then(d => { state.pickMatchupsCache[h.id] = d; render(); })
+                      .catch(() => {});
+                  }
+                } else if (target === 'ally') {
+                  state.pickAllies.push(h);
+                } else {
+                  state.pickSelf = h;
+                }
+                state.pickModal = null;
+                render();
+              };
+              grid.appendChild(cell);
+            });
+          sheet.appendChild(grid);
+        }
 
 
       app.appendChild(zh);
