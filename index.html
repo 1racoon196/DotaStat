@@ -36,26 +36,31 @@
     }
 
     .sec-title { font-size: 24px; font-weight: 800; margin: 18px 0 12px 0; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 14px; margin-bottom: 12px; position: relative; z-index: 2; }
-    .card-head { display: flex; justify-content: space-between; align-items: center; font-size: 16px; font-weight: 700; margin-bottom: 12px; cursor: pointer; }
-    .home-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; position: relative; z-index: 2; }
-    .home-user { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 800; }
-    .mini-ava { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 1.5px solid #e74c3c; }
-    .tag-gold { background: rgba(241,196,15,0.16); color: var(--gold); font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 10px; }
+    .card { background: rgba(26, 32, 46, 0.88); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.07); border-radius: 20px; padding: 16px; margin-bottom: 12px; position: relative; z-index: 2; }
+    .hero-combo-card { background: linear-gradient(180deg, rgba(35, 43, 62, 0.85) 0%, rgba(24, 30, 44, 0.92) 100%); border: 1px solid rgba(255,255,255,0.08); border-radius: 22px; overflow: hidden; margin-bottom: 12px; position: relative; z-index: 2; }
+    .combo-top { padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .combo-bottom { padding: 16px; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; font-size: 17px; font-weight: 700; margin-bottom: 14px; cursor: pointer; }
+    .card-head span.arrow { color: var(--muted); font-size: 22px; line-height: 1; font-weight: 400; }
+    .home-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; position: relative; z-index: 2; }
+    .home-user { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800; }
+    .mini-ava { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 1.5px solid #e74c3c; }
+    .tag-gold { background: rgba(241,196,15,0.16); color: var(--gold); font-size: 12px; font-weight: 700; padding: 4px 11px; border-radius: 12px; white-space: nowrap; }
     .tag-live { background: rgba(71,139,230,0.18); color: #60a5fa; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 10px; }
-    .page-sub { font-size: 13px; color: #aeb7cc; margin: 0; }
-    .summary-row { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; cursor: pointer; }
-    .fav-img { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; }
-    .big-num { font-size: 26px; font-weight: 800; margin-right: 4px; }
-    .num-lbl { font-size: 14px; color: #cfd6e6; margin-right: 12px; }
-    .muted-sm { font-size: 12px; color: var(--muted); }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
-    .hero-tile { background: var(--card2); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
-    .hero-tile img.h-pic { width: 100%; height: 62px; object-fit: cover; display: block; }
-    .tile-body { padding: 8px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
-    .tile-wr { color: var(--green); font-size: 15px; font-weight: 800; }
-    .tile-name { font-size: 13px; font-weight: 700; margin: 2px 0 4px 0; line-height: 1.2; }
-    .items-strip { display: flex; gap: 4px; margin-top: 6px; }
+    .page-sub { font-size: 14px; color: #b8c1d6; line-height: 1.4; margin: 0; }
+    .summary-row { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; cursor: pointer; }
+    .fav-img { width: 54px; height: 54px; border-radius: 14px; object-fit: cover; }
+    .big-num { font-size: 32px; font-weight: 800; margin-right: 5px; letter-spacing: -0.5px; }
+    .num-lbl { font-size: 15px; color: #d0d7e8; margin-right: 14px; }
+    .muted-sm { font-size: 13px; color: var(--muted); }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+    .hero-tile { background: transparent; display: flex; flex-direction: column; }
+    .hero-tile img.h-pic { width: 100%; height: 74px; border-radius: 12px; object-fit: cover; display: block; margin-bottom: 8px; }
+    .tile-body { padding: 0; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .tile-wr { color: var(--green); font-size: 18px; font-weight: 800; line-height: 1.1; }
+    .tile-name { font-size: 13px; font-weight: 600; color: #e6ebf5; margin: 3px 0 8px 0; line-height: 1.25; min-height: 32px; }
+    .items-strip { display: flex; gap: 4px; }
+    .it-pic { width: 26px; height: 20px; border-radius: 5px; object-fit: cover; }
     .it-pic { width: 24px; height: 18px; border-radius: 4px; object-fit: cover; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
     .widget-box { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 13px; display: flex; flex-direction: column; justify-content: space-between; min-height: 130px; cursor: pointer; }
@@ -181,26 +186,26 @@
 
 
 
-      // Баннер
-      const banner = el('div', 'card');
-      banner.style.background = 'linear-gradient(135deg,#242b3d,#191e2b)';
+           // Объединённый верхний блок (Баннер + Мои матчи как в оригинале)
+      const combo = el('div', 'hero-combo-card');
+
+      const cTop = el('div', 'combo-top');
       const bHead = el('div', 'flex-between');
       bHead.style.marginBottom = '8px';
-      const bTitle = el('div', '', '🔥 Анализ матчей Dota 2');
-      bTitle.style.fontSize = '18px'; bTitle.style.fontWeight = '800';
+      const bTitle = el('div', '', '🔥 Анализ матчей');
+      bTitle.style.fontSize = '19px'; bTitle.style.fontWeight = '800';
       bHead.appendChild(bTitle);
       bHead.appendChild(el('span', 'tag-gold', 'актуально'));
-      banner.appendChild(bHead);
-      banner.appendChild(el('p', 'page-sub', 'Твой винрейт за последние ' + total + ' игр: ' + wr + '%. Нажми на любой блок ниже.'));
-      zh.appendChild(banner);
+      cTop.appendChild(bHead);
+      cTop.appendChild(el('p', 'page-sub', 'Статистика последних игр. За последние ' + total + ' матчей твой винрейт составляет ' + wr + ' %.'));
+      combo.appendChild(cTop);
 
-      // 1. Мои матчи
-      const mCard = el('div', 'card');
+      const cBot = el('div', 'combo-bottom');
       const mHead = el('div', 'card-head');
       mHead.appendChild(el('div', '', '🎮 Мои матчи'));
-      mHead.appendChild(el('span', 'muted-sm', state.showAllMatches ? '▾' : '›'));
+      mHead.appendChild(el('span', 'arrow', state.showAllMatches ? '▾' : '›'));
       mHead.onclick = () => { state.showAllMatches = !state.showAllMatches; render(); };
-      mCard.appendChild(mHead);
+      cBot.appendChild(mHead);
 
       const sRow = el('div', 'summary-row');
       sRow.onclick = () => { state.showAllMatches = !state.showAllMatches; render(); };
@@ -211,8 +216,8 @@
       nums.appendChild(el('span', 'big-num', String(wins)));
       nums.appendChild(el('span', 'num-lbl', 'побед'));
       sRow.appendChild(nums);
-      mCard.appendChild(sRow);
-      mCard.appendChild(el('div', 'muted-sm', 'Чаще всего играешь на ' + (favHero.localized_name || 'разных героях')));
+      cBot.appendChild(sRow);
+      cBot.appendChild(el('div', 'muted-sm', 'Чаще всего играешь на ' + (favHero.localized_name || 'разных героях')));
 
       if (state.showAllMatches) {
         const listWrap = el('div');
@@ -239,9 +244,11 @@
           row.onclick = () => { state.inspectMatch = m; renderModal(); };
           listWrap.appendChild(row);
         });
-        mCard.appendChild(listWrap);
+        cBot.appendChild(listWrap);
       }
-      pad.appendChild(mCard);
+      combo.appendChild(cBot);
+      zh.appendChild(combo);
+
 
       // 2. Герои и сборки
       const bCard = el('div', 'card');
