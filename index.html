@@ -27,6 +27,14 @@
       padding: 7px 14px; border-radius: 20px; font-size: 13px; font-weight: 600;
       display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
     }
+        .rank-pill { padding: 6px 15px 6px 10px; font-size: 14px; font-weight: 700; gap: 8px; }
+    .mini-medal { width: 24px; height: 24px; object-fit: contain; display: block; }
+    .circle-btn {
+      width: 38px; height: 38px; border-radius: 50%; padding: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: 700;
+    }
+
     .sec-title { font-size: 24px; font-weight: 800; margin: 18px 0 12px 0; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 14px; margin-bottom: 12px; position: relative; z-index: 2; }
     .card-head { display: flex; justify-content: space-between; align-items: center; font-size: 16px; font-weight: 700; margin-bottom: 12px; cursor: pointer; }
@@ -79,6 +87,7 @@
     const API_BASE = 'https://api.' + 'opendota' + '.com/api';
     const HERO_IMG = 'https://cdn.cloudflare.' + 'steamstatic' + '.com/apps/dota2/images/dota_react/heroes/';
     const ITEM_IMG = 'https://cdn.cloudflare.' + 'steamstatic' + '.com/apps/dota2/images/dota_react/items/';
+        const MEDAL_BASE = 'https://www.opendota' + '.com/assets/images/dota2/rank_icons/';
     const FALLBACK_AVA = HERO_IMG + 'juggernaut.png';
 
     const RANKS = { 1: 'Рекрут', 2: 'Страж', 3: 'Рыцарь', 4: 'Герой', 5: 'Легенда', 6: 'Властелин', 7: 'Божество', 8: 'Титан' };
@@ -158,11 +167,17 @@
       usr.appendChild(el('span', '', state.name));
       top.appendChild(usr);
 
-      const pills = el('div', 'flex-gap8');
-      pills.appendChild(el('div', 'pill', '🏅 ' + getRankName(state.rankTier)));
-      pills.appendChild(el('div', 'pill', '?'));
+            const pills = el('div', 'flex-gap8');
+      const rPill = el('div', 'pill rank-pill');
+      const maj = state.rankTier ? Math.floor(state.rankTier / 10) : 0;
+      rPill.appendChild(imgEl(MEDAL_BASE + 'rank_icon_' + maj + '.png', 'mini-medal'));
+      rPill.appendChild(el('span', '', getRankName(state.rankTier)));
+      pills.appendChild(rPill);
+
+      const qPill = el('div', 'pill circle-btn', '?');
+      pills.appendChild(qPill);
       top.appendChild(pills);
-      zh.appendChild(top);
+
 
       // Баннер
       const banner = el('div', 'card');
