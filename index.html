@@ -647,7 +647,7 @@ if (state.accId) localStorage.setItem('dotastat_acc', state.accId);
         rPill.style.background = '#478be6';
         rPill.style.color = '#fff';
         rPill.onclick = () =>  {
-          window.location.href = 'https://steamcommunity.com/openid/loginform/?goto=%2Fopenid%2Flogin%3Fopenid.ns%3Dhttp%253A%252F%252Fopenid.net%26openid.mode%3Dcheckid_setup%26openid.return_to%3Dhttps%253A%252F%252Fdotastat-bot.onrender.com%252Fsteam_callback%26openid.realm%3Dhttps%253A%252F%252Fdotastat-bot.onrender.com%26openid.identity%3Dhttp%253A%252F%252Fopenid.net%26openid.claimed_id%3Dhttp%253A%252F%252Fopenid.net';
+          window.location.href = 'https://store.steampowered.com/login/?l=russian;
         };
       } else {
         const maj = state.rankTier ? Math.floor(state.rankTier / 10) : 0;
@@ -1981,7 +1981,7 @@ tile.onclick = () => openHeroBuild(h);
         stLine.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8b95ad" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Steam привязан</span><span style="color:#2ecc71;font-weight:900">✓</span>';
       } else {
         stLine.innerHTML = '<span style="color:#60a5fa;cursor:pointer">Нажми, чтобы привязать Steam →</span>';
-        stLine.onclick = () => { window.location.href = 'https://onrender.com'; };
+        stLine.onclick = () => { window.location.href = 'https://store.steampowered.com/login/?l=russian'; };
       }
       uInfo.appendChild(stLine);
       userRow.appendChild(uInfo);
@@ -2159,7 +2159,7 @@ tile.onclick = () => openHeroBuild(h);
           onClick: () => {
             localStorage.removeItem('dotastat_acc');
             state.accId = '';
-            window.location.href = 'https://dotastat-bot.onrender.com/steam_login';
+            window.location.href = 'https://store.steampowered.com/login/?l=russian';
           }
         },
         {
