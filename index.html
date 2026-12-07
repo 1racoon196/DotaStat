@@ -407,11 +407,15 @@
 .prem-card { padding: 14px 16px !important; border-radius: 18px !important; }
 .prem-card .btn-cyan-bright { padding: 12px 16px !important; border-radius: 14px !important; font-size: 14px !important; }
 .prof-group-card { border-radius: 18px !important; padding: 2px 12px !important; }
+    @keyframes toastSlideUp {
+      from { opacity: 0; transform: translate3d(-50%, 16px, 0) scale(0.96); }
+      to { opacity: 1; transform: translate3d(-50%, 0, 0) scale(1); }
+    }
     .rank-toast {
       position: fixed;
       bottom: 84px;
       left: 50%;
-      transform: translateX(-50%);
+      transform: translate3d(-50%, 0, 0);
       background: rgba(24, 30, 44, 0.96);
       border: 1px solid rgba(255, 255, 255, 0.14);
       color: #ffffff;
@@ -425,7 +429,9 @@
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
       z-index: 9800;
       white-space: nowrap;
-      animation: tabFadeIn 0.22s ease-out;
+      will-change: transform, opacity;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      animation: toastSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     .prof-name-lg { font-size: 24px !important; font-weight: 800 !important; letter-spacing: -0.3px !important; }
 .prof-rank-title { font-size: 28px !important; font-weight: 800 !important; letter-spacing: -0.4px !important; }
@@ -1211,7 +1217,11 @@ tile.onclick = () => openHeroBuild(h);
         const toast = el('div', 'rank-toast');
         toast.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>Ранг в профиле — ' + getRankName(state.rankTier) + '</span>';
         document.body.appendChild(toast);
-        setTimeout(() => { if (toast.parentNode) toast.remove(); }, 3000);
+       setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translate3d(-50%, 12px, 0)';
+          setTimeout(() => { if (toast.parentNode) toast.remove(); }, 360);
+        }, 2800);
       };
        
       rLeft.appendChild(refBtn);
