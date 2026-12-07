@@ -342,8 +342,7 @@
       font-weight: 700;
       box-shadow: 0 0 12px rgba(46, 204, 113, 0.14);
     }
-    .item-cell img { width: 100%; aspect-ratio: 4 / 3; border-radius: 10px; object-fit: cover; display: block; margin-bottom: 5px; box-shadow: 0 4px 10px rgba(0,0,0,0.35); }
-    .item-cell div { font-size: 11px; color: #cfd6e6; line-height: 1.2; word-break: break-word; }
+    
   </style>
 </head>
 <body>
@@ -1175,7 +1174,7 @@ tile.onclick = () => openHeroBuild(h);
         itHead.appendChild(el('span', 'muted-sm', mainPos));
         pad.appendChild(itHead);
 
-        // Общая карточка с 5 стадиями предметов (как на 2-м и 3-м скриншотах)
+        // 1. Общая карточка с 5 стадиями предметов (идёт первой!)
         const itemsCard = el('div', 'card');
         const pop = state.heroItemsCache[h.id];
         const stages = [
@@ -1185,7 +1184,27 @@ tile.onclick = () => openHeroBuild(h);
           { title: 'ПО СИТУАЦИИ', key: 'late_game_items', fallback: ['black_king_bar', 'shivas_guard', 'aghanims_scepter', 'octarine_core'] },
           { title: 'НЕЙТРАЛКИ', key: 'neutral', fallback: ['chipped_vest', 'tumblers_toy', 'imp_claw', 'defiant_shell'] }
         ];
-// ================= БЛОК: ПРОКАЧКА (Уровни 1–15) =================
+
+        stages.forEach(st => {
+          const lbl = el('div', 'stage-label');
+          lbl.appendChild(el('span', 'stage-dot'));
+          lbl.appendChild(el('span', '', st.title));
+          itemsCard.appendChild(lbl);
+
+          const grid = el('div', 'items-grid-4');
+          const arr = (pop && pop[st.key] && pop[st.key].length) ? pop[st.key].slice(0, 8) : st.fallback;
+          arr.forEach(itCode => {
+            const cell = el('div', 'item-cell');
+            cell.appendChild(imgEl(ITEM_IMG + itCode + '.png'));
+            const prettyName = itCode.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+            cell.appendChild(el('div', '', prettyName));
+            grid.appendChild(cell);
+          });
+          itemsCard.appendChild(grid);
+        });
+        pad.appendChild(itemsCard);
+
+        // 2. БЛОК: ПРОКАЧКА (Уровни 1–15, идёт вторым под предметами)
         const skHead = el('div', 'flex-between');
         skHead.style.margin = '20px 0 10px 0';
         const skTitle = el('div', '', '⚡ Прокачка');
@@ -1198,13 +1217,10 @@ tile.onclick = () => openHeroBuild(h);
         const hAbData = (state.heroAbilitiesCache && state.heroAbilitiesCache[h.raw ? 'npc_dota_hero_' + h.raw : '']) || {};
         const rawAbList = (hAbData.abilities || []).filter(a => a && a !== 'generic_hidden' && !a.startsWith('special_bonus_'));
         const qwerCodes = rawAbList.slice(0, 4);
-        const buildOrder = [, // Q (индекс 0),  // W (индекс 1)
-          [3, 5, 11, 13],// E (индекс 2)
-          [6, 12, 18]    // R (индекс 3 — ультимейт на 6 и 12)
-        ];
-        // Стандартная приоритетная раскладка 1–15 как на Dotabuff
-        const metaSkillLvls = [, // Q,     // W,     // E
-          [6, 12]           // R
+        const metaSkillLvls = [,
+ ,
+ ,
+          [6, 12]
         ];
 
         const letters = ['Q', 'W', 'E', 'R'];
@@ -1236,7 +1252,7 @@ tile.onclick = () => openHeroBuild(h);
         skCard.appendChild(abLegend);
         pad.appendChild(skCard);
 
-        // ================= БЛОК: ТАЛАНТЫ (с зелёной обводкой) =================
+        // 3. БЛОК: ТАЛАНТЫ (с зелёной обводкой, идёт третьим внизу)
         const talHead = el('div', 'flex-between');
         talHead.style.margin = '20px 0 10px 0';
         const talTitle = el('div', '', '🪄 Таланты');
@@ -1250,7 +1266,7 @@ tile.onclick = () => openHeroBuild(h);
         const talCard = el('div', 'card');
         const rawTalents = hAbData.talents || [];
         const levels =;
-        const pickedSide = ['left', 'left', 'left', 'right']; // Рекомендованные стороны как на скриншоте
+        const pickedSide = ['left', 'left', 'left', 'right'];
 
         levels.forEach((lvl, rIdx) => {
           const tRow = el('div', 'talent-row');
@@ -1281,24 +1297,6 @@ tile.onclick = () => openHeroBuild(h);
         talNote.style.cssText = 'margin-top:10px;line-height:1.45;';
         talCard.appendChild(talNote);
         pad.appendChild(talCard);
-        stages.forEach(st => {
-          const lbl = el('div', 'stage-label');
-          lbl.appendChild(el('span', 'stage-dot'));
-          lbl.appendChild(el('span', '', st.title));
-          itemsCard.appendChild(lbl);
-
-          const grid = el('div', 'items-grid-4');
-          const arr = (pop && pop[st.key] && pop[st.key].length) ? pop[st.key].slice(0, 8) : st.fallback;
-          arr.forEach(itCode => {
-            const cell = el('div', 'item-cell');
-            cell.appendChild(imgEl(ITEM_IMG + itCode + '.png'));
-            const prettyName = itCode.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-            cell.appendChild(el('div', '', prettyName));
-            grid.appendChild(cell);
-          });
-          itemsCard.appendChild(grid);
-        });
-        pad.appendChild(itemsCard);
 
         // Ссылка Открыть гайд в Steam
         const steamLink = el('div', '', '((o)) Открыть гайд в Steam ↗');
