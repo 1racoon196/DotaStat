@@ -71,12 +71,31 @@
     .medal-box { position: relative; width: 145px; height: 145px; flex-shrink: 0; }
     .medal-box img { position: absolute; top: 0; left: 0; width: 145px; height: 145px; object-fit: contain; }
     .btn-blue { width: 100%; background: #4285f4; color: #fff; border: none; border-radius: 14px; padding: 13px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 10px; }
-    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 10000; display: flex; flex-direction: column; justify-content: flex-end; }
-    .modal-sheet { background: #181d28; border-radius: 22px 22px 0 0; padding: 16px; max-height: 78vh; overflow-y: auto; }
-    .modal-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
-    .modal-hero { background: var(--card2); border-radius: 10px; overflow: hidden; text-align: center; cursor: pointer; padding-bottom: 5px; }
-    .modal-hero img { width: 100%; height: 42px; object-fit: cover; }
-    .modal-hero div { font-size: 10px; font-weight: 600; padding: 2px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+       .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 10000; display: flex; flex-direction: column; justify-content: flex-end; }
+    .modal-sheet {
+      background: #171c28; border-top: 1px solid rgba(255,255,255,0.12);
+      border-radius: 26px 26px 0 0; padding: 10px 16px 20px 16px; max-height: 84vh; display: flex; flex-direction: column;
+    }
+    .sheet-handle { width: 38px; height: 4px; background: rgba(255,255,255,0.22); border-radius: 4px; margin: 0 auto 14px auto; }
+    .modal-close-circle {
+      width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.09);
+      border: none; color: #cfd6e6; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .modal-search {
+      width: 100%; background: #121620; color: #fff; padding: 12px 14px; border-radius: 14px;
+      font-size: 14px; outline: none; margin: 10px 0;
+    }
+    .modal-search.enemy { border: 1.5px solid rgba(255, 77, 79, 0.55); }
+    .modal-search.ally { border: 1.5px solid rgba(241, 196, 15, 0.55); }
+    .modal-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 10px 0 14px 0; overflow-y: auto; }
+    .modal-hero { text-align: center; cursor: pointer; }
+    .modal-hero img { width: 100%; aspect-ratio: 1 / 1; border-radius: 12px; object-fit: cover; display: block; margin-bottom: 4px; }
+    .modal-hero div { font-size: 11px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .btn-collapse {
+      width: 100%; background: rgba(255,255,255,0.1); border: 1px solid var(--border); color: #fff;
+      padding: 14px; border-radius: 16px; font-size: 15px; font-weight: 700; cursor: pointer; flex-shrink: 0;
+    }
+
     .nav-wrap { position: fixed; bottom: 10px; left: 10px; right: 10px; z-index: 9999; }
     .bottom-nav { background: rgba(24,30,43,0.96); border: 1px solid var(--border); border-radius: 28px; display: flex; justify-content: space-around; padding: 6px; box-shadow: 0 10px 25px rgba(0,0,0,0.55); }
     .nav-btn { background: transparent; border: none; color: var(--muted); font-family: inherit; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; cursor: pointer; padding: 8px 6px; border-radius: 22px; flex: 1; }
@@ -589,23 +608,72 @@ const ITEM_IMG = 'https://cdn.cloudflare.' + 'steamstatic' + '.com/apps/dota2/im
       pad.appendChild(pro);
       root.appendChild(pad);
     }
+        const RU_ALIASES = {
+      'войд': 'faceless void', 'пудж': 'pudge', 'инвокер': 'invoker', 'антимаг': 'anti-mage',
+      'сф': 'shadow fiend', 'акс': 'axe', 'фантомка': 'phantom assassin', 'джаггер': 'juggernaut',
+      'лина': 'lina', 'цм': 'crystal maiden', 'зевс': 'zeus', 'снайпер': 'sniper',
+      'сларк': 'slark', 'урса': 'ursa', 'хускар': 'huskar', 'бристл': 'bristleback',
+      'легионка': 'legion commander', 'вк': 'wraith king', 'ам': 'anti-mage', 'па': 'phantom assassin'
+    };
+
     function renderModal() {
       const mRoot = document.getElementById('modalRoot');
       mRoot.innerHTML = '';
       if (!state.pickingSlot) return;
 
+      const isEnemy = state.pickingSlot.team === 'enemy';
+      const pickedIds = new Set([...state.enemySlots, ...state.allySlots].filter(Boolean));
+      const cnt = isEnemy ? state.enemySlots.filter(Boolean).length : state.allySlots.filter(Boolean).length;
+
       const bg = el('div', 'modal-bg');
-      bg.onclick = (e) => { if (e.target === bg) { state.pickingSlot = null; renderModal(); } };
+      bg.onclick = (e) => { if (e.target === bg) { state.pickingSlot = null; state.modalSearch = ''; renderModal(); } };
+
       const sheet = el('div', 'modal-sheet');
+      sheet.appendChild(el('div', 'sheet-handle'));
+
       const head = el('div', 'flex-between');
-      head.appendChild(el('b', '', 'Выбери героя'));
-      const cls = el('button', 'pill', '✕ Закрыть');
-      cls.onclick = () => { state.pickingSlot = null; renderModal(); };
+      const titleBox = el('div', 'flex-gap8');
+      const tMain = el('span', '', isEnemy ? 'Их команда' : '🔍 Твой герой');
+      tMain.style.fontSize = '20px'; tMain.style.fontWeight = '800';
+      titleBox.appendChild(tMain);
+      if (isEnemy) {
+        const subCnt = el('span', 'muted-sm', cnt + ' из 5');
+        subCnt.style.fontSize = '14px';
+        titleBox.appendChild(subCnt);
+      }
+      head.appendChild(titleBox);
+
+      const cls = el('button', 'modal-close-circle', '✕');
+      cls.onclick = () => { state.pickingSlot = null; state.modalSearch = ''; renderModal(); };
       head.appendChild(cls);
       sheet.appendChild(head);
 
+      const hint1 = el('div', 'muted-sm', 'Ищи как привык: по-русски или коротко');
+      hint1.style.marginTop = '4px';
+      sheet.appendChild(hint1);
+
+      const inp = el('input', 'modal-search ' + (isEnemy ? 'enemy' : 'ally'));
+      inp.id = 'modalHeroSearch';
+      inp.placeholder = '🔍 Имя героя: «войд», «пудж»';
+      inp.value = state.modalSearch || '';
+      inp.oninput = (e) => {
+        state.modalSearch = e.target.value;
+        const pos = e.target.selectionStart;
+        renderModal();
+        const ni = document.getElementById('modalHeroSearch');
+        if (ni) { ni.focus(); ni.setSelectionRange(pos, pos); }
+      };
+      sheet.appendChild(inp);
+
+      sheet.appendChild(el('div', 'muted-sm', 'Тех, кто уже в драфте, не показываем.'));
+
+      const qRaw = (state.modalSearch || '').trim().toLowerCase();
+      const qMapped = RU_ALIASES[qRaw] || qRaw;
+
       const grid = el('div', 'modal-grid');
       Object.values(state.heroes)
+        .filter(h => !pickedIds.has(h.id))
+        .filter(h => !qMapped || (h.localized_name || '').toLowerCase().includes(qMapped))
         .sort((a, b) => (a.localized_name || '').localeCompare(b.localized_name || ''))
         .forEach(h => {
           const item = el('div', 'modal-hero');
@@ -613,17 +681,24 @@ const ITEM_IMG = 'https://cdn.cloudflare.' + 'steamstatic' + '.com/apps/dota2/im
           item.appendChild(imgEl(HERO_IMG + raw + '.png'));
           item.appendChild(el('div', '', h.localized_name));
           item.onclick = () => {
-            if (state.pickingSlot.team === 'enemy') state.enemySlots[state.pickingSlot.idx] = h.id;
+            if (isEnemy) state.enemySlots[state.pickingSlot.idx] = h.id;
             else state.allySlots[state.pickingSlot.idx] = h.id;
             state.pickingSlot = null;
+            state.modalSearch = '';
             render();
           };
           grid.appendChild(item);
         });
       sheet.appendChild(grid);
+
+      const btnDown = el('button', 'btn-collapse', 'Свернуть');
+      btnDown.onclick = () => { state.pickingSlot = null; state.modalSearch = ''; renderModal(); };
+      sheet.appendChild(btnDown);
+
       bg.appendChild(sheet);
       mRoot.appendChild(bg);
     }
+
 
     function renderNav() {
       const nRoot = document.getElementById('navRoot');
