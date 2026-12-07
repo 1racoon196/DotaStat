@@ -570,6 +570,7 @@ pickPoolOnly: false,
    pickModal: null,
    pickSearch: '',
    pickMatchupsCache: {},
+   playerHeroes: [],
       accId: localStorage.getItem('dotastat_acc') || '',
       name: 'DotaStat',
       avatar: FALLBACK_AVA,
@@ -963,13 +964,13 @@ pickPoolOnly: false,
       sRow.appendChild(sInfo);
       dCard.appendChild(sRow);
       pad.appendChild(dCard);
-      if (state.pickEnemies.length > 0) {
+      if (state.pickEnemies.length > 0 || state.pickAllies.length > 0 || state.pickSelf) {
         const recHead = el('div', 'prof-sec-head');
         recHead.appendChild(el('div', 'prof-sec-title', '👍 Кого взять'));
         recHead.appendChild(el('span', 'muted-sm', (curRoleObj.id === 'all' ? 'Любая позиция' : curRoleObj.name) + ' ⌄'));
         pad.appendChild(recHead);
 
-        const subHint = el('div', 'muted-sm', 'С учётом ' + curRank.short + ', победы и урона против их команды');
+        const subHint = el('div', 'muted-sm', state.pickEnemies.length ? 'Контрпики по матчапам OpenDota' : 'Подбор с учётом состава союзников и баланса ролей');
         subHint.style.marginBottom = '10px';
         pad.appendChild(subHint);
 
@@ -977,7 +978,8 @@ pickPoolOnly: false,
         poolCard.style.padding = '12px 14px';
         const pLeft = el('div');
         pLeft.appendChild(el('b', '', 'Мой пул'));
-        pLeft.appendChild(el('div', 'muted-sm', 'В твоих играх • подбор'));
+        const poolGames = (state.playerHeroes || []).reduce((sum, x) => sum + (x.games || 0), 0);
+        pLeft.appendChild(el('div', 'muted-sm', poolGames ? 'Вся доступная история • ' + poolGames + ' игр' : 'Личные герои • загрузка статистики'));
         poolCard.appendChild(pLeft);
 
         const tog = el('div', 'toggle-pill' + (state.pickPoolOnly ? ' on' : ''));
@@ -992,7 +994,9 @@ pickPoolOnly: false,
           ...(state.pickSelf ? [state.pickSelf.id] : []),
           ...state.pickHiddenIds
         ]);
-        const myHeroIds = new Set(state.matches.map(m => m.hero_id));
+        const personalStats = new Map((state.playerHeroes || []).map(x => [Number(x.hero_id), x]));
+        const myHeroIds = new Set(personalStats.keys());
+        const allyPositions = state.pickAllies.flatMap(a => getCleanPositions(a.name));
 
         const scored = getTopHeroes(140)
           .filter(h => !takenIds.has(h.id))
@@ -1024,8 +1028,14 @@ pickPoolOnly: false,
                 }
               }
             });
-            const finalWr = Math.min(64.5, Math.max(41.5, h.wr + advSum * 0.55));
-            return { ...h, adv: advSum, finalWr, bestVictim };
+            const personal = personalStats.get(h.id);
+            const personalWr = personal && personal.games >= 3 ? (personal.win / personal.games) * 100 : null;
+            const roleNames = getCleanPositions(h.name);
+            const roleOverlap = allyPositions.length ? roleNames.filter(p => allyPositions.includes(p)).length : 0;
+            const roleBonus = allyPositions.length ? Math.max(-3, 2 - roleOverlap * 1.5) : 0;
+            const personalBonus = personalWr === null ? 0 : (personalWr - 50) * 0.30;
+            const finalWr = Math.min(70, Math.max(30, h.wr + advSum * 0.55 + personalBonus + roleBonus));
+            return { ...h, adv: advSum, finalWr, bestVictim, personal, personalWr, roleBonus };
           })
           .sort((a, b) => b.finalWr - a.finalWr);
 
@@ -1044,7 +1054,13 @@ pickPoolOnly: false,
           if (h.wr >= 52.5) nmRow.appendChild(el('span', 'tag-gold', 'S ★ Сила'));
           inf.appendChild(nmRow);
           const advTxt = (h.adv >= 0 ? '+' : '') + h.adv.toFixed(1).replace('.', ',') + ' %';
-          inf.appendChild(el('div', 'muted-sm', 'винрейт ' + advTxt));
+          if (state.pickPoolOnly && h.personalWr !== null) {
+            inf.appendChild(el('div', 'muted-sm', 'Твой винрейт ' + h.personalWr.toFixed(1).replace('.', ',') + '% · ' + h.personal.games + ' игр'));
+          } else if (state.pickEnemies.length) {
+            inf.appendChild(el('div', 'muted-sm', 'Преимущество матчапа ' + advTxt));
+          } else {
+            inf.appendChild(el('div', 'muted-sm', 'Мета ' + h.wr.toFixed(1).replace('.', ',') + '% · баланс ролей'));
+          }
           left.appendChild(inf);
           top.appendChild(left);
 
@@ -1053,7 +1069,7 @@ pickPoolOnly: false,
           top.appendChild(wrBig);
           card.appendChild(top);
 
-          if (h.bestVictim) {
+          if (h.bestVictim && state.pickEnemies.length) {
             const stRow = el('div', 'cp-strong-row');
             stRow.appendChild(el('span', '', 'СИЛЬНЕЕ'));
             stRow.appendChild(imgEl(HERO_IMG + h.bestVictim.raw + '.png'));
@@ -1085,11 +1101,11 @@ pickPoolOnly: false,
         }
 
         const badHead = el('div', 'prof-sec-head');
-        badHead.appendChild(el('div', 'prof-sec-title', '🛡️ Точно не бери'));
+        badHead.appendChild(el('div', 'prof-sec-title', '🛡️ Менее удачные варианты'));
         badHead.appendChild(el('span', 'muted-sm', 'в этот драфт'));
         pad.appendChild(badHead);
 
-        const badSub = el('div', 'muted-sm', 'С учётом ' + curRank.short + ', победы и урона против их команды');
+        const badSub = el('div', 'muted-sm', state.pickEnemies.length ? 'Ниже по статистике матчапов против выбранных врагов' : 'Ниже по общему рейтингу и балансу состава');
         badSub.style.marginBottom = '10px';
         pad.appendChild(badSub);
 
@@ -1101,7 +1117,7 @@ pickPoolOnly: false,
           const inf = el('div');
           const nm = el('b', '', h.name); nm.style.fontSize = '15px';
           inf.appendChild(nm);
-          inf.appendChild(el('div', 'muted-sm', 'против их команды'));
+          inf.appendChild(el('div', 'muted-sm', state.pickEnemies.length ? 'Слабее против выбранных врагов' : 'Ниже по текущему рейтингу'));
           left.appendChild(inf);
           row.appendChild(left);
 
@@ -1857,13 +1873,13 @@ tile.onclick = () => openHeroBuild(h);
       sRow.appendChild(sInfo);
       dCard.appendChild(sRow);
       pad.appendChild(dCard);
-      if (state.pickEnemies.length > 0) {
+      if (state.pickEnemies.length > 0 || state.pickAllies.length > 0 || state.pickSelf) {
         const recHead = el('div', 'prof-sec-head');
         recHead.appendChild(el('div', 'prof-sec-title', '👍 Кого взять'));
         recHead.appendChild(el('span', 'muted-sm', (curRoleObj.id === 'all' ? 'Любая позиция' : curRoleObj.name) + ' ⌄'));
         pad.appendChild(recHead);
 
-        const subHint = el('div', 'muted-sm', 'С учётом ' + curRank.short + ', победы и урона против их команды');
+        const subHint = el('div', 'muted-sm', state.pickEnemies.length ? 'Контрпики по матчапам OpenDota' : 'Подбор с учётом состава союзников и баланса ролей');
         subHint.style.marginBottom = '10px';
         pad.appendChild(subHint);
 
@@ -1871,7 +1887,8 @@ tile.onclick = () => openHeroBuild(h);
         poolCard.style.padding = '12px 14px';
         const pLeft = el('div');
         pLeft.appendChild(el('b', '', 'Мой пул'));
-        pLeft.appendChild(el('div', 'muted-sm', 'В твоих играх • подбор'));
+        const poolGames = (state.playerHeroes || []).reduce((sum, x) => sum + (x.games || 0), 0);
+        pLeft.appendChild(el('div', 'muted-sm', poolGames ? 'Вся доступная история • ' + poolGames + ' игр' : 'Личные герои • загрузка статистики'));
         poolCard.appendChild(pLeft);
 
         const tog = el('div', 'toggle-pill' + (state.pickPoolOnly ? ' on' : ''));
@@ -1886,7 +1903,9 @@ tile.onclick = () => openHeroBuild(h);
           ...(state.pickSelf ? [state.pickSelf.id] : []),
           ...state.pickHiddenIds
         ]);
-        const myHeroIds = new Set(state.matches.map(m => m.hero_id));
+        const personalStats = new Map((state.playerHeroes || []).map(x => [Number(x.hero_id), x]));
+        const myHeroIds = new Set(personalStats.keys());
+        const allyPositions = state.pickAllies.flatMap(a => getCleanPositions(a.name));
 
         const scored = getTopHeroes(140)
           .filter(h => !takenIds.has(h.id))
@@ -1918,8 +1937,14 @@ tile.onclick = () => openHeroBuild(h);
                 }
               }
             });
-            const finalWr = Math.min(64.5, Math.max(41.5, h.wr + advSum * 0.55));
-            return { ...h, adv: advSum, finalWr, bestVictim };
+            const personal = personalStats.get(h.id);
+            const personalWr = personal && personal.games >= 3 ? (personal.win / personal.games) * 100 : null;
+            const roleNames = getCleanPositions(h.name);
+            const roleOverlap = allyPositions.length ? roleNames.filter(p => allyPositions.includes(p)).length : 0;
+            const roleBonus = allyPositions.length ? Math.max(-3, 2 - roleOverlap * 1.5) : 0;
+            const personalBonus = personalWr === null ? 0 : (personalWr - 50) * 0.30;
+            const finalWr = Math.min(70, Math.max(30, h.wr + advSum * 0.55 + personalBonus + roleBonus));
+            return { ...h, adv: advSum, finalWr, bestVictim, personal, personalWr, roleBonus };
           })
           .sort((a, b) => b.finalWr - a.finalWr);
 
@@ -1938,7 +1963,13 @@ tile.onclick = () => openHeroBuild(h);
           if (h.wr >= 52.5) nmRow.appendChild(el('span', 'tag-gold', 'S ★ Сила'));
           inf.appendChild(nmRow);
           const advTxt = (h.adv >= 0 ? '+' : '') + h.adv.toFixed(1).replace('.', ',') + ' %';
-          inf.appendChild(el('div', 'muted-sm', 'винрейт ' + advTxt));
+          if (state.pickPoolOnly && h.personalWr !== null) {
+            inf.appendChild(el('div', 'muted-sm', 'Твой винрейт ' + h.personalWr.toFixed(1).replace('.', ',') + '% · ' + h.personal.games + ' игр'));
+          } else if (state.pickEnemies.length) {
+            inf.appendChild(el('div', 'muted-sm', 'Преимущество матчапа ' + advTxt));
+          } else {
+            inf.appendChild(el('div', 'muted-sm', 'Мета ' + h.wr.toFixed(1).replace('.', ',') + '% · баланс ролей'));
+          }
           left.appendChild(inf);
           top.appendChild(left);
 
@@ -1947,7 +1978,7 @@ tile.onclick = () => openHeroBuild(h);
           top.appendChild(wrBig);
           card.appendChild(top);
 
-          if (h.bestVictim) {
+          if (h.bestVictim && state.pickEnemies.length) {
             const stRow = el('div', 'cp-strong-row');
             stRow.appendChild(el('span', '', 'СИЛЬНЕЕ'));
             stRow.appendChild(imgEl(HERO_IMG + h.bestVictim.raw + '.png'));
@@ -1979,11 +2010,11 @@ tile.onclick = () => openHeroBuild(h);
         }
 
         const badHead = el('div', 'prof-sec-head');
-        badHead.appendChild(el('div', 'prof-sec-title', '🛡️ Точно не бери'));
+        badHead.appendChild(el('div', 'prof-sec-title', '🛡️ Менее удачные варианты'));
         badHead.appendChild(el('span', 'muted-sm', 'в этот драфт'));
         pad.appendChild(badHead);
 
-        const badSub = el('div', 'muted-sm', 'С учётом ' + curRank.short + ', победы и урона против их команды');
+        const badSub = el('div', 'muted-sm', state.pickEnemies.length ? 'Ниже по статистике матчапов против выбранных врагов' : 'Ниже по общему рейтингу и балансу состава');
         badSub.style.marginBottom = '10px';
         pad.appendChild(badSub);
 
@@ -1995,7 +2026,7 @@ tile.onclick = () => openHeroBuild(h);
           const inf = el('div');
           const nm = el('b', '', h.name); nm.style.fontSize = '15px';
           inf.appendChild(nm);
-          inf.appendChild(el('div', 'muted-sm', 'против их команды'));
+          inf.appendChild(el('div', 'muted-sm', state.pickEnemies.length ? 'Слабее против выбранных врагов' : 'Ниже по текущему рейтингу'));
           left.appendChild(inf);
           row.appendChild(left);
 
@@ -2664,10 +2695,11 @@ let ITEM_ID_MAP = null;
 
     async function loadAllData() {
       try {
-        const [hRes, mRes, pRes] = await Promise.all([
+        const [hRes, mRes, pRes, phRes] = await Promise.all([
           fetch(API_BASE + '/heroStats'),
           fetch(API_BASE + '/players/' + state.accId + '/recentMatches'),
-          fetch(API_BASE + '/players/' + state.accId)
+          fetch(API_BASE + '/players/' + state.accId),
+          fetch(API_BASE + '/players/' + state.accId + '/heroes').catch(() => null)
         ]);
         const hList = await hRes.json();
         state.heroes = {};
@@ -2683,6 +2715,10 @@ let ITEM_ID_MAP = null;
 
         const mList = await mRes.json();
         state.matches = Array.isArray(mList) ? mList : [];
+        try {
+          const phList = phRes && phRes.ok ? await phRes.json() : [];
+          state.playerHeroes = Array.isArray(phList) ? phList : [];
+        } catch (e) { state.playerHeroes = []; }
 
         const pData = await pRes.json();
         if (pData && pData.profile) {
