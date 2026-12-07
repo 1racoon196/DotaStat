@@ -569,7 +569,7 @@ pickPoolOnly: false,
    pickModal: null,
    pickSearch: '',
    pickMatchupsCache: {},
-      accId: '',
+      accId: localStorage.getItem('dotastat_acc') || '',
       name: 'DotaStat',
       avatar: FALLBACK_AVA,
       rankTier: null,
@@ -581,7 +581,6 @@ pickPoolOnly: false,
       heroBuildTab: 'svit',
       heroItemsCache: {}
     };
-localStorage.removeItem('dotastat_acc');
 
     // Вспомогательные функции создания элементов
     function el(tag, cls, text) {
@@ -2680,8 +2679,6 @@ let ITEM_ID_MAP = null;
         localStorage.setItem('dotastat_acc', state.accId);
       } catch (error) {
         console.error('Steam login error:', error);
-        state.accId = '';
-        localStorage.removeItem('dotastat_acc');
         alert('Не удалось завершить вход через Steam. Попробуйте войти ещё раз.');
       }
     }
