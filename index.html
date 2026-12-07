@@ -569,7 +569,7 @@ pickPoolOnly: false,
    pickModal: null,
    pickSearch: '',
    pickMatchupsCache: {},
-      accId: new URLSearchParams(window.location.search).get('acc') || localStorage.getItem('dotastat_acc') || '',
+      accId: '',
       name: 'DotaStat',
       avatar: FALLBACK_AVA,
       rankTier: null,
@@ -581,7 +581,7 @@ pickPoolOnly: false,
       heroBuildTab: 'svit',
       heroItemsCache: {}
     };
-if (state.accId) localStorage.setItem('dotastat_acc', state.accId);
+localStorage.removeItem('dotastat_acc');
 
     // Вспомогательные функции создания элементов
     function el(tag, cls, text) {
@@ -647,7 +647,7 @@ if (state.accId) localStorage.setItem('dotastat_acc', state.accId);
         rPill.style.background = '#478be6';
         rPill.style.color = '#fff';
         rPill.onclick = () =>  {
-          window.location.href = 'https://store.steampowered.com/login/?l=russian;
+          window.location.href = 'https://dotastat-bot.onrender.com/steam_login';
         };
       } else {
         const maj = state.rankTier ? Math.floor(state.rankTier / 10) : 0;
@@ -1981,7 +1981,7 @@ tile.onclick = () => openHeroBuild(h);
         stLine.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8b95ad" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Steam привязан</span><span style="color:#2ecc71;font-weight:900">✓</span>';
       } else {
         stLine.innerHTML = '<span style="color:#60a5fa;cursor:pointer">Нажми, чтобы привязать Steam →</span>';
-        stLine.onclick = () => { window.location.href = 'https://store.steampowered.com/login/?l=russian'; };
+        stLine.onclick = () => { window.location.href = 'https://dotastat-bot.onrender.com/steam_login'; };
       }
       uInfo.appendChild(stLine);
       userRow.appendChild(uInfo);
@@ -2661,8 +2661,33 @@ let ITEM_ID_MAP = null;
     };
     document.head.appendChild(tgScript);
 
+    async function completeSteamLogin() {
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get('steam_code');
+      if (!code) return;
+      // Удаляем одноразовый код из адресной строки до сетевого запроса.
+      window.history.replaceState({}, document.title, window.location.pathname);
+      try {
+        const response = await fetch('https://dotastat-bot.onrender.com/steam_exchange', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code })
+        });
+        if (!response.ok) throw new Error('Steam code exchange failed');
+        const data = await response.json();
+        if (!Number.isInteger(data.account_id) || data.account_id <= 0) throw new Error('Invalid Account ID');
+        state.accId = String(data.account_id);
+        localStorage.setItem('dotastat_acc', state.accId);
+      } catch (error) {
+        console.error('Steam login error:', error);
+        state.accId = '';
+        localStorage.removeItem('dotastat_acc');
+        alert('Не удалось завершить вход через Steam. Попробуйте войти ещё раз.');
+      }
+    }
+
     render();
-    loadAllData();
+    completeSteamLogin().then(loadAllData);
   </script>
 </body>
 </html>
