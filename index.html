@@ -295,6 +295,7 @@ if (state.accId) localStorage.setItem('dotastat_acc', state.accId);
             name: h.localized_name || 'Hero',
             raw: (h.name || '').replace('npc_dota_hero_', ''),
             attr: h.primary_attr || 'default',
+                        roles: h.roles || [],
             picks: picks,
             wr: picks >= 30 ? (wins / picks) * 100 : 0
           };
@@ -629,10 +630,56 @@ giftCard.appendChild(imgEl(HERO_IMG + 'void_spirit.png', 'card-bg-art'));
       /* =========================================================================
        МОДУЛЬ 6.5: ВКЛАДКА «ТИР-ЛИСТ» (точно по скриншоту)
        ========================================================================= */
-    const ROLE_RU_MAP = {
-      Carry: '⚔️ Керри', Nuker: '🏹 Мид', Durable: '🛡️ Оффлейн',
-      Support: '🔥 Поз 4', Disabler: '✨ Поз 5', Escape: '🏹 Мид', Initiator: '🛡️ Оффлейн', Pusher: '⚔️ Керри'
+        const HERO_POSITIONS = {
+      // Точные позиции героев в мете (1: Керри, 2: Мид, 3: Оффлейн, 4: Поз 4, 5: Поз 5)
+      'Abaddon': '🛡️ Оффлейн, ✨ Поз 5', 'Alchemist': '⚔️ Керри, 🏹 Мид', 'Ancient Apparition': '✨ Поз 5, 🔥 Поз 4',
+      'Anti-Mage': '⚔️ Керри', 'Arc Warden': '🏹 Мид, ⚔️ Керри', 'Axe': '🛡️ Оффлейн',
+      'Bane': '✨ Поз 5, 🔥 Поз 4', 'Batrider': '🏹 Мид, 🔥 Поз 4', 'Beastmaster': '🛡️ Оффлейн, 🏹 Мид',
+      'Bloodseeker': '⚔️ Керри, 🛡️ Оффлейн', 'Bounty Hunter': '🔥 Поз 4, 🛡️ Оффлейн', 'Brewmaster': '🛡️ Оффлейн',
+      'Bristleback': '🛡️ Оффлейн, ⚔️ Керри', 'Broodmother': '🏹 Мид, 🛡️ Оффлейн', 'Centaur Warrunner': '🛡️ Оффлейн',
+      'Chaos Knight': '⚔️ Керри, 🛡️ Оффлейн', 'Chen': '✨ Поз 5', 'Clinkz': '⚔️ Керри, 🔥 Поз 4',
+      'Clockwerk': '🔥 Поз 4, ✨ Поз 5', 'Crystal Maiden': '✨ Поз 5, 🔥 Поз 4', 'Dark Seer': '🛡️ Оффлейн',
+      'Dark Willow': '🔥 Поз 4, ✨ Поз 5', 'Dawnbreaker': '🛡️ Оффлейн, ⚔️ Керри', 'Dazzle': '✨ Поз 5, 🏹 Мид',
+      'Death Prophet': '🏹 Мид, 🛡️ Оффлейн', 'Disruptor': '✨ Поз 5', 'Doom': '🛡️ Оффлейн',
+      'Dragon Knight': '⚔️ Керри, 🏹 Мид', 'Drow Ranger': '⚔️ Керри', 'Earth Spirit': '🔥 Поз 4, 🏹 Мид',
+      'Earthshaker': '🔥 Поз 4, 🛡️ Оффлейн', 'Elder Titan': '✨ Поз 5, 🔥 Поз 4', 'Ember Spirit': '🏹 Мид',
+      'Enchantress': '✨ Поз 5, 🔥 Поз 4', 'Enigma': '🛡️ Оффлейн, 🔥 Поз 4', 'Faceless Void': '⚔️ Керри',
+      'Grimstroke': '🔥 Поз 4, ✨ Поз 5', 'Gyrocopter': '⚔️ Керри, ✨ Поз 5', 'Hoodwink': '🔥 Поз 4, ✨ Поз 5',
+      'Huskar': '🏹 Мид, 🛡️ Оффлейн', 'Invoker': '🏹 Мид, 🔥 Поз 4', 'Io': '✨ Поз 5, 🔥 Поз 4',
+      'Jakiro': '✨ Поз 5, 🔥 Поз 4', 'Juggernaut': '⚔️ Керри', 'Keeper of the Light': '🔥 Поз 4, 🏹 Мид',
+      'Kez': '⚔️ Керри, 🏹 Мид', 'Kunkka': '🏹 Мид, 🛡️ Оффлейн', 'Legion Commander': '🛡️ Оффлейн',
+      'Leshrac': '🏹 Мид, 🛡️ Оффлейн', 'Lich': '✨ Поз 5, 🔥 Поз 4', 'Lifestealer': '⚔️ Керри',
+      'Lina': '🏹 Мид, ⚔️ Керри', 'Lion': '🔥 Поз 4, ✨ Поз 5', 'Lone Druid': '⚔️ Керри, 🏹 Мид',
+      'Luna': '⚔️ Керри', 'Lycan': '🛡️ Оффлейн, ⚔️ Керри', 'Magnus': '🛡️ Оффлейн, 🏹 Мид',
+      'Marci': '🔥 Поз 4, ⚔️ Керри', 'Mars': '🛡️ Оффлейн', 'Medusa': '⚔️ Керри, 🏹 Мид',
+      'Meepo': '🏹 Мид, ⚔️ Керри', 'Mirana': '🔥 Поз 4, ✨ Поз 5', 'Monkey King': '⚔️ Керри, 🏹 Мид',
+      'Morphling': '⚔️ Керри, 🏹 Мид', 'Muerta': '⚔️ Керри, 🔥 Поз 4', 'Naga Siren': '⚔️ Керри, ✨ Поз 5',
+      "Nature's Prophet": '⚔️ Керри, ✨ Поз 5', 'Necrophos': '🏹 Мид, 🛡️ Оффлейн', 'Night Stalker': '🛡️ Оффлейн',
+      'Nyx Assassin': '🔥 Поз 4', 'Ogre Magi': '✨ Поз 5, 🛡️ Оффлейн', 'Omniknight': '🛡️ Оффлейн, ✨ Поз 5',
+      'Oracle': '✨ Поз 5', 'Outworld Destroyer': '🏹 Мид', 'Pangolier': '🏹 Мид, 🛡️ Оффлейн',
+      'Phantom Assassin': '⚔️ Керри', 'Phantom Lancer': '⚔️ Керри', 'Phoenix': '🔥 Поз 4, ✨ Поз 5',
+      'Primal Beast': '🛡️ Оффлейн, 🏹 Мид', 'Puck': '🏹 Мид', 'Pudge': '🔥 Поз 4, 🏹 Мид',
+      'Pugna': '✨ Поз 5, 🔥 Поз 4', 'Queen of Pain': '🏹 Мид', 'Razor': '🛡️ Оффлейн, ⚔️ Керри',
+      'Riki': '⚔️ Керри, 🔥 Поз 4', 'Ringmaster': '🔥 Поз 4, ✨ Поз 5', 'Rubick': '🔥 Поз 4, 🏹 Мид',
+      'Sand King': '🛡️ Оффлейн, 🏹 Мид', 'Shadow Demon': '✨ Поз 5, 🔥 Поз 4', 'Shadow Fiend': '🏹 Мид, ⚔️ Керри',
+      'Shadow Shaman': '✨ Поз 5, 🔥 Поз 4', 'Silencer': '✨ Поз 5, 🔥 Поз 4', 'Skywrath Mage': '🔥 Поз 4, 🏹 Мид',
+      'Slardar': '🛡️ Оффлейн', 'Slark': '⚔️ Керри', 'Snapfire': '🔥 Поз 4, 🏹 Мид',
+      'Sniper': '🏹 Мид, ⚔️ Керри', 'Spectre': '⚔️ Керри', 'Spirit Breaker': '🔥 Поз 4, 🛡️ Оффлейн',
+      'Storm Spirit': '🏹 Мид', 'Sven': '⚔️ Керри', 'Techies': '🔥 Поз 4, 🏹 Мид',
+      'Templar Assassin': '⚔️ Керри, 🏹 Мид', 'Terrorblade': '⚔️ Керри', 'Tidehunter': '🛡️ Оффлейн',
+      'Timbersaw': '🛡️ Оффлейн, 🏹 Мид', 'Tinker': '🏹 Мид, 🔥 Поз 4', 'Tiny': '🏹 Мид, 🔥 Поз 4',
+      'Treant Protector': '✨ Поз 5', 'Troll Warlord': '⚔️ Керри', 'Tusk': '🔥 Поз 4, ✨ Поз 5',
+      'Underlord': '🛡️ Оффлейн', 'Undying': '✨ Поз 5, 🛡️ Оффлейн', 'Ursa': '⚔️ Керри',
+      'Vengeful Spirit': '✨ Поз 5, 🔥 Поз 4', 'Venomancer': '🔥 Поз 4, ✨ Поз 5', 'Viper': '🏹 Мид, 🛡️ Оффлейн',
+      'Visage': '🛡️ Оффлейн, 🏹 Мид', 'Void Spirit': '🏹 Мид', 'Warlock': '✨ Поз 5',
+      'Weaver': '⚔️ Керри, 🔥 Поз 4', 'Windranger': '⚔️ Керри, 🔥 Поз 4', 'Winter Wyvern': '✨ Поз 5, 🔥 Поз 4',
+      'Witch Doctor': '✨ Поз 5, 🔥 Поз 4', 'Wraith King': '⚔️ Керри, 🛡️ Оффлейн', 'Zeus': '🏹 Мид, 🔥 Поз 4'
     };
+
+    function getRuRoleLabel(heroName) {
+      return HERO_POSITIONS[heroName] || '⚔️ Универсал';
+    }
+
     const ROLES_TABS = [
       { id: 'all', name: 'Любая', ico: '⊞' },
       { id: 'Carry', name: 'Керри', ico: '⚔️' },
@@ -649,17 +696,10 @@ giftCard.appendChild(imgEl(HERO_IMG + 'void_spirit.png', 'card-bg-art'));
     };
 
        function getRuRoleLabel(roles) {
-      if (!roles || !roles.length) return '⚔️ Керри';
-      const found = [];
-      for (let i = 0; i < roles.length; i++) {
-        const label = ROLE_RU_MAP[roles[i]];
-        if (label && !found.includes(label)) {
-          found.push(label);
-        }
-        if (found.length === 2) break;
-      }
-      return found.length ? found.join(', ') : '⚔️ Керри';
-    }
+     function getRuRoleLabel(heroName) {
+  return HERO_POSITIONS[heroName] || '⚔️ Универсал';
+}
+
 
 
     function buildTier(zh, pad) {
@@ -738,12 +778,17 @@ giftCard.appendChild(imgEl(HERO_IMG + 'void_spirit.png', 'card-bg-art'));
       const qRaw = state.tierSearch.trim().toLowerCase();
       const qMapped = RU_HERO_SEARCH[qRaw] || qRaw;
       const filtered = getTopHeroes(140)
-        .filter(h => {
+               .filter(h => {
           if (state.roleFilter === 'all') return true;
-          if (state.roleFilter === 'Mid') return h.roles.includes('Nuker') || h.roles.includes('Escape');
-          return h.roles.includes(state.roleFilter);
+          const posStr = getRuRoleLabel(h.name);
+          if (state.roleFilter === 'Carry') return posStr.includes('Керри');
+          if (state.roleFilter === 'Mid') return posStr.includes('Мид');
+          if (state.roleFilter === 'Durable') return posStr.includes('Оффлейн');
+          if (state.roleFilter === 'Support') return posStr.includes('Поз 4');
+          if (state.roleFilter === 'Disabler') return posStr.includes('Поз 5');
+          return true;
         })
-        .filter(h => !qMapped || h.name.toLowerCase().includes(qMapped));
+
 
       const sPlusTop3 = filtered.slice(0, 3);
       const sPlusRest = filtered.slice(3, 8);
