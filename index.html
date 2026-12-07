@@ -203,7 +203,7 @@
 
     // Текущее состояние приложения (Account ID по умолчанию: 1288113030)
     let state = {
-      accId: new URLSearchParams(window.location.search).get('acc') || localStorage.getItem('dotastat_acc') || '1288113030',
+      accId: new URLSearchParams(window.location.search).get('acc') || localStorage.getItem('dotastat_acc') || '',
       name: 'DotaStat',
       avatar: FALLBACK_AVA,
       rankTier: null,
@@ -212,6 +212,7 @@
       showAllMatches: false,
       inspectMatch: null
     };
+if (state.accId) localStorage.setItem('dotastat_acc', state.accId);
 
     // Вспомогательные функции создания элементов
     function el(tag, cls, text) {
@@ -270,11 +271,21 @@
       top.appendChild(usr);
 
       const pills = el('div', 'flex-gap8');
-      const rPill = el('div', 'pill rank-pill');
-      const maj = state.rankTier ? Math.floor(state.rankTier / 10) : 0;
-      rPill.appendChild(imgEl(MEDAL_BASE + 'rank_icon_' + maj + '.png', 'mini-medal'));
-      rPill.appendChild(el('span', '', getRankName(state.rankTier)));
+            const rPill = el('div', 'pill rank-pill');
+      if (!state.accId) {
+        rPill.textContent = '🔑 Войти через Steam';
+        rPill.style.background = '#478be6';
+        rPill.style.color = '#fff';
+        rPill.onclick = () => {
+          window.location.href = 'https://onrender.com';
+        };
+      } else {
+        const maj = state.rankTier ? Math.floor(state.rankTier / 10) : 0;
+        rPill.appendChild(imgEl(MEDAL_BASE + 'rank_icon_' + maj + '.png', 'mini-medal'));
+        rPill.appendChild(el('span', '', getRankName(state.rankTier)));
+      }
       pills.appendChild(rPill);
+
 
       const qPill = el('div', 'pill circle-btn', '?');
       pills.appendChild(qPill);
