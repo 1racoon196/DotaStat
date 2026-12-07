@@ -4,586 +4,454 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>DotaStat</title>
-  <script>
-    const s = document.createElement('script');
-    s.src = 'https://telegram' + '.org/js/telegram-web-app.js';
-    document.head.appendChild(s);
-  </script>
   <style>
     :root {
-      --bg: #13161f; --card: #1c202d; --card-light: #252a3a;
-      --accent: #ff5722; --green: #2ecc71; --red: #ff4d4f; --gold: #f1c40f;
-      --text: #ffffff; --muted: #8c96b0; --border: rgba(255, 255, 255, 0.08);
+      --bg: #11151e;
+      --card: #1a202c;
+      --card-2: #222938;
+      --blue: #3b82f6;
+      --green: #2ecc71;
+      --text: #ffffff;
+      --muted: #8e98b0;
+      --border: rgba(255, 255, 255, 0.08);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: var(--bg); color: var(--text); padding: 12px 14px 90px 14px;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 0 0 96px 0;
+      min-height: 100vh;
     }
-    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .user-pill { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
-    .avatar { width: 34px; height: 34px; border-radius: 50%; background: #2b3144; object-fit: cover; border: 1.5px solid var(--accent); }
-    .rank-group { display: flex; align-items: center; gap: 8px; }
-    .rank-badge { background: var(--card); border: 1px solid var(--border); padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: 600; }
-    .help-btn {
-      width: 30px; height: 30px; border-radius: 50%; background: var(--card); border: 1px solid var(--border);
-      color: var(--muted); font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center;
+
+    /* Верхний атмосферный фон профиля как в Свит Хабе */
+    .profile-hero-zone {
+      position: relative;
+      padding: 14px 16px 20px 16px;
+      background: radial-gradient(circle at 80% 35%, rgba(76, 110, 88, 0.35) 0%, rgba(28, 35, 51, 0.9) 55%, var(--bg) 100%);
+      overflow: hidden;
     }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
-    .hero-banner { background: linear-gradient(135deg, #252b3d 0%, #191d29 100%); }
-    .banner-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .banner-title { font-size: 18px; font-weight: 800; }
-    .tag-pill { background: rgba(241, 196, 15, 0.16); color: var(--gold); font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 10px; }
-    .banner-desc { font-size: 13px; color: #c2c9dc; line-height: 1.4; margin: 0; }
-    .section-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 16px; margin-bottom: 12px; cursor: pointer; }
-    .summary-row { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
-    .fav-hero-img { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; background: var(--card-light); }
-    .big-num { font-size: 26px; font-weight: 800; margin-right: 4px; }
-    .num-label { font-size: 14px; color: #d0d6e6; margin-right: 12px; }
-    .sub-caption { font-size: 12px; color: var(--muted); }
-    .heroes-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
-    .mini-hero-card { background: var(--card-light); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
-    .mini-hero-img { width: 100%; height: 54px; object-fit: cover; display: block; }
-    .mini-hero-body { padding: 8px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
-    .mini-wr { color: var(--green); font-weight: 800; font-size: 15px; margin-bottom: 2px; }
-    .mini-name { font-size: 12px; font-weight: 600; color: #e6ebf5; margin-bottom: 8px; line-height: 1.2; min-height: 28px; }
-    .items-row { display: flex; gap: 4px; }
-    .item-icon { width: 24px; height: 18px; border-radius: 4px; object-fit: cover; background: #13161f; }
-    .list-item { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 10px; }
-    .list-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .hero-left { display: flex; align-items: center; gap: 10px; }
-    .hero-rect { width: 48px; height: 28px; border-radius: 6px; object-fit: cover; }
-    .badge-res { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 8px; white-space: nowrap; }
-    .win-bg { background: rgba(46, 204, 113, 0.16); color: var(--green); }
-    .lose-bg { background: rgba(255, 77, 79, 0.16); color: var(--red); }
-    .tip-box { margin-top: 8px; background: rgba(255, 87, 34, 0.12); border: 1px solid rgba(255, 87, 34, 0.3); border-radius: 8px; padding: 7px 10px; font-size: 12px; color: #ffcab8; }
-    .input-group { display: flex; gap: 8px; margin-top: 10px; }
-    input { flex: 1; background: var(--card-light); border: 1px solid var(--border); color: #fff; padding: 11px 12px; border-radius: 12px; font-size: 14px; outline: none; }
-    .btn-primary { background: var(--accent); color: #fff; border: none; border-radius: 12px; padding: 11px 16px; font-weight: 700; cursor: pointer; }
+    .support-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 14px;
+    }
+    .support-pill {
+      background: rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      color: #e6ebf5;
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    /* Аватар и ник */
+    .profile-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+      position: relative;
+      z-index: 2;
+    }
+    .profile-avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #252c3d;
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      flex-shrink: 0;
+    }
+    .profile-name {
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+    .steam-status {
+      font-size: 13px;
+      color: #c5cde0;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .steam-status .check { color: var(--green); font-weight: 800; }
+
+    /* Блок ранга + большая медаль справа */
+    .rank-section {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 145px;
+      z-index: 2;
+    }
+    .rank-info {
+      max-width: 58%;
+    }
+    .rank-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .rank-value {
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+    .rank-hint {
+      font-size: 13px;
+      color: #b4bdd1;
+      line-height: 1.35;
+      margin-bottom: 14px;
+    }
+    .btn-refresh {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--border);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .btn-refresh:active { transform: scale(0.97); }
+    .medal-wrap {
+      position: relative;
+      width: 150px;
+      height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .medal-img {
+      width: 148px;
+      height: 148px;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.55));
+    }
+    .stars-img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 148px;
+      height: 148px;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    /* Нижняя карточка PRO / авторазбора */
+    .content-pad { padding: 0 14px; }
+    .pro-card {
+      background: linear-gradient(145deg, #1d2433 0%, #171c28 100%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .pro-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .pro-badge {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #e2e8f0;
+    }
+    .pro-status {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .pro-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin: 0 0 6px 0;
+    }
+    .pro-desc {
+      font-size: 13px;
+      color: #a8b2c8;
+      line-height: 1.4;
+      margin: 0 0 14px 0;
+    }
+    .btn-blue {
+      width: 100%;
+      background: #4285f4;
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Поле смены Steam Account ID (открывается по клику) */
+    .id-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .input-row { display: flex; gap: 8px; margin-top: 8px; }
+    input {
+      flex: 1; background: var(--bg); border: 1px solid var(--border);
+      color: #fff; padding: 10px 12px; border-radius: 12px; font-size: 14px; outline: none;
+    }
+    .btn-save {
+      background: var(--green); color: #0e141a; border: none; border-radius: 12px;
+      padding: 10px 16px; font-weight: 700; cursor: pointer;
+    }
+
+    /* Плавающая нижняя панель как в Свит Хабе */
+    .nav-wrapper {
+      position: fixed;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 9999;
+    }
     .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; background: #171b26; border-top: 1px solid var(--border);
-      display: flex; justify-content: space-around; padding: 8px 4px 12px 4px; z-index: 9999;
+      background: rgba(25, 31, 44, 0.96);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 6px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
     }
     .nav-btn {
-      background: none; border: none; color: var(--muted); font-family: inherit;
-      display: flex; flex-direction: column; align-items: center; gap: 4px;
-      font-size: 11px; font-weight: 600; cursor: pointer; flex: 1; padding: 4px 0;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 8px 10px;
+      border-radius: 22px;
+      flex: 1;
+      transition: 0.15s;
     }
-    .nav-btn.active { color: #ffffff; }
+    .nav-btn.active {
+      background: rgba(255, 255, 255, 0.09);
+      color: #ffffff;
+    }
     .nav-icon { font-size: 18px; pointer-events: none; }
-    .loader { text-align: center; color: var(--muted); padding: 24px; font-size: 13px; }
+    .placeholder-box { padding: 40px 20px; text-align: center; color: var(--muted); }
   </style>
 </head>
-
 <body>
-  <!-- Верхняя панель профиля -->
-  <div class="topbar">
-    <div class="user-pill">
-      <img id="userAvatar" class="avatar" src="https://steamstatic.com" alt="" />
-      <span id="userName">DotaStat</span>
-    </div>
-    <div class="rank-group">
-      <div class="rank-badge">🏅 <span id="userRank">Без ранга</span></div>
-      <div class="help-btn" onclick="switchPage('profile')">?</div>
-    </div>
-  </div>
+  <div id="app"></div>
 
-  <!-- Динамический контент вкладок -->
-  <div id="appContent"></div>
-
-  <!-- Нижняя навигация -->
-  <div class="bottom-nav">
-    <div class="nav-item active" id="nav-home" onclick="switchPage('home')">
-      <div class="nav-icon">🏠</div>
-      <div>Главная</div>
-    </div>
-    <div class="nav-item" id="nav-tier" onclick="switchPage('tier')">
-      <div class="nav-icon">🏆</div>
-      <div>Тир-лист</div>
-    </div>
-    <div class="nav-item" id="nav-pick" onclick="switchPage('pick')">
-      <div class="nav-icon">🔮</div>
-      <div>Пик</div>
-    </div>
-    <div class="nav-item" id="nav-matches" onclick="switchPage('matches')">
-      <div class="nav-icon">⚔️</div>
-      <div>Матчи</div>
-    </div>
-    <div class="nav-item" id="nav-profile" onclick="switchPage('profile')">
-      <div class="nav-icon">📊</div>
-      <div>Профиль</div>
-    </div>
+  <div class="nav-wrapper">
+    <nav class="bottom-nav">
+      <button type="button" class="nav-btn" data-tab="home"><span class="nav-icon">🏠</span><span>Главная</span></button>
+      <button type="button" class="nav-btn" data-tab="tier"><span class="nav-icon">🏆</span><span>Тир-лист</span></button>
+      <button type="button" class="nav-btn" data-tab="pick"><span class="nav-icon">🔮</span><span>Пик</span></button>
+      <button type="button" class="nav-btn" data-tab="matches"><span class="nav-icon">⚔️</span><span>Матчи</span></button>
+      <button type="button" class="nav-btn active" data-tab="profile"><span class="nav-icon">📊</span><span>Профиль</span></button>
+    </nav>
   </div>
 
   <script>
-    window.addEventListener('load', () => {
-      const tg = window.Telegram?.WebApp;
-      if (tg) { tg.ready(); tg.expand(); }
-    });
-
     const API_BASE = 'https://api.' + 'opendota' + '.com/api';
-    const HERO_IMG = 'https://cdn.cloudflare.' + 'steamstatic' + '.com/apps/dota2/images/dota_react/heroes/';
-    const ITEM_IMG = 'https://cdn.cloudflare.' + 'steamstatic' + '.com/apps/dota2/images/dota_react/items/';
+    const MEDAL_BASE = 'https://www.opendota' + '.com/assets/images/dota2/rank_icons/';
+    const FALLBACK_AVATAR = 'https://cdn.cloudflare.' + 'steamstatic' + '.com/apps/dota2/images/dota_react/heroes/juggernaut.png';
 
     const RANKS = {
       1: 'Рекрут', 2: 'Страж', 3: 'Рыцарь', 4: 'Герой',
       5: 'Легенда', 6: 'Властелин', 7: 'Божество', 8: 'Титан'
     };
 
-    const META_BUILDS = {
-      default: ['power_treads', 'black_king_bar', 'blink'],
-      agi: ['manta', 'butterfly', 'skadi'],
-      str: ['phase_boots', 'blade_mail', 'heart'],
-      int: ['aghanims_scepter', 'octarine_core', 'shivas_guard']
-    };
-
     let state = {
+      tab: 'profile',
       accId: new URLSearchParams(window.location.search).get('acc') || localStorage.getItem('dotastat_acc') || '1288113030',
-      heroes: {},
-      matches: [],
-      profile: null,
-      page: 'home'
+      name: 'Загрузка...',
+      avatar: FALLBACK_AVATAR,
+      rankTier: null,
+      showIdEditor: false,
+      loading: false
     };
 
-    function formatRank(tier) {
-      if (!tier) return 'Калибровка';
-      const medal = RANKS[Math.floor(tier / 10)] || 'Ранг';
-      const stars = tier % 10;
-      return tier >= 80 ? 'Титан' : `${medal} ${stars}`;
+    function getRankName(tier) {
+      if (!tier) return 'Без ранга';
+      const major = Math.floor(tier / 10);
+      const minor = tier % 10;
+      if (major >= 8) return 'Титан';
+      return `${RANKS[major] || 'Ранг'} ${minor}`;
     }
 
-    function fmtTime(sec) {
-      const m = Math.floor(sec / 60);
-      const s = sec % 60;
-      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    function getMedalUrls(tier) {
+      if (!tier) return { medal: `${MEDAL_BASE}rank_icon_0.png`, stars: '' };
+      const major = Math.floor(tier / 10);
+      const minor = tier % 10;
+      return {
+        medal: `${MEDAL_BASE}rank_icon_${major}.png`,
+        stars: (minor > 0 && major < 8) ? `${MEDAL_BASE}rank_star_${minor}.png` : ''
+      };
     }
 
-    async function initData() {
+    async function loadProfileData() {
+      state.loading = true;
+      render();
       try {
-        const [hRes, mRes, pRes] = await Promise.all([
-          fetch(`${API_BASE}/heroStats`),
-          fetch(`${API_BASE}/players/${state.accId}/recentMatches`),
-          fetch(`${API_BASE}/players/${state.accId}`)
-        ]);
-        const hList = await hRes.json();
-        state.heroes = {};
-        hList.forEach(h => { state.heroes[h.id] = h; });
-
-        const mList = await mRes.json();
-        state.matches = Array.isArray(mList) ? mList : [];
-
-        const pData = await pRes.json();
-        state.profile = pData;
-
-        if (pData?.profile) {
-          document.getElementById('userName').textContent = pData.profile.personaname || 'Игрок';
-          if (pData.profile.avatarfull) document.getElementById('userAvatar').src = pData.profile.avatarfull;
-          document.getElementById('userRank').textContent = formatRank(pData.rank_tier);
+        const res = await fetch(`${API_BASE}/players/${state.accId}`);
+        const data = await res.json();
+        if (data && data.profile) {
+          state.name = data.profile.personaname || `Игрок #${state.accId}`;
+          state.avatar = data.profile.avatarfull || FALLBACK_AVATAR;
+          state.rankTier = data.rank_tier || null;
+        } else {
+          state.name = `ID ${state.accId}`;
+          state.rankTier = null;
         }
       } catch (e) {
-        console.error(e);
+        state.name = `ID ${state.accId}`;
       }
-      renderPage();
+      state.loading = false;
+      render();
     }
 
-    function switchPage(page) {
-      state.page = page;
-      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-      const activeNav = document.getElementById(`nav-${page}`);
-      if (activeNav) activeNav.classList.add('active');
-      renderPage();
-    }
-
-    function getTopMetaHeroes(count = 3) {
-      return Object.values(state.heroes)
-        .map(h => {
-          const picks = (h['7_pick'] || 0) + (h['8_pick'] || 0);
-          const wins = (h['7_win'] || 0) + (h['8_win'] || 0);
-          const raw = (h.name || '').replace('npc_dota_hero_', '');
-          return {
-            id: h.id,
-            name: h.localized_name,
-            raw,
-            attr: h.primary_attr || 'default',
-            picks,
-            wr: picks >= 50 ? Math.round((wins / picks) * 100) : 0
-          };
-        })
-        .filter(x => x.picks >= 50)
-        .sort((a, b) => b.wr - a.wr)
-        .slice(0, count);
-    }
-
-    function renderHome() {
-      const total = state.matches.length;
-      const wins = state.matches.filter(m => (m.player_slot < 128) === m.radiant_win).length;
-      const wr = total ? Math.round((wins / total) * 100) : 0;
-
-      // Самый частый герой за последние матчи
-      const freq = {};
-      state.matches.forEach(m => { freq[m.hero_id] = (freq[m.hero_id] || 0) + 1; });
-      const favId = Object.keys(freq).sort((a, b) => freq[b] - freq[a])[0];
-      const favHero = state.heroes[favId] || {};
-      const favRaw = (favHero.name || '').replace('npc_dota_hero_', '');
-      const favImg = favRaw ? `${HERO_IMG}${favRaw}.png` : '';
-
-      const top3 = getTopMetaHeroes(3);
+    function renderProfile() {
+      const rankTitle = getRankName(state.rankTier);
+      const icons = getMedalUrls(state.rankTier);
 
       return `
-        <div class="card hero-banner">
-          <div class="banner-header">
-            <div class="banner-title">🔥 Мета патча Dota 2</div>
-            <div class="tag-pill">актуально</div>
+        <div class="profile-hero-zone">
+          <div class="support-row">
+            <button type="button" class="support-pill" id="btnToggleId">⚙️ Изменить Steam ID</button>
           </div>
-          <p class="banner-desc">Анализ матчей в реальном времени. За последние ${total} игр твой винрейт составляет <b>${wr}%</b>.</p>
-        </div>
 
-        <div class="card" onclick="switchPage('matches')">
-          <div class="section-head">
-            <div>🎮 Мои матчи</div>
-            <span class="arrow">›</span>
-          </div>
-          <div class="summary-row">
-            ${favImg ? `<img class="fav-hero-img" src="${favImg}" alt="">` : ''}
+          <div class="profile-header">
+            <img class="profile-avatar" src="${state.avatar}" alt="" />
             <div>
-              <span class="big-num">${total}</span><span class="num-label">матчей</span>
-              <span class="big-num">${wins}</span><span class="num-label">побед</span>
+              <div class="profile-name">${state.name}</div>
+              <div class="steam-status">🔗 Steam привязан (ID: ${state.accId}) <span class="check">✓</span></div>
             </div>
           </div>
-          <div class="sub-caption">Чаще всего играешь на <b>${favHero.localized_name || 'разных героях'}</b></div>
+
+          <div class="rank-section">
+            <div class="rank-info">
+              <div class="rank-label">РАНГ ИЗ STEAM</div>
+              <div class="rank-value">${rankTitle}</div>
+              <div class="rank-hint">Взят из Steam, менять вручную не нужно</div>
+              <button type="button" class="btn-refresh" id="btnRefreshProfile">
+                <span>↻</span><span>${state.loading ? 'Обновляем...' : 'Обновить'}</span>
+              </button>
+            </div>
+            <div class="medal-wrap">
+              <img class="medal-img" src="${icons.medal}" alt="" />
+              ${icons.stars ? `<img class="stars-img" src="${icons.stars}" alt="" />` : ''}
+            </div>
+          </div>
         </div>
 
-        <div class="card">
-          <div class="section-head" onclick="switchPage('tier')">
-            <div>📊 Герои и сборки</div>
-            <span class="arrow">›</span>
-          </div>
-          <div class="heroes-grid">
-            ${top3.map(h => {
-              const items = META_BUILDS[h.attr] || META_BUILDS.default;
-              return `
-                <div class="mini-hero-card">
-                  <img class="mini-hero-img" src="${HERO_IMG}${h.raw}.png" alt="">
-                  <div class="mini-hero-body">
-                    <div>
-                      <div class="mini-wr">${h.wr} %</div>
-                      <div class="mini-name">${h.name}</div>
-                    </div>
-                    <div class="items-row">
-                      ${items.map(it => `<img class="item-icon" src="${ITEM_IMG}${it}.png" alt="">`).join('')}
-                    </div>
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-          <div class="sub-caption">Доля побед и ключевые предметы меты</div>
-        </div>
-      `;
-    }
-
-    function renderTier() {
-      const top15 = getTopMetaHeroes(15);
-      return `
-        <div class="section-head"><div>🏆 Тир-лист меты (Divine / Immortal)</div></div>
-        ${top15.map((h, i) => `
-          <div class="list-item">
-            <div class="list-row">
-              <div class="hero-left">
-                <img class="hero-rect" src="${HERO_IMG}${h.raw}.png" alt="">
-                <div>
-                  <div style="font-weight:700;font-size:14px">#${i + 1} ${h.name}</div>
-                  <div class="sub-caption">Игр в выборке: ${h.picks}</div>
-                </div>
+        <div class="content-pad">
+          ${state.showIdEditor ? `
+            <div class="id-box">
+              <div style="font-size:13px;color:var(--muted)">Введите ваш числовой Account ID из Dota 2:</div>
+              <div class="input-row">
+                <input id="accInput" type="number" value="${state.accId}" placeholder="Например: 1288113030" />
+                <button type="button" class="btn-save" id="btnSaveAcc">OK</button>
               </div>
-              <div class="badge-res win-bg">${h.wr}% WR</div>
             </div>
+          ` : ''}
+
+          <div class="pro-card">
+            <div class="pro-top">
+              <div class="pro-badge">💎 DOTASTAT PRO</div>
+              <div class="pro-status">● активен бесплатно</div>
+            </div>
+            <h3 class="pro-title">Разбор каждой игры</h3>
+            <p class="pro-desc">Автоматический поиск ошибок по вардам, смертям и таймингам предметов сразу после матча.</p>
+            <button type="button" class="btn-blue" data-tab="matches">Открыть разбор матчей</button>
           </div>
-        `).join('')}
+        </div>
       `;
     }
 
-    function renderMatches() {
-      if (!state.matches.length) {
-        return `<div class="loader">Матчи не найдены. Укажи свой Account ID во вкладке «Профиль».</div>`;
+    function render() {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === state.tab);
+      });
+
+      const app = document.getElementById('app');
+      if (state.tab === 'profile') {
+        app.innerHTML = renderProfile();
+      } else {
+        app.innerHTML = `<div class="placeholder-box">Раздел <b>«${state.tab}»</b> оформим следующим шагом! Нажми <b>«Профиль»</b> справа внизу.</div>`;
       }
-      return `
-        <div class="section-head"><div>⚔️ Разбор последних матчей</div></div>
-        ${state.matches.slice(0, 12).map(m => {
-          const h = state.heroes[m.hero_id] || {};
-          const raw = (h.name || '').replace('npc_dota_hero_', '');
-          const won = (m.player_slot < 128) === m.radiant_win;
-          const durMin = Math.max(m.duration / 60, 1);
-          let tip = '';
-          if (m.deaths / durMin >= 0.28) tip = `Много смертей (${m.deaths} за ${Math.floor(durMin)} мин) — проверь позиционку и вижен.`;
-          else if (m.last_hits / durMin < 4.5 && durMin >= 20) tip = `Низкий фарм (${m.last_hits} CS) — теряешь золото между пачками крипов.`;
-          return `
-            <div class="list-item">
-              <div class="list-row">
-                <div class="hero-left">
-                  <img class="hero-rect" src="${HERO_IMG}${raw}.png" alt="">
-                  <div>
-                    <div style="font-weight:700;font-size:14px">${h.localized_name || 'Герой'}</div>
-                    <div class="sub-caption">K/D/A: <b>${m.kills}/${m.deaths}/${m.assists}</b> • CS: ${m.last_hits} • GPM: ${m.gold_per_min}</div>
-                  </div>
-                </div>
-                <div class="badge-res ${won ? 'win-bg' : 'lose-bg'}">${won ? 'Победа' : 'Поражение'} • ${fmtTime(m.duration)}</div>
-              </div>
-              ${tip ? `<div class="tip-box">⚠️ ${tip}</div>` : ''}
-            </div>
-<body>
-  <!-- Верхняя панель профиля -->
-  <div class="topbar">
-    <div class="user-pill">
-      <img id="userAvatar" class="avatar" src="https://steamstatic.com" alt="" />
-      <span id="userName">DotaStat</span>
-    </div>
-    <div class="rank-group">
-      <div class="rank-badge">🏅 <span id="userRank">Без ранга</span></div>
-      <div class="help-btn" onclick="switchPage('profile')">?</div>
-    </div>
-  </div>
+    }
 
-  <!-- Динамический контент вкладок -->
-  <div id="appContent"></div>
-
-  <!-- Нижняя навигация -->
-  <div class="bottom-nav">
-    <div class="nav-item active" id="nav-home" onclick="switchPage('home')">
-      <div class="nav-icon">🏠</div>
-      <div>Главная</div>
-    </div>
-    <div class="nav-item" id="nav-tier" onclick="switchPage('tier')">
-      <div class="nav-icon">🏆</div>
-      <div>Тир-лист</div>
-    </div>
-    <div class="nav-item" id="nav-pick" onclick="switchPage('pick')">
-      <div class="nav-icon">🔮</div>
-      <div>Пик</div>
-    </div>
-    <div class="nav-item" id="nav-matches" onclick="switchPage('matches')">
-      <div class="nav-icon">⚔️</div>
-      <div>Матчи</div>
-    </div>
-    <div class="nav-item" id="nav-profile" onclick="switchPage('profile')">
-      <div class="nav-icon">📊</div>
-      <div>Профиль</div>
-    </div>
-  </div>
-
-  <script>
-    window.addEventListener('load', () => {
-      const tg = window.Telegram?.WebApp;
-      if (tg) { tg.ready(); tg.expand(); }
+    document.addEventListener('click', (e) => {
+      const tabBtn = e.target.closest('[data-tab]');
+      if (tabBtn) {
+        state.tab = tabBtn.dataset.tab;
+        render();
+        return;
+      }
+      if (e.target.closest('#btnRefreshProfile')) {
+        loadProfileData();
+        return;
+      }
+      if (e.target.closest('#btnToggleId')) {
+        state.showIdEditor = !state.showIdEditor;
+        render();
+        return;
+      }
+      if (e.target.closest('#btnSaveAcc')) {
+        const val = document.getElementById('accInput')?.value.trim();
+        if (val) {
+          state.accId = val;
+          localStorage.setItem('dotastat_acc', val);
+          state.showIdEditor = false;
+          loadProfileData();
+        }
+      }
     });
 
-    const API_BASE = 'https://api.' + 'opendota' + '.com/api';
-    const HERO_IMG = 'https://cdn.cloudflare.' + 'steamstatic' + '.com/apps/dota2/images/dota_react/heroes/';
-    const ITEM_IMG = 'https://cdn.cloudflare.' + 'steamstatic' + '.com/apps/dota2/images/dota_react/items/';
-
-    const RANKS = {
-      1: 'Рекрут', 2: 'Страж', 3: 'Рыцарь', 4: 'Герой',
-      5: 'Легенда', 6: 'Властелин', 7: 'Божество', 8: 'Титан'
-    };
-
-    const META_BUILDS = {
-      default: ['power_treads', 'black_king_bar', 'blink'],
-      agi: ['manta', 'butterfly', 'skadi'],
-      str: ['phase_boots', 'blade_mail', 'heart'],
-      int: ['aghanims_scepter', 'octarine_core', 'shivas_guard']
-    };
-
-    let state = {
-      accId: new URLSearchParams(window.location.search).get('acc') || localStorage.getItem('dotastat_acc') || '1288113030',
-      heroes: {},
-      matches: [],
-      profile: null,
-      page: 'home'
-    };
-
-    function formatRank(tier) {
-      if (!tier) return 'Калибровка';
-      const medal = RANKS[Math.floor(tier / 10)] || 'Ранг';
-      const stars = tier % 10;
-      return tier >= 80 ? 'Титан' : `${medal} ${stars}`;
-    }
-
-    function fmtTime(sec) {
-      const m = Math.floor(sec / 60);
-      const s = sec % 60;
-      return `${m}:${s < 10 ? '0' : ''}${s}`;
-    }
-
-    async function initData() {
-      try {
-        const [hRes, mRes, pRes] = await Promise.all([
-          fetch(`${API_BASE}/heroStats`),
-          fetch(`${API_BASE}/players/${state.accId}/recentMatches`),
-          fetch(`${API_BASE}/players/${state.accId}`)
-        ]);
-        const hList = await hRes.json();
-        state.heroes = {};
-        hList.forEach(h => { state.heroes[h.id] = h; });
-
-        const mList = await mRes.json();
-        state.matches = Array.isArray(mList) ? mList : [];
-
-        const pData = await pRes.json();
-        state.profile = pData;
-
-        if (pData?.profile) {
-          document.getElementById('userName').textContent = pData.profile.personaname || 'Игрок';
-          if (pData.profile.avatarfull) document.getElementById('userAvatar').src = pData.profile.avatarfull;
-          document.getElementById('userRank').textContent = formatRank(pData.rank_tier);
-        }
-      } catch (e) {
-        console.error(e);
+    const s = document.createElement('script');
+    s.src = 'https://telegram' + '.org/js/telegram-web-app.js';
+    s.onload = () => {
+      if (window.Telegram?.WebApp) {
+        window.Telegram.WebApp.ready();
+        window.Telegram.WebApp.expand();
       }
-      renderPage();
-    }
+    };
+    document.head.appendChild(s);
 
-    function switchPage(page) {
-      state.page = page;
-      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-      const activeNav = document.getElementById(`nav-${page}`);
-      if (activeNav) activeNav.classList.add('active');
-      renderPage();
-    }
-
-    function getTopMetaHeroes(count = 3) {
-      return Object.values(state.heroes)
-        .map(h => {
-          const picks = (h['7_pick'] || 0) + (h['8_pick'] || 0);
-          const wins = (h['7_win'] || 0) + (h['8_win'] || 0);
-          const raw = (h.name || '').replace('npc_dota_hero_', '');
-          return {
-            id: h.id,
-            name: h.localized_name,
-            raw,
-            attr: h.primary_attr || 'default',
-            picks,
-            wr: picks >= 50 ? Math.round((wins / picks) * 100) : 0
-          };
-        })
-        .filter(x => x.picks >= 50)
-        .sort((a, b) => b.wr - a.wr)
-        .slice(0, count);
-    }
-
-    function renderHome() {
-      const total = state.matches.length;
-      const wins = state.matches.filter(m => (m.player_slot < 128) === m.radiant_win).length;
-      const wr = total ? Math.round((wins / total) * 100) : 0;
-
-      // Самый частый герой за последние матчи
-      const freq = {};
-      state.matches.forEach(m => { freq[m.hero_id] = (freq[m.hero_id] || 0) + 1; });
-      const favId = Object.keys(freq).sort((a, b) => freq[b] - freq[a])[0];
-      const favHero = state.heroes[favId] || {};
-      const favRaw = (favHero.name || '').replace('npc_dota_hero_', '');
-      const favImg = favRaw ? `${HERO_IMG}${favRaw}.png` : '';
-
-      const top3 = getTopMetaHeroes(3);
-
-      return `
-        <div class="card hero-banner">
-          <div class="banner-header">
-            <div class="banner-title">🔥 Мета патча Dota 2</div>
-            <div class="tag-pill">актуально</div>
-          </div>
-          <p class="banner-desc">Анализ матчей в реальном времени. За последние ${total} игр твой винрейт составляет <b>${wr}%</b>.</p>
-        </div>
-
-        <div class="card" onclick="switchPage('matches')">
-          <div class="section-head">
-            <div>🎮 Мои матчи</div>
-            <span class="arrow">›</span>
-          </div>
-          <div class="summary-row">
-            ${favImg ? `<img class="fav-hero-img" src="${favImg}" alt="">` : ''}
-            <div>
-              <span class="big-num">${total}</span><span class="num-label">матчей</span>
-              <span class="big-num">${wins}</span><span class="num-label">побед</span>
-            </div>
-          </div>
-          <div class="sub-caption">Чаще всего играешь на <b>${favHero.localized_name || 'разных героях'}</b></div>
-        </div>
-
-        <div class="card">
-          <div class="section-head" onclick="switchPage('tier')">
-            <div>📊 Герои и сборки</div>
-            <span class="arrow">›</span>
-          </div>
-          <div class="heroes-grid">
-            ${top3.map(h => {
-              const items = META_BUILDS[h.attr] || META_BUILDS.default;
-              return `
-                <div class="mini-hero-card">
-                  <img class="mini-hero-img" src="${HERO_IMG}${h.raw}.png" alt="">
-                  <div class="mini-hero-body">
-                    <div>
-                      <div class="mini-wr">${h.wr} %</div>
-                      <div class="mini-name">${h.name}</div>
-                    </div>
-                    <div class="items-row">
-                      ${items.map(it => `<img class="item-icon" src="${ITEM_IMG}${it}.png" alt="">`).join('')}
-                    </div>
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-          <div class="sub-caption">Доля побед и ключевые предметы меты</div>
-        </div>
-      `;
-    }
-
-    function renderTier() {
-      const top15 = getTopMetaHeroes(15);
-      return `
-        <div class="section-head"><div>🏆 Тир-лист меты (Divine / Immortal)</div></div>
-        ${top15.map((h, i) => `
-          <div class="list-item">
-            <div class="list-row">
-              <div class="hero-left">
-                <img class="hero-rect" src="${HERO_IMG}${h.raw}.png" alt="">
-                <div>
-                  <div style="font-weight:700;font-size:14px">#${i + 1} ${h.name}</div>
-                  <div class="sub-caption">Игр в выборке: ${h.picks}</div>
-                </div>
-              </div>
-              <div class="badge-res win-bg">${h.wr}% WR</div>
-            </div>
-          </div>
-        `).join('')}
-      `;
-    }
-
-    function renderMatches() {
-      if (!state.matches.length) {
-        return `<div class="loader">Матчи не найдены. Укажи свой Account ID во вкладке «Профиль».</div>`;
-      }
-      return `
-        <div class="section-head"><div>⚔️ Разбор последних матчей</div></div>
-        ${state.matches.slice(0, 12).map(m => {
-          const h = state.heroes[m.hero_id] || {};
-          const raw = (h.name || '').replace('npc_dota_hero_', '');
-          const won = (m.player_slot < 128) === m.radiant_win;
-          const durMin = Math.max(m.duration / 60, 1);
-          let tip = '';
-          if (m.deaths / durMin >= 0.28) tip = `Много смертей (${m.deaths} за ${Math.floor(durMin)} мин) — проверь позиционку и вижен.`;
-          else if (m.last_hits / durMin < 4.5 && durMin >= 20) tip = `Низкий фарм (${m.last_hits} CS) — теряешь золото между пачками крипов.`;
-          return `
-            <div class="list-item">
-              <div class="list-row">
-                <div class="hero-left">
-                  <img class="hero-rect" src="${HERO_IMG}${raw}.png" alt="">
-                  <div>
-                    <div style="font-weight:700;font-size:14px">${h.localized_name || 'Герой'}</div>
-                    <div class="sub-caption">K/D/A: <b>${m.kills}/${m.deaths}/${m.assists}</b> • CS: ${m.last_hits} • GPM: ${m.gold_per_min}</div>
-                  </div>
-                </div>
-                <div class="badge-res ${won ? 'win-bg' : 'lose-bg'}">${won ? 'Победа' : 'Поражение'} • ${fmtTime(m.duration)}</div>
-              </div>
-              ${tip ? `<div class="tip-box">⚠️ ${tip}</div>` : ''}
-            </div>
+    loadProfileData();
+  </script>
+</body>
+</html>
