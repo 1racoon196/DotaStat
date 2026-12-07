@@ -1145,7 +1145,7 @@ tile.onclick = () => openHeroBuild(h);
        ========================================================================= */
     function buildProfile(zh, pad) {
       pad.classList.add('prof-pad');
-      zh.appendChild(imgEl(HERO_IMG + 'enchantress.png', 'prof-banner-bg'));
+      zh.appendChild(imgEl('https://www.opendota' + '.com/assets/images/dota2/map/detailed_733.webp', 'prof-banner-bg'));
 
       const topRow = el('div', '');
       topRow.style.cssText = 'display:flex;justify-content:flex-end;margin-bottom:14px;position:relative;z-index:2;';
@@ -1200,8 +1200,7 @@ tile.onclick = () => openHeroBuild(h);
         document.body.appendChild(toast);
         setTimeout(() => { if (toast.parentNode) toast.remove(); }, 3000);
       };
-        await loadAllData();
-      };
+       
       rLeft.appendChild(refBtn);
       rankRow.appendChild(rLeft);
 
@@ -1218,7 +1217,7 @@ tile.onclick = () => openHeroBuild(h);
       zh.appendChild(rankRow);
 
       const prem = el('div', 'prem-card');
-      prem.appendChild(imgEl(HERO_IMG + 'dawnbreaker.png', 'card-bg-art'));
+    
 
       const pTop = el('div', 'flex-between');
       pTop.style.cssText = 'margin-bottom:12px;position:relative;z-index:2;';
@@ -1344,18 +1343,18 @@ tile.onclick = () => openHeroBuild(h);
           onClick: () => {
             localStorage.removeItem('dotastat_acc');
             state.accId = '';
-            window.location.href = 'https://onrender.com';
+            window.location.href = 'https://dotastat-bot.onrender.com/steam_login';
           }
         },
         {
           title: 'Поддержка',
           sub: 'Вопросы, ошибки и оплата. Ответ придёт в чат с ботом',
-          onClick: () => { window.open('https://t.me', '_blank'); }
+          onClick: () => { window.open('https://t.me/dotastatick_bot', '_blank'); }
         }
       ));
 
       const foot = el('div', 'prof-footer-zone');
-      foot.appendChild(imgEl(HERO_IMG + 'void_spirit.png', 'prof-banner-bg'));
+      
 
       const hBrand = el('div', 'prof-sec-head');
       hBrand.style.marginTop = '0';
