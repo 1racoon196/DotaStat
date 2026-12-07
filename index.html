@@ -7,101 +7,65 @@
   <style>
     :root {
       --bg: #10141d; --card: #181e2a; --card2: #212838;
-      --blue: #3b82f6; --cyan: #22d3ee; --green: #2ecc71; --red: #ff4d4f; --gold: #f1c40f;
+      --blue: #478be6; --green: #2ecc71; --red: #ff4d4f; --gold: #f1c40f;
       --text: #fff; --muted: #8b95ad; --border: rgba(255,255,255,0.08);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); padding-bottom: 96px; min-height: 100vh; }
-    .zone-header { position: relative; padding: 14px 16px 18px 16px; overflow: hidden; background: radial-gradient(circle at 82% 22%, rgba(65,102,128,0.38) 0%, rgba(22,28,42,0.94) 58%, var(--bg) 100%); }
-    .bg-art { position: absolute; top: 0; right: -10px; width: 220px; height: 170px; object-fit: cover; opacity: 0.16; pointer-events: none; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); padding-bottom: 98px; min-height: 100vh; }
+    .zone-header {
+      position: relative; padding: 18px 16px 8px 16px; overflow: hidden;
+      background: linear-gradient(180deg, rgba(24,34,48,0.88) 0%, rgba(16,20,29,0.98) 88%, var(--bg) 100%);
+    }
+    .bg-art {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.2; pointer-events: none;
+      mask-image: linear-gradient(180deg, black 40%, transparent 100%);
+      -webkit-mask-image: linear-gradient(180deg, black 40%, transparent 100%);
+    }
     .pad { padding: 0 14px; }
-    .pill-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; position: relative; z-index: 2; }
-    .pill { background: rgba(255,255,255,0.09); border: 1px solid var(--border); color: #e6ebf5; padding: 7px 13px; border-radius: 20px; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
-    .page-title { font-size: 28px; font-weight: 800; margin: 0 0 4px 0; position: relative; z-index: 2; }
-    .page-sub { font-size: 13px; color: #aeb7cc; margin: 0 0 14px 0; position: relative; z-index: 2; }
+    .pill {
+      background: rgba(255,255,255,0.1); backdrop-filter: blur(8px); border: 1px solid var(--border); color: #e6ebf5;
+      padding: 7px 14px; border-radius: 20px; font-size: 13px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+    }
+    .sec-title { font-size: 24px; font-weight: 800; margin: 18px 0 12px 0; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 14px; margin-bottom: 12px; position: relative; z-index: 2; }
     .card-head { display: flex; justify-content: space-between; align-items: center; font-size: 16px; font-weight: 700; margin-bottom: 12px; cursor: pointer; }
     .home-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; position: relative; z-index: 2; }
-    .home-user { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 800; cursor: pointer; }
+    .home-user { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 800; }
     .mini-ava { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 1.5px solid #e74c3c; }
     .tag-gold { background: rgba(241,196,15,0.16); color: var(--gold); font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 10px; }
+    .tag-live { background: rgba(71,139,230,0.18); color: #60a5fa; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 10px; }
+    .page-sub { font-size: 13px; color: #aeb7cc; margin: 0; }
     .summary-row { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; cursor: pointer; }
     .fav-img { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; }
     .big-num { font-size: 26px; font-weight: 800; margin-right: 4px; }
     .num-lbl { font-size: 14px; color: #cfd6e6; margin-right: 12px; }
     .muted-sm { font-size: 12px; color: var(--muted); }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
-    .hero-tile { background: var(--card2); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; position: relative; }
-    .hero-tile img.h-pic { width: 100%; height: 56px; object-fit: cover; display: block; }
-    .tile-badge { position: absolute; top: 4px; left: 4px; background: rgba(16,20,29,0.88); color: var(--gold); font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px; }
+    .hero-tile { background: var(--card2); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+    .hero-tile img.h-pic { width: 100%; height: 62px; object-fit: cover; display: block; }
     .tile-body { padding: 8px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
     .tile-wr { color: var(--green); font-size: 15px; font-weight: 800; }
-    .tile-name { font-size: 12px; font-weight: 600; margin: 2px 0 6px 0; line-height: 1.2; min-height: 28px; }
-    .items-strip { display: flex; gap: 4px; }
+    .tile-name { font-size: 13px; font-weight: 700; margin: 2px 0 4px 0; line-height: 1.2; }
+    .items-strip { display: flex; gap: 4px; margin-top: 6px; }
     .it-pic { width: 24px; height: 18px; border-radius: 4px; object-fit: cover; }
-    .seg-control { background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 4px; display: flex; margin-bottom: 12px; position: relative; z-index: 2; }
-    .seg-btn { flex: 1; background: transparent; border: none; color: var(--muted); font-family: inherit; padding: 9px; border-radius: 18px; font-size: 13px; font-weight: 700; cursor: pointer; }
-    .seg-btn.active { background: var(--card2); color: #fff; }
-    .roles-bar { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 5px; display: flex; justify-content: space-between; gap: 4px; margin-bottom: 12px; position: relative; z-index: 2; }
-    .role-btn { flex: 1; background: transparent; border: none; color: var(--muted); font-family: inherit; padding: 7px 2px; border-radius: 12px; font-size: 10px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
-    .role-btn.active { background: #fff; color: #10141d; }
-    .search-input { width: 100%; background: var(--card); border: 1px solid var(--border); color: #fff; padding: 11px 14px; border-radius: 16px; font-size: 14px; outline: none; margin-bottom: 8px; position: relative; z-index: 2; }
-    .tier-header { display: flex; justify-content: space-between; align-items: center; margin: 10px 0 8px 0; }
-    .tier-letter { font-size: 24px; font-weight: 900; color: #a855f7; }
-    .team-label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; margin-bottom: 10px; }
-    .slots-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 16px; }
-    .slots-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 80%; }
-    .slot-box { aspect-ratio: 1 / 1.1; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; cursor: pointer; overflow: hidden; }
-    .slot-enemy { background: rgba(255,77,79,0.08); border: 1px dashed rgba(255,77,79,0.45); color: var(--red); }
-    .slot-ally { background: rgba(34,211,238,0.08); border: 1px dashed rgba(34,211,238,0.45); color: var(--cyan); }
-    .slot-box img { width: 100%; height: 100%; object-fit: cover; }
-    .party-stat { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; position: relative; z-index: 2; }
-    .party-num { font-size: 38px; font-weight: 900; color: var(--green); line-height: 1; }
-    .toggle-card { background: rgba(255,255,255,0.06); border: 1px solid var(--border); border-radius: 16px; padding: 14px; display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 2; }
-    .switch { width: 48px; height: 28px; background: #333b4d; border-radius: 20px; position: relative; cursor: pointer; }
-    .switch.on { background: var(--green); }
-    .switch::after { content: ''; position: absolute; width: 22px; height: 22px; border-radius: 50%; background: #fff; top: 3px; left: 3px; transition: 0.2s; }
-    .switch.on::after { left: 23px; }
-    .prof-head { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; position: relative; z-index: 2; }
-    .prof-ava { width: 68px; height: 68px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,255,255,0.15); }
-    .prof-name { font-size: 25px; font-weight: 800; line-height: 1.15; margin-bottom: 4px; }
-    .rank-flex { display: flex; justify-content: space-between; align-items: center; min-height: 140px; position: relative; z-index: 2; }
-    .rank-big { font-size: 30px; font-weight: 800; margin: 4px 0 8px 0; }
-    .btn-glass { background: rgba(255,255,255,0.1); border: 1px solid var(--border); color: #fff; padding: 10px 18px; border-radius: 14px; font-size: 14px; font-weight: 700; cursor: pointer; }
-    .medal-box { position: relative; width: 145px; height: 145px; flex-shrink: 0; }
-    .medal-box img { position: absolute; top: 0; left: 0; width: 145px; height: 145px; object-fit: contain; }
-    .btn-blue { width: 100%; background: #4285f4; color: #fff; border: none; border-radius: 14px; padding: 13px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 10px; }
-       .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 10000; display: flex; flex-direction: column; justify-content: flex-end; }
-    .modal-sheet {
-      background: #171c28; border-top: 1px solid rgba(255,255,255,0.12);
-      border-radius: 26px 26px 0 0; padding: 10px 16px 20px 16px; max-height: 84vh; display: flex; flex-direction: column;
-    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+    .widget-box { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 13px; display: flex; flex-direction: column; justify-content: space-between; min-height: 130px; cursor: pointer; }
+    .mini-slots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 8px 0; }
+    .mini-slot { aspect-ratio: 1/1.15; border-radius: 6px; border: 1px dashed rgba(255,77,79,0.45); background: rgba(255,77,79,0.08); color: var(--red); display: flex; align-items: center; justify-content: center; font-size: 12px; }
+    .btn-blue { width: 100%; background: var(--blue); color: #fff; border: none; border-radius: 16px; padding: 14px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 12px; }
+    .badge-win { background: rgba(46,204,113,0.18); color: var(--green); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 8px; }
+    .badge-lose { background: rgba(255,77,79,0.18); color: var(--red); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 8px; }
+    .tip-box { margin-top: 8px; background: rgba(255,87,34,0.13); border: 1px solid rgba(255,87,34,0.3); border-radius: 8px; padding: 8px 10px; font-size: 12px; color: #ffcab8; }
+    .match-row { padding: 9px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+    .match-row:last-child { border-bottom: none; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 10000; display: flex; flex-direction: column; justify-content: flex-end; }
+    .modal-sheet { background: #171c28; border-top: 1px solid rgba(255,255,255,0.12); border-radius: 26px 26px 0 0; padding: 12px 16px 22px 16px; max-height: 82vh; overflow-y: auto; }
     .sheet-handle { width: 38px; height: 4px; background: rgba(255,255,255,0.22); border-radius: 4px; margin: 0 auto 14px auto; }
-    .modal-close-circle {
-      width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.09);
-      border: none; color: #cfd6e6; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center;
-    }
-    .modal-search {
-      width: 100%; background: #121620; color: #fff; padding: 12px 14px; border-radius: 14px;
-      font-size: 14px; outline: none; margin: 10px 0;
-    }
-    .modal-search.enemy { border: 1.5px solid rgba(255, 77, 79, 0.55); }
-    .modal-search.ally { border: 1.5px solid rgba(241, 196, 15, 0.55); }
-    .modal-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 10px 0 14px 0; overflow-y: auto; }
-    .modal-hero { text-align: center; cursor: pointer; }
-    .modal-hero img { width: 100%; aspect-ratio: 1 / 1; border-radius: 12px; object-fit: cover; display: block; margin-bottom: 4px; }
-    .modal-hero div { font-size: 11px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .btn-collapse {
-      width: 100%; background: rgba(255,255,255,0.1); border: 1px solid var(--border); color: #fff;
-      padding: 14px; border-radius: 16px; font-size: 15px; font-weight: 700; cursor: pointer; flex-shrink: 0;
-    }
-
     .nav-wrap { position: fixed; bottom: 10px; left: 10px; right: 10px; z-index: 9999; }
     .bottom-nav { background: rgba(24,30,43,0.96); border: 1px solid var(--border); border-radius: 28px; display: flex; justify-content: space-around; padding: 6px; box-shadow: 0 10px 25px rgba(0,0,0,0.55); }
     .nav-btn { background: transparent; border: none; color: var(--muted); font-family: inherit; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; cursor: pointer; padding: 8px 6px; border-radius: 22px; flex: 1; }
     .nav-btn.active { background: rgba(255,255,255,0.11); color: #fff; }
-    .tip-box { margin-top: 8px; background: rgba(255,87,34,0.13); border: 1px solid rgba(255,87,34,0.3); border-radius: 8px; padding: 7px 10px; font-size: 12px; color: #ffcab8; }
-    .match-row { padding: 8px 0; border-bottom: 1px solid var(--border); }
     .flex-between { display: flex; justify-content: space-between; align-items: center; }
     .flex-gap8 { display: flex; align-items: center; gap: 8px; }
     .flex-gap12 { display: flex; align-items: center; gap: 12px; }
@@ -113,21 +77,11 @@
   <div id="navRoot"></div>
   <script>
     const API_BASE = 'https://api.' + 'opendota' + '.com/api';
-const HERO_IMG = 'https://cdn.cloudflare.' + 'steamstatic' + '.com/apps/dota2/images/dota_react/heroes/';
-const ITEM_IMG = 'https://cdn.cloudflare.' + 'steamstatic' + '.com/apps/dota2/images/dota_react/items/';
-
-    const MEDAL_BASE = 'https://www.opendota' + '.com/assets/images/dota2/rank_icons/';
+    const HERO_IMG = 'https://cdn.cloudflare.' + 'steamstatic' + '.com/apps/dota2/images/dota_react/heroes/';
+    const ITEM_IMG = 'https://cdn.cloudflare.' + 'steamstatic' + '.com/apps/dota2/images/dota_react/items/';
     const FALLBACK_AVA = HERO_IMG + 'juggernaut.png';
 
     const RANKS = { 1: 'Рекрут', 2: 'Страж', 3: 'Рыцарь', 4: 'Герой', 5: 'Легенда', 6: 'Властелин', 7: 'Божество', 8: 'Титан' };
-    const ROLES_LIST = [
-      { id: 'all', name: 'Любая', ico: '⊞' },
-      { id: 'Carry', name: 'Керри', ico: '⚔️' },
-      { id: 'Mid', name: 'Мид', ico: '🏹' },
-      { id: 'Durable', name: 'Оффлейн', ico: '🛡️' },
-      { id: 'Support', name: 'Поз 4', ico: '🔥' },
-      { id: 'Disabler', name: 'Поз 5', ico: '✨' }
-    ];
     const TABS = [
       { id: 'home', name: 'Главная', ico: '🏠' },
       { id: 'tier', name: 'Тир-лист', ico: '🏆' },
@@ -143,22 +97,14 @@ const ITEM_IMG = 'https://cdn.cloudflare.' + 'steamstatic' + '.com/apps/dota2/im
     };
 
     let state = {
-      tab: 'home',
       accId: new URLSearchParams(window.location.search).get('acc') || localStorage.getItem('dotastat_acc') || '1288113030',
       name: 'DotaStat',
       avatar: FALLBACK_AVA,
       rankTier: null,
       heroes: {},
       matches: [],
-      tierMode: 'wr',
-      roleFilter: 'all',
-      searchQuery: '',
       showAllMatches: false,
-      showIdEditor: false,
-      enemySlots: [null, null, null, null, null],
-      allySlots: [null, null, null, null],
-      pickingSlot: null,
-      partyActive: false
+      inspectMatch: null
     };
 
     function el(tag, cls, text) {
@@ -181,21 +127,12 @@ const ITEM_IMG = 'https://cdn.cloudflare.' + 'steamstatic' + '.com/apps/dota2/im
       return maj >= 8 ? 'Титан' : (RANKS[maj] || 'Ранг') + ' ' + (t % 10);
     }
 
-    function getMedalUrls(t) {
-      if (!t) return { medal: MEDAL_BASE + 'rank_icon_0.png', stars: '' };
-      const maj = Math.floor(t / 10), min = t % 10;
-      return {
-        medal: MEDAL_BASE + 'rank_icon_' + maj + '.png',
-        stars: (min > 0 && maj < 8) ? MEDAL_BASE + 'rank_star_' + min + '.png' : ''
-      };
-    }
-
     function fmtTime(sec) {
       const m = Math.floor(sec / 60), s = sec % 60;
       return m + ':' + (s < 10 ? '0' : '') + s;
     }
 
-    function getFilteredHeroes() {
+    function getTopHeroes(count) {
       return Object.values(state.heroes)
         .map(h => {
           const picks = (h['7_pick'] || 0) + (h['8_pick'] || 0);
@@ -205,108 +142,42 @@ const ITEM_IMG = 'https://cdn.cloudflare.' + 'steamstatic' + '.com/apps/dota2/im
             name: h.localized_name || 'Hero',
             raw: (h.name || '').replace('npc_dota_hero_', ''),
             attr: h.primary_attr || 'default',
-            roles: h.roles || [],
             picks: picks,
             wr: picks >= 30 ? (wins / picks) * 100 : 0
           };
         })
         .filter(h => h.picks >= 30)
-        .filter(h => {
-          if (state.roleFilter === 'all') return true;
-          if (state.roleFilter === 'Mid') return h.roles.includes('Nuker') || h.roles.includes('Escape');
-          return h.roles.includes(state.roleFilter);
-        })
-        .filter(h => !state.searchQuery || h.name.toLowerCase().includes(state.searchQuery.toLowerCase()))
-        .sort((a, b) => b.wr - a.wr);
+        .sort((a, b) => b.wr - a.wr)
+        .slice(0, count);
     }
 
-    function buildRolesBar() {
-      const bar = el('div', 'roles-bar');
-      ROLES_LIST.forEach(r => {
-        const b = el('button', 'role-btn' + (state.roleFilter === r.id ? ' active' : ''));
-        b.type = 'button';
-        b.appendChild(el('span', '', r.ico));
-        b.appendChild(el('span', '', r.name));
-        b.onclick = () => { state.roleFilter = r.id; render(); };
-        bar.appendChild(b);
-      });
-      return bar;
-    }
-
-    function buildHeroGrid(list, showBadge, showItems) {
-      const grid = el('div', 'grid-3');
-      list.forEach(h => {
-        const tile = el('div', 'hero-tile');
-        if (showBadge) tile.appendChild(el('span', 'tile-badge', '★ ТОП'));
-        tile.appendChild(imgEl(HERO_IMG + h.raw + '.png', 'h-pic'));
-        const body = el('div', 'tile-body');
-        const top = el('div');
-        top.appendChild(el('div', 'tile-wr', (showItems ? Math.round(h.wr) + ' %' : h.wr.toFixed(1) + '%')));
-        top.appendChild(el('div', 'tile-name', h.name));
-        body.appendChild(top);
-        if (showItems) {
-          const strip = el('div', 'items-strip');
-          (META_BUILDS[h.attr] || META_BUILDS.default).forEach(it => {
-            strip.appendChild(imgEl(ITEM_IMG + it + '.png', 'it-pic'));
-          });
-          body.appendChild(strip);
-        } else {
-          body.appendChild(el('div', 'muted-sm', h.roles[0] || 'Универсал'));
-        }
-        tile.appendChild(body);
-        grid.appendChild(tile);
-      });
-      return grid;
-    }
-        function buildHome(root) {
-      const total = state.matches.length;
-      const wins = state.matches.filter(m => (m.player_slot < 128) === m.radiant_win).length;
-      const wr = total ? Math.round((wins / total) * 100) : 0;
-
-      const freq = {};
-      state.matches.forEach(m => { freq[m.hero_id] = (freq[m.hero_id] || 0) + 1; });
-      const favId = Object.keys(freq).sort((a, b) => freq[b] - freq[a])[0];
-      const favHero = state.heroes[favId] || {};
-      const favRaw = (favHero.name || '').replace('npc_dota_hero_', '');
-
-      const zh = el('div', 'zone-header');
-      zh.style.paddingBottom = '6px';
-      zh.appendChild(imgEl(HERO_IMG + (favRaw || 'nevermore') + '.png', 'bg-art'));
-
+    function buildHomeTop(zh, pad, total, wins, wr, favHero, favRaw, top3) {
       const top = el('div', 'home-top');
       const usr = el('div', 'home-user');
       usr.appendChild(imgEl(state.avatar, 'mini-ava'));
       usr.appendChild(el('span', '', state.name));
-      usr.onclick = () => { state.tab = 'profile'; render(); };
       top.appendChild(usr);
 
       const pills = el('div', 'flex-gap8');
-      const rPill = el('div', 'pill', '🏅 ' + getRankName(state.rankTier));
-      rPill.onclick = () => { state.tab = 'profile'; render(); };
-      const qPill = el('div', 'pill', '?');
-      qPill.onclick = () => { state.tab = 'profile'; render(); };
-      pills.appendChild(rPill);
-      pills.appendChild(qPill);
+      pills.appendChild(el('div', 'pill', '🏅 ' + getRankName(state.rankTier)));
+      pills.appendChild(el('div', 'pill', '?'));
       top.appendChild(pills);
       zh.appendChild(top);
 
+      // Баннер
       const banner = el('div', 'card');
       banner.style.background = 'linear-gradient(135deg,#242b3d,#191e2b)';
       const bHead = el('div', 'flex-between');
       bHead.style.marginBottom = '8px';
       const bTitle = el('div', '', '🔥 Анализ матчей Dota 2');
-      bTitle.style.fontSize = '18px';
-      bTitle.style.fontWeight = '800';
+      bTitle.style.fontSize = '18px'; bTitle.style.fontWeight = '800';
       bHead.appendChild(bTitle);
       bHead.appendChild(el('span', 'tag-gold', 'актуально'));
       banner.appendChild(bHead);
-      const bSub = el('p', 'page-sub', 'Твой винрейт за последние ' + total + ' игр: ' + wr + '%. Нажми на «Мои матчи» ниже для разбора.');
-      bSub.style.margin = '0';
-      banner.appendChild(bSub);
+      banner.appendChild(el('p', 'page-sub', 'Твой винрейт за последние ' + total + ' игр: ' + wr + '%. Нажми на любой блок ниже.'));
       zh.appendChild(banner);
-      root.appendChild(zh);
 
-      const pad = el('div', 'pad');
+      // 1. Мои матчи
       const mCard = el('div', 'card');
       const mHead = el('div', 'card-head');
       mHead.appendChild(el('div', '', '🎮 Мои матчи'));
@@ -330,21 +201,15 @@ const ITEM_IMG = 'https://cdn.cloudflare.' + 'steamstatic' + '.com/apps/dota2/im
         const listWrap = el('div');
         listWrap.style.marginTop = '12px';
         listWrap.style.borderTop = '1px solid var(--border)';
-        listWrap.style.paddingTop = '8px';
+        listWrap.style.paddingTop = '6px';
         state.matches.slice(0, 10).forEach(m => {
           const h = state.heroes[m.hero_id] || {};
           const raw = (h.name || '').replace('npc_dota_hero_', '');
           const won = (m.player_slot < 128) === m.radiant_win;
-          const durMin = Math.max(m.duration / 60, 1);
-          let tip = '';
-          if (m.deaths / durMin >= 0.28) tip = 'Частые смерти (' + m.deaths + ' за ' + Math.floor(durMin) + ' мин) — проверь вижен.';
-          else if (m.last_hits / durMin < 4.5 && durMin >= 20) tip = 'Низкий фарм (' + m.last_hits + ' CS) — теряется золото.';
-
-          const row = el('div', 'match-row');
-          const topR = el('div', 'flex-between');
+          const row = el('div', 'match-row flex-between');
           const left = el('div', 'flex-gap8');
           const hi = imgEl(HERO_IMG + raw + '.png');
-          hi.style.width = '42px'; hi.style.height = '24px'; hi.style.borderRadius = '5px'; hi.style.objectFit = 'cover';
+          hi.style.width = '44px'; hi.style.height = '26px'; hi.style.borderRadius = '6px'; hi.style.objectFit = 'cover';
           left.appendChild(hi);
           const info = el('div');
           const hn = el('div', '', h.localized_name || 'Герой');
@@ -352,464 +217,255 @@ const ITEM_IMG = 'https://cdn.cloudflare.' + 'steamstatic' + '.com/apps/dota2/im
           info.appendChild(hn);
           info.appendChild(el('div', 'muted-sm', m.kills + '/' + m.deaths + '/' + m.assists + ' • ' + m.last_hits + ' CS • ' + m.gold_per_min + ' GPM'));
           left.appendChild(info);
-          topR.appendChild(left);
-
-          const res = el('span', '', (won ? 'Победа ' : 'Поражение ') + fmtTime(m.duration));
-          res.style.fontSize = '11px'; res.style.fontWeight = '700';
-          res.style.color = won ? 'var(--green)' : 'var(--red)';
-          topR.appendChild(res);
-          row.appendChild(topR);
-          if (tip) row.appendChild(el('div', 'tip-box', '⚠️ ' + tip));
+          row.appendChild(left);
+          row.appendChild(el('span', won ? 'badge-win' : 'badge-lose', (won ? 'Победа ' : 'Поражение ') + fmtTime(m.duration)));
+          row.onclick = () => { state.inspectMatch = m; renderModal(); };
           listWrap.appendChild(row);
         });
         mCard.appendChild(listWrap);
       }
       pad.appendChild(mCard);
 
+      // 2. Герои и сборки
       const bCard = el('div', 'card');
       const bCardHead = el('div', 'card-head');
       bCardHead.appendChild(el('div', '', '📊 Герои и сборки'));
       bCardHead.appendChild(el('span', 'muted-sm', '›'));
-      bCardHead.onclick = () => { state.tab = 'tier'; render(); };
       bCard.appendChild(bCardHead);
-      bCard.appendChild(buildHeroGrid(getFilteredHeroes().slice(0, 3), false, true));
+
+      const grid3 = el('div', 'grid-3');
+      top3.forEach(h => {
+        const tile = el('div', 'hero-tile');
+        tile.appendChild(imgEl(HERO_IMG + h.raw + '.png', 'h-pic'));
+        const body = el('div', 'tile-body');
+        const topPart = el('div');
+        topPart.appendChild(el('div', 'tile-wr', Math.round(h.wr) + ' %'));
+        topPart.appendChild(el('div', 'tile-name', h.name));
+        body.appendChild(topPart);
+        const strip = el('div', 'items-strip');
+        (META_BUILDS[h.attr] || META_BUILDS.default).forEach(it => {
+          strip.appendChild(imgEl(ITEM_IMG + it + '.png', 'it-pic'));
+        });
+        body.appendChild(strip);
+        tile.appendChild(body);
+        grid3.appendChild(tile);
+      });
+      bCard.appendChild(grid3);
       bCard.appendChild(el('div', 'muted-sm', 'Доля побед и предметы победителей'));
       pad.appendChild(bCard);
-      root.appendChild(pad);
     }
+    function buildHomeBottom(pad, wr, favHero, top3) {
+      const topPair = el('div', 'grid-2');
 
-       function buildTier(root) {
-      const list = getFilteredHeroes();
-      const sTop3 = list.slice(0, 3);
-      const sRest = list.slice(3, 8);
-      const sTier = list.slice(8, 16);
-      const aTier = list.slice(16, state.tierExpanded ? 40 : 22);
+      const p1 = el('div', 'widget-box');
+      p1.style.minHeight = '105px';
+      const p1Num = el('div', '', '8 🟢');
+      p1Num.style.fontSize = '24px'; p1Num.style.fontWeight = '900'; p1Num.style.color = 'var(--green)';
+      p1.appendChild(p1Num);
+      p1.appendChild(el('div', 'muted-sm', 'ищут команду сейчас'));
+      topPair.appendChild(p1);
 
-      const zh = el('div', 'zone-header');
-      zh.style.paddingBottom = '8px';
-      zh.appendChild(imgEl(HERO_IMG + 'phantom_assassin.png', 'bg-art'));
+      const p2 = el('div', 'widget-box');
+      p2.style.minHeight = '105px';
+      const p2Top = el('div', 'flex-gap8');
+      const im1 = imgEl(HERO_IMG + 'mirana.png'); im1.style.width = '34px'; im1.style.height = '34px'; im1.style.borderRadius = '8px'; im1.style.objectFit = 'cover';
+      const im2 = imgEl(HERO_IMG + 'legion_commander.png'); im2.style.width = '34px'; im2.style.height = '34px'; im2.style.borderRadius = '8px'; im2.style.objectFit = 'cover';
+      const synWr = el('b', '', '64 %'); synWr.style.color = 'var(--green)'; synWr.style.fontSize = '18px';
+      p2Top.appendChild(im1); p2Top.appendChild(im2); p2Top.appendChild(synWr);
+      p2.appendChild(p2Top);
+      p2.appendChild(el('div', 'muted-sm', 'Mirana и Legion Commander'));
+      topPair.appendChild(p2);
+      pad.appendChild(topPair);
 
-      const pRow = el('div', 'pill-row');
-      pRow.appendChild(el('div', 'pill', '🔵 Патч 7.42'));
-      const rightP = el('div', 'flex-gap8');
-      rightP.appendChild(el('div', 'pill', 'Все ранги'));
-      const qp = el('div', 'pill', '?');
-      qp.onclick = () => { state.tab = 'profile'; render(); };
-      rightP.appendChild(qp);
-      pRow.appendChild(rightP);
-      zh.appendChild(pRow);
+      if (state.matches.length) {
+        pad.appendChild(el('div', 'sec-title', 'Твои игры'));
+        const lastM = state.matches[0];
+        const lh = state.heroes[lastM.hero_id] || {};
+        const lRaw = (lh.name || '').replace('npc_dota_hero_', '');
+        const lWon = (lastM.player_slot < 128) === lastM.radiant_win;
 
-      zh.appendChild(el('h1', 'page-title', '🏆 Тир-лист'));
-      zh.appendChild(el('p', 'page-sub', 'Винрейт за 7 дней • все ранги'));
+        const dmCard = el('div', 'card');
+        const dmTop = el('div', 'flex-between');
+        dmTop.style.marginBottom = '12px';
+        const dmLbl = el('span', 'muted-sm', '⚔️ DEEP MATCH');
+        dmLbl.style.fontWeight = '800';
+        dmTop.appendChild(dmLbl);
+        const allM = el('span', 'muted-sm', 'Все матчи ›');
+        allM.onclick = () => { state.showAllMatches = true; render(); };
+        dmTop.appendChild(allM);
+        dmCard.appendChild(dmTop);
 
-      const seg = el('div', 'seg-control');
-      const b1 = el('button', 'seg-btn' + (state.tierMode === 'wr' ? ' active' : ''), '● Винрейты');
-      b1.onclick = () => { state.tierMode = 'wr'; render(); };
-      const b2 = el('button', 'seg-btn' + (state.tierMode === 'meta' ? ' active' : ''), '⭐ Мета DotaStat');
-      b2.onclick = () => { state.tierMode = 'meta'; render(); };
-      seg.appendChild(b1); seg.appendChild(b2);
-      zh.appendChild(seg);
+        const dmRow = el('div', 'flex-gap12');
+        const dmImg = imgEl(HERO_IMG + lRaw + '.png');
+        dmImg.style.width = '76px'; dmImg.style.height = '44px'; dmImg.style.borderRadius = '10px'; dmImg.style.objectFit = 'cover';
+        dmRow.appendChild(dmImg);
 
-      zh.appendChild(buildRolesBar());
+        const dmInfo = el('div');
+        const dmTitleRow = el('div', 'flex-gap8');
+        const dmName = el('span', '', lh.localized_name || 'Герой');
+        dmName.style.fontSize = '18px'; dmName.style.fontWeight = '800';
+        dmTitleRow.appendChild(dmName);
+        dmTitleRow.appendChild(el('span', lWon ? 'badge-win' : 'badge-lose', lWon ? 'Победа' : 'Поражение'));
+        dmInfo.appendChild(dmTitleRow);
+        dmInfo.appendChild(el('div', 'muted-sm', 'KDA ' + lastM.kills + ' / ' + lastM.deaths + ' / ' + lastM.assists + ' • ' + fmtTime(lastM.duration)));
+        dmRow.appendChild(dmInfo);
+        dmCard.appendChild(dmRow);
 
-      const inp = el('input', 'search-input');
-      inp.id = 'tierSearchInput';
-      inp.placeholder = '🔍 Поиск: «Invoker» или «Pudge»';
-      inp.value = state.searchQuery;
-      inp.oninput = (e) => {
-        state.searchQuery = e.target.value;
-        const pos = e.target.selectionStart;
-        render();
-        const ni = document.getElementById('tierSearchInput');
-        if (ni) { ni.focus(); ni.setSelectionRange(pos, pos); }
-      };
-      zh.appendChild(inp);
-      root.appendChild(zh);
+        const analyzeBtn = el('button', 'btn-blue', 'Разобрать матч →');
+        analyzeBtn.onclick = () => { state.inspectMatch = lastM; renderModal(); };
+        dmCard.appendChild(analyzeBtn);
 
-      const pad = el('div', 'pad');
-
-      function renderTierRows(heroesArr) {
-        const box = el('div', 'tier-list-card');
-        heroesArr.forEach(h => {
-          const row = el('div', 'tier-row');
-          const left = el('div', 'flex-gap12');
-          left.appendChild(imgEl(HERO_IMG + h.raw + '.png', 'tier-ava'));
-          const info = el('div');
-          const topLine = el('div', 'flex-gap8');
-          const nm = el('b', '', h.name);
-          nm.style.fontSize = '15px';
-          topLine.appendChild(nm);
-          if (h.wr >= 53.0) topLine.appendChild(el('span', 'tag-svit', '★ ТОП'));
-          info.appendChild(topLine);
-          info.appendChild(el('div', 'muted-sm', formatRuRoles(h.roles)));
-          left.appendChild(info);
-          row.appendChild(left);
-          row.appendChild(el('div', 'wr-right', h.wr.toFixed(1).replace('.', ',') + ' %'));
-          box.appendChild(row);
-        });
-        return box;
+        const freeHint = el('div', 'muted-sm', 'Бесплатный разбор этой недели — доступен');
+        freeHint.style.textAlign = 'center'; freeHint.style.marginTop = '8px';
+        dmCard.appendChild(freeHint);
+        pad.appendChild(dmCard);
       }
 
-      const th1 = el('div', 'tier-header');
-      th1.appendChild(el('span', 'tier-letter', 'S+'));
-      th1.appendChild(el('span', 'muted-sm', (sTop3.length + sRest.length) + ' героев'));
-      pad.appendChild(th1);
-      pad.appendChild(buildHeroGrid3(sTop3, true, false, true));
-      if (sRest.length) pad.appendChild(renderTierRows(sRest));
+      const g2 = el('div', 'grid-2');
 
-      if (sTier.length) {
-        const th2 = el('div', 'tier-header');
-        const tl2 = el('span', 'tier-letter', 'S');
-        tl2.style.color = '#ef4444';
-        th2.appendChild(tl2);
-        th2.appendChild(el('span', 'muted-sm', sTier.length + ' героев'));
-        pad.appendChild(th2);
-        pad.appendChild(renderTierRows(sTier));
-      }
-
-      if (aTier.length) {
-        const th3 = el('div', 'tier-header');
-        const tl3 = el('span', 'tier-letter', 'A');
-        tl3.style.color = '#f59e0b';
-        th3.appendChild(tl3);
-        th3.appendChild(el('span', 'muted-sm', aTier.length + ' героев'));
-        pad.appendChild(th3);
-        pad.appendChild(renderTierRows(aTier));
-      }
-
-      const moreBtn = el('button', 'btn-full', state.tierExpanded ? 'Свернуть список ⌃' : 'Показать ещё героев по винрейту ⌄');
-      moreBtn.onclick = () => { state.tierExpanded = !state.tierExpanded; render(); };
-      pad.appendChild(moreBtn);
-
-      root.appendChild(pad);
-    }
-
-    function buildPick(root) {
-      const eCnt = state.enemySlots.filter(Boolean).length;
-      const aCnt = state.allySlots.filter(Boolean).length;
-      const sugg = getFilteredHeroes().filter(h => !state.enemySlots.includes(h.id) && !state.allySlots.includes(h.id)).slice(0, 6);
-
-      const zh = el('div', 'zone-header');
-      zh.style.paddingBottom = '8px';
-      zh.appendChild(imgEl(HERO_IMG + 'oracle.png', 'bg-art'));
-      const pr = el('div', 'pill-row');
-      pr.appendChild(el('div', 'pill', '🏅 ' + getRankName(state.rankTier) + '+ ▾'));
-      zh.appendChild(pr);
-      zh.appendChild(el('h1', 'page-title', '🔮 Пик'));
-      zh.appendChild(el('p', 'page-sub', 'Кого взять под их команду и что собрать'));
-      zh.appendChild(buildRolesBar());
-      zh.appendChild(el('div', 'muted-sm', 'Советуем героев выбранной позиции'));
-      root.appendChild(zh);
-
-      const pad = el('div', 'pad');
-      const dCard = el('div', 'card');
-
-      const l1 = el('div', 'team-label');
-      l1.appendChild(el('span', '', '🔴 ИХ КОМАНДА'));
-      l1.appendChild(el('span', 'muted-sm', eCnt + ' из 5'));
-      dCard.appendChild(l1);
-
-      const s5 = el('div', 'slots-5');
-      state.enemySlots.forEach((hid, i) => {
-        const box = el('div', 'slot-box slot-enemy');
-        const h = hid ? state.heroes[hid] : null;
-        if (h) box.appendChild(imgEl(HERO_IMG + (h.name || '').replace('npc_dota_hero_', '') + '.png'));
-        else box.textContent = '+';
-        box.onclick = () => { state.pickingSlot = { team: 'enemy', idx: i }; renderModal(); };
-        s5.appendChild(box);
+      const wTier = el('div', 'widget-box');
+      const wtH = el('div', 'flex-between');
+      wtH.appendChild(el('b', '', '🏆 Тир-лист'));
+      wtH.appendChild(el('span', 'muted-sm', '›'));
+      wTier.appendChild(wtH);
+      const wtPics = el('div', 'flex-gap8');
+      top3.forEach(h => {
+        const im = imgEl(HERO_IMG + h.raw + '.png');
+        im.style.width = '40px'; im.style.height = '40px'; im.style.borderRadius = '8px'; im.style.objectFit = 'cover';
+        wtPics.appendChild(im);
       });
-      dCard.appendChild(s5);
+      wTier.appendChild(wtPics);
+      wTier.appendChild(el('div', 'muted-sm', 'S+ мета патча 7.42'));
+      g2.appendChild(wTier);
 
-      const l2 = el('div', 'team-label');
-      l2.appendChild(el('span', '', '🔵 ТВОЯ КОМАНДА'));
-      l2.appendChild(el('span', 'muted-sm', aCnt + ' из 4'));
-      dCard.appendChild(l2);
+      const wPick = el('div', 'widget-box');
+      const wpH = el('div', 'flex-between');
+      wpH.appendChild(el('b', '', '🔮 Пик'));
+      wpH.appendChild(el('span', 'muted-sm', '›'));
+      wPick.appendChild(wpH);
+      const wpMid = el('div');
+      const wpLbl = el('div', '', '🔴 ИХ КОМАНДА');
+      wpLbl.style.fontSize = '10px'; wpLbl.style.fontWeight = '800';
+      wpMid.appendChild(wpLbl);
+      const mSlots = el('div', 'mini-slots');
+      for (let i = 0; i < 5; i++) mSlots.appendChild(el('div', 'mini-slot', '+'));
+      wpMid.appendChild(mSlots);
+      wPick.appendChild(wpMid);
+      wPick.appendChild(el('div', 'muted-sm', 'Подскажем героя и сборку'));
+      g2.appendChild(wPick);
 
-      const s4 = el('div', 'slots-4');
-      state.allySlots.forEach((hid, i) => {
-        const box = el('div', 'slot-box slot-ally');
-        const h = hid ? state.heroes[hid] : null;
-        if (h) box.appendChild(imgEl(HERO_IMG + (h.name || '').replace('npc_dota_hero_', '') + '.png'));
-        else box.textContent = '+';
-        box.onclick = () => { state.pickingSlot = { team: 'ally', idx: i }; renderModal(); };
-        s4.appendChild(box);
-      });
-      dCard.appendChild(s4);
-      pad.appendChild(dCard);
+      const wParty = el('div', 'widget-box');
+      const wpaH = el('div', 'flex-between');
+      wpaH.appendChild(el('b', '', '👥 Пати'));
+      wpaH.appendChild(el('span', 'muted-sm', '›'));
+      wParty.appendChild(wpaH);
+      const bigP = el('div', '', '43 🟢');
+      bigP.style.fontSize = '28px'; bigP.style.fontWeight = '900'; bigP.style.color = 'var(--green)';
+      wParty.appendChild(bigP);
+      wParty.appendChild(el('div', 'muted-sm', 'ищут сейчас, 8 уже в Доте'));
+      g2.appendChild(wParty);
 
-      const recCard = el('div', 'card');
-      const rHead = el('div', 'card-head');
-      rHead.appendChild(el('div', '', '✨ Лучшие герои под драфт'));
-      if (eCnt || aCnt) {
-        const clr = el('span', 'muted-sm', 'Сбросить');
-        clr.style.color = 'var(--red)';
-        clr.onclick = () => { state.enemySlots = [null,null,null,null,null]; state.allySlots = [null,null,null,null]; render(); };
-        rHead.appendChild(clr);
-      }
-      recCard.appendChild(rHead);
-      recCard.appendChild(buildHeroGrid3(sugg, false, true, false));
-      pad.appendChild(recCard);
-      root.appendChild(pad);
+      const gHero = top3[0] || { name: 'Abaddon', raw: 'abaddon' };
+      const wGuide = el('div', 'widget-box');
+      const wgH = el('div', 'flex-between');
+      wgH.appendChild(el('b', '', '📚 Гайд дня'));
+      wgH.appendChild(el('span', 'muted-sm', '›'));
+      wGuide.appendChild(wgH);
+      const wgMid = el('div', 'flex-gap8');
+      const wgImg = imgEl(HERO_IMG + gHero.raw + '.png');
+      wgImg.style.width = '40px'; wgImg.style.height = '40px'; wgImg.style.borderRadius = '8px'; wgImg.style.objectFit = 'cover';
+      wgMid.appendChild(wgImg);
+      const wgNm = el('b', '', gHero.name);
+      wgNm.style.fontSize = '13px';
+      wgMid.appendChild(wgNm);
+      wGuide.appendChild(wgMid);
+      wGuide.appendChild(el('div', 'muted-sm', 'обновлён сегодня'));
+      g2.appendChild(wGuide);
+      pad.appendChild(g2);
+
+      const yCard = el('div', 'card');
+      const yHead = el('div', 'card-head');
+      yHead.appendChild(el('div', '', '📅 Твой 2026 в Доте'));
+      yHead.appendChild(el('span', 'muted-sm', '›'));
+      yCard.appendChild(yHead);
+      yCard.appendChild(el('div', 'muted-sm', 'Игры, часы, главный герой (' + (favHero.localized_name || 'Lina') + ') и лучшая серия — картинкой для друзей'));
+      pad.appendChild(yCard);
+
+      const giftCard = el('div', 'card');
+      const gHead = el('div', 'card-head');
+      gHead.appendChild(el('div', '', '🎁 Подари PRO другу'));
+      gHead.appendChild(el('span', 'muted-sm', '›'));
+      giftCard.appendChild(gHead);
+      giftCard.appendChild(el('div', 'muted-sm', 'Месяц, 3 месяца или год — ссылкой в Telegram. Подписка включится, как только её откроют'));
+      pad.appendChild(giftCard);
+
+      const tourCard = el('div', 'card flex-between');
+      const tLeft = el('div', 'flex-gap12');
+      const tIco = el('div', '', '🏆');
+      tIco.style.fontSize = '24px';
+      tLeft.appendChild(tIco);
+      const tInf = el('div');
+      tInf.appendChild(el('b', '', 'DreamLeague Season 30'));
+      tInf.appendChild(el('div', 'muted-sm', 'В эфире 2 игры'));
+      tLeft.appendChild(tInf);
+      tourCard.appendChild(tLeft);
+      tourCard.appendChild(el('span', 'tag-live', 'в эфире ›'));
+      pad.appendChild(tourCard);
+
+      const landCard = el('div', 'card flex-between');
+      const lLeft = el('div');
+      lLeft.appendChild(el('b', '', '🗺️ Ландшафты'));
+      lLeft.appendChild(el('div', 'muted-sm', 'Карты TI и Dota+ пришлём в чат'));
+      landCard.appendChild(lLeft);
+      landCard.appendChild(el('span', 'muted-sm', '›'));
+      pad.appendChild(landCard);
     }
-
-    function buildParty(root) {
-      const players = [
-        { name: 'Kuro', role: 'Керри • Поз 1', status: 'В меню Dota 2', ava: HERO_IMG + 'antimage.png' },
-        { name: 'Mira_Support', role: 'Саппорт • Поз 4/5', status: 'Ищет пати в рейтинг', ava: HERO_IMG + 'crystal_maiden.png' },
-        { name: 'OfflaneKing', role: 'Оффлейн • Поз 3', status: 'В меню Dota 2', ava: HERO_IMG + 'axe.png' }
-      ];
-
-      const zh = el('div', 'zone-header');
-      zh.style.paddingBottom = '12px';
-      zh.appendChild(imgEl(HERO_IMG + 'kunkka.png', 'bg-art'));
-
-      const pr = el('div', 'pill-row');
-      pr.appendChild(el('div', 'pill', '✉️ Приглашения'));
-      const mp = el('div', 'pill', '👤 Моя анкета');
-      mp.onclick = () => { state.tab = 'profile'; render(); };
-      pr.appendChild(mp);
-      zh.appendChild(pr);
-
-      zh.appendChild(el('h1', 'page-title', '👥 Пати'));
-      zh.appendChild(el('p', 'page-sub', 'Кто готов играть прямо сейчас'));
-
-      const ps = el('div', 'party-stat');
-      ps.appendChild(el('div', 'party-num', state.partyActive ? '15' : '14'));
-      const pInfo = el('div');
-      const pTop = el('div', '', '🟢 ищут сейчас');
-      pTop.style.fontSize = '13px'; pTop.style.fontWeight = '700';
-      pInfo.appendChild(pTop);
-      pInfo.appendChild(el('div', 'muted-sm', 'подбор тиммейтов под твой ранг (' + getRankName(state.rankTier) + ')'));
-      ps.appendChild(pInfo);
-      zh.appendChild(ps);
-
-      const tc = el('div', 'toggle-card');
-      const tcL = el('div');
-      const tcT = el('div', '', 'Ищу пати сейчас');
-      tcT.style.fontSize = '16px'; tcT.style.fontWeight = '800';
-      tcL.appendChild(tcT);
-      tcL.appendChild(el('div', 'muted-sm', 'На 60 мин • позовём игроков под твой ранг'));
-      tc.appendChild(tcL);
-      const sw = el('div', 'switch' + (state.partyActive ? ' on' : ''));
-      sw.onclick = () => { state.partyActive = !state.partyActive; render(); };
-      tc.appendChild(sw);
-      zh.appendChild(tc);
-      root.appendChild(zh);
-
-      const pad = el('div', 'pad');
-      const ch = el('div', 'card-head');
-      ch.style.marginTop = '6px';
-      ch.appendChild(el('div', '', '✋ Сейчас ищут ' + (state.partyActive ? '15' : '14')));
-      ch.appendChild(el('div', 'pill', '⚙️ Фильтры'));
-      pad.appendChild(ch);
-
-      const lock = el('div', 'muted-sm', '🔒 Контакты откроются, когда вы оба согласитесь');
-      lock.style.marginBottom = '10px';
-      pad.appendChild(lock);
-
-      players.forEach(p => {
-        const c = el('div', 'card flex-between');
-        const left = el('div', 'flex-gap12');
-        const av = imgEl(p.ava);
-        av.style.width = '44px'; av.style.height = '44px'; av.style.borderRadius = '50%'; av.style.objectFit = 'cover';
-        left.appendChild(av);
-        const inf = el('div');
-        const nm = el('div', '', p.name);
-        nm.style.fontWeight = '700'; nm.style.fontSize = '15px';
-        inf.appendChild(nm);
-        inf.appendChild(el('div', 'muted-sm', p.role + ' • ' + p.status));
-        left.appendChild(inf);
-        c.appendChild(left);
-
-        const inv = el('button', 'btn-glass', 'Позвать');
-        inv.style.padding = '8px 12px'; inv.style.fontSize = '12px';
-        inv.onclick = () => { inv.textContent = 'Отправлено ✓'; inv.style.color = 'var(--green)'; };
-        c.appendChild(inv);
-        pad.appendChild(c);
-      });
-      root.appendChild(pad);
-    }
-
-    function buildProfile(root) {
-      const icons = getMedalUrls(state.rankTier);
-      const zh = el('div', 'zone-header');
-      zh.appendChild(imgEl(HERO_IMG + 'juggernaut.png', 'bg-art'));
-
-      const topBtnRow = el('div');
-      topBtnRow.style.display = 'flex'; topBtnRow.style.justifyContent = 'flex-end'; topBtnRow.style.marginBottom = '14px'; topBtnRow.style.position = 'relative'; topBtnRow.style.zIndex = '2';
-      const idBtn = el('button', 'pill', '⚙️ Изменить Steam ID');
-      idBtn.onclick = () => { state.showIdEditor = !state.showIdEditor; render(); };
-      topBtnRow.appendChild(idBtn);
-      zh.appendChild(topBtnRow);
-
-      const ph = el('div', 'prof-head');
-      ph.appendChild(imgEl(state.avatar, 'prof-ava'));
-      const pInf = el('div');
-      pInf.appendChild(el('div', 'prof-name', state.name));
-      const st = el('div', 'muted-sm', '🔗 Steam привязан (ID: ' + state.accId + ') ✓');
-      st.style.color = '#cfd6e6';
-      pInf.appendChild(st);
-      ph.appendChild(pInf);
-      zh.appendChild(ph);
-
-      const rf = el('div', 'rank-flex');
-      const rLeft = el('div');
-      rLeft.style.maxWidth = '58%';
-      const rl = el('div', 'muted-sm', 'РАНГ ИЗ STEAM');
-      rl.style.fontWeight = '700';
-      rLeft.appendChild(rl);
-      rLeft.appendChild(el('div', 'rank-big', getRankName(state.rankTier)));
-      const rh = el('div', 'muted-sm', 'Взят из Steam, менять вручную не нужно');
-      rh.style.marginBottom = '14px'; rh.style.lineHeight = '1.35';
-      rLeft.appendChild(rh);
-
-      const refBtn = el('button', 'btn-glass', '↻ Обновить');
-      refBtn.onclick = () => loadAllData();
-      rLeft.appendChild(refBtn);
-      rf.appendChild(rLeft);
-
-      const mb = el('div', 'medal-box');
-      mb.appendChild(imgEl(icons.medal));
-      if (icons.stars) mb.appendChild(imgEl(icons.stars));
-      rf.appendChild(mb);
-      zh.appendChild(rf);
-      root.appendChild(zh);
-
-      const pad = el('div', 'pad');
-      if (state.showIdEditor) {
-        const ed = el('div', 'card');
-        const lbl = el('div', 'muted-sm', 'Введи числовой Account ID из Dota 2:');
-        lbl.style.marginBottom = '8px';
-        ed.appendChild(lbl);
-        const row = el('div', 'flex-gap8');
-        const inp = el('input', 'search-input');
-        inp.style.margin = '0'; inp.type = 'number'; inp.value = state.accId;
-        row.appendChild(inp);
-        const ok = el('button', 'btn-glass', 'OK');
-        ok.style.background = 'var(--green)'; ok.style.color = '#111';
-        ok.onclick = () => {
-          const v = inp.value.trim();
-          if (v) { state.accId = v; localStorage.setItem('dotastat_acc', v); state.showIdEditor = false; loadAllData(); }
-        };
-        row.appendChild(ok);
-        ed.appendChild(row);
-        pad.appendChild(ed);
-      }
-
-      const pro = el('div', 'card');
-      pro.style.background = 'linear-gradient(145deg,#1d2433,#171c28)';
-      const pt = el('div', 'flex-between');
-      pt.style.marginBottom = '8px';
-      const pb = el('span', '', '💎 DOTASTAT PRO');
-      pb.style.fontSize = '12px'; pb.style.fontWeight = '800';
-      pt.appendChild(pb);
-      const ps = el('span', 'muted-sm', '● подключён');
-      ps.style.color = 'var(--green)';
-      pt.appendChild(ps);
-      pro.appendChild(pt);
-
-      const pTitle = el('div', '', 'Разбор каждой игры');
-      pTitle.style.fontSize = '20px'; pTitle.style.fontWeight = '800'; pTitle.style.marginBottom = '6px';
-      pro.appendChild(pTitle);
-      pro.appendChild(el('p', 'muted-sm', 'Автоматический поиск ошибок по смертям, вардам и таймингам предметов после каждого матча.'));
-
-      const goBtn = el('button', 'btn-blue', 'Открыть разбор матчей');
-      goBtn.onclick = () => { state.tab = 'home'; state.showAllMatches = true; render(); };
-      pro.appendChild(goBtn);
-      pad.appendChild(pro);
-      root.appendChild(pad);
-    }
-        const RU_ALIASES = {
-      'войд': 'faceless void', 'пудж': 'pudge', 'инвокер': 'invoker', 'антимаг': 'anti-mage',
-      'сф': 'shadow fiend', 'акс': 'axe', 'фантомка': 'phantom assassin', 'джаггер': 'juggernaut',
-      'лина': 'lina', 'цм': 'crystal maiden', 'зевс': 'zeus', 'снайпер': 'sniper',
-      'сларк': 'slark', 'урса': 'ursa', 'хускар': 'huskar', 'бристл': 'bristleback',
-      'легионка': 'legion commander', 'вк': 'wraith king', 'ам': 'anti-mage', 'па': 'phantom assassin'
-    };
-
     function renderModal() {
       const mRoot = document.getElementById('modalRoot');
       mRoot.innerHTML = '';
-      if (!state.pickingSlot) return;
-
-      const isEnemy = state.pickingSlot.team === 'enemy';
-      const pickedIds = new Set([...state.enemySlots, ...state.allySlots].filter(Boolean));
-      const cnt = isEnemy ? state.enemySlots.filter(Boolean).length : state.allySlots.filter(Boolean).length;
+      if (!state.inspectMatch) return;
 
       const bg = el('div', 'modal-bg');
-      bg.onclick = (e) => { if (e.target === bg) { state.pickingSlot = null; state.modalSearch = ''; renderModal(); } };
-
+      bg.onclick = (e) => { if (e.target === bg) { state.inspectMatch = null; renderModal(); } };
       const sheet = el('div', 'modal-sheet');
       sheet.appendChild(el('div', 'sheet-handle'));
 
       const head = el('div', 'flex-between');
-      const titleBox = el('div', 'flex-gap8');
-      const tMain = el('span', '', isEnemy ? 'Их команда' : '🔍 Твой герой');
-      tMain.style.fontSize = '20px'; tMain.style.fontWeight = '800';
-      titleBox.appendChild(tMain);
-      if (isEnemy) {
-        const subCnt = el('span', 'muted-sm', cnt + ' из 5');
-        subCnt.style.fontSize = '14px';
-        titleBox.appendChild(subCnt);
-      }
-      head.appendChild(titleBox);
-
-      const cls = el('button', 'modal-close-circle', '✕');
-      cls.onclick = () => { state.pickingSlot = null; state.modalSearch = ''; renderModal(); };
+      head.appendChild(el('b', '', '🔬 Детальный разбор матча'));
+      const cls = el('button', 'pill', '✕ Закрыть');
+      cls.onclick = () => { state.inspectMatch = null; renderModal(); };
       head.appendChild(cls);
       sheet.appendChild(head);
 
-      const hint1 = el('div', 'muted-sm', 'Ищи как привык: по-русски или коротко');
-      hint1.style.marginTop = '4px';
-      sheet.appendChild(hint1);
+      const m = state.inspectMatch;
+      const h = state.heroes[m.hero_id] || {};
+      const raw = (h.name || '').replace('npc_dota_hero_', '');
+      const won = (m.player_slot < 128) === m.radiant_win;
+      const durMin = Math.max(m.duration / 60, 1);
 
-      const inp = el('input', 'modal-search ' + (isEnemy ? 'enemy' : 'ally'));
-      inp.id = 'modalHeroSearch';
-      inp.placeholder = '🔍 Имя героя: «войд», «пудж»';
-      inp.value = state.modalSearch || '';
-      inp.oninput = (e) => {
-        state.modalSearch = e.target.value;
-        const pos = e.target.selectionStart;
-        renderModal();
-        const ni = document.getElementById('modalHeroSearch');
-        if (ni) { ni.focus(); ni.setSelectionRange(pos, pos); }
-      };
-      sheet.appendChild(inp);
+      const top = el('div', 'flex-gap12');
+      top.style.margin = '14px 0';
+      const im = imgEl(HERO_IMG + raw + '.png');
+      im.style.width = '72px'; im.style.height = '42px'; im.style.borderRadius = '8px'; im.style.objectFit = 'cover';
+      top.appendChild(im);
+      const inf = el('div');
+      const nm = el('div', '', (h.localized_name || 'Герой') + ' • ' + (won ? 'Победа' : 'Поражение'));
+      nm.style.fontWeight = '800'; nm.style.fontSize = '16px';
+      inf.appendChild(nm);
+      inf.appendChild(el('div', 'muted-sm', 'KDA: ' + m.kills + '/' + m.deaths + '/' + m.assists + ' • CS: ' + m.last_hits + ' • GPM: ' + m.gold_per_min));
+      top.appendChild(inf);
+      sheet.appendChild(top);
 
-      sheet.appendChild(el('div', 'muted-sm', 'Тех, кто уже в драфте, не показываем.'));
+      const tips = [];
+      if (m.deaths / durMin >= 0.25) tips.push('Частые смерти (' + m.deaths + ' за ' + Math.floor(durMin) + ' мин): старайся не выходить на линию без вижена.');
+      if (m.last_hits / durMin < 5.0 && durMin >= 20) tips.push('Темп фарма ниже среднего (' + (m.last_hits / durMin).toFixed(1) + ' CS/мин): подфармливай лес между пачками.');
+      if ((m.kills + m.assists) < 8 && durMin >= 25) tips.push('Низкое участие в драках: чаще используй телепорт для помощи команде.');
+      if (!tips.length) tips.push('Отличный темп по фарму и выживаемости! Критичных ошибок по цифрам матча не найдено.');
 
-      const qRaw = (state.modalSearch || '').trim().toLowerCase();
-      const qMapped = RU_ALIASES[qRaw] || qRaw;
-
-      const grid = el('div', 'modal-grid');
-      Object.values(state.heroes)
-        .filter(h => !pickedIds.has(h.id))
-        .filter(h => !qMapped || (h.localized_name || '').toLowerCase().includes(qMapped))
-        .sort((a, b) => (a.localized_name || '').localeCompare(b.localized_name || ''))
-        .forEach(h => {
-          const item = el('div', 'modal-hero');
-          const raw = (h.name || '').replace('npc_dota_hero_', '');
-          item.appendChild(imgEl(HERO_IMG + raw + '.png'));
-          item.appendChild(el('div', '', h.localized_name));
-          item.onclick = () => {
-            if (isEnemy) state.enemySlots[state.pickingSlot.idx] = h.id;
-            else state.allySlots[state.pickingSlot.idx] = h.id;
-            state.pickingSlot = null;
-            state.modalSearch = '';
-            render();
-          };
-          grid.appendChild(item);
-        });
-      sheet.appendChild(grid);
-
-      const btnDown = el('button', 'btn-collapse', 'Свернуть');
-      btnDown.onclick = () => { state.pickingSlot = null; state.modalSearch = ''; renderModal(); };
-      sheet.appendChild(btnDown);
-
+      tips.forEach(t => sheet.appendChild(el('div', 'tip-box', '⚠️ ' + t)));
       bg.appendChild(sheet);
       mRoot.appendChild(bg);
     }
-
 
     function renderNav() {
       const nRoot = document.getElementById('navRoot');
@@ -817,13 +473,12 @@ const ITEM_IMG = 'https://cdn.cloudflare.' + 'steamstatic' + '.com/apps/dota2/im
       const wrap = el('div', 'nav-wrap');
       const nav = el('nav', 'bottom-nav');
       TABS.forEach(t => {
-        const b = el('button', 'nav-btn' + (state.tab === t.id ? ' active' : ''));
+        const b = el('button', 'nav-btn' + (t.id === 'home' ? ' active' : ''));
         b.type = 'button';
         const ic = el('span', '', t.ico);
         ic.style.fontSize = '18px';
         b.appendChild(ic);
         b.appendChild(el('span', '', t.name));
-        b.onclick = () => { state.tab = t.id; render(); };
         nav.appendChild(b);
       });
       wrap.appendChild(nav);
@@ -833,11 +488,26 @@ const ITEM_IMG = 'https://cdn.cloudflare.' + 'steamstatic' + '.com/apps/dota2/im
     function render() {
       const app = document.getElementById('app');
       app.innerHTML = '';
-      if (state.tab === 'home') buildHome(app);
-      else if (state.tab === 'tier') buildTier(app);
-      else if (state.tab === 'pick') buildPick(app);
-      else if (state.tab === 'party') buildParty(app);
-      else if (state.tab === 'profile') buildProfile(app);
+      const total = state.matches.length;
+      const wins = state.matches.filter(m => (m.player_slot < 128) === m.radiant_win).length;
+      const wr = total ? Math.round((wins / total) * 100) : 0;
+
+      const freq = {};
+      state.matches.forEach(m => { freq[m.hero_id] = (freq[m.hero_id] || 0) + 1; });
+      const favId = Object.keys(freq).sort((a, b) => freq[b] - freq[a])[0];
+      const favHero = state.heroes[favId] || {};
+      const favRaw = (favHero.name || '').replace('npc_dota_hero_', '');
+      const top3 = getTopHeroes(3);
+
+      const zh = el('div', 'zone-header');
+      zh.appendChild(imgEl(HERO_IMG + (favRaw || 'nevermore') + '.png', 'bg-art'));
+      const pad = el('div', 'pad');
+
+      buildHomeTop(zh, pad, total, wins, wr, favHero, favRaw, top3);
+      buildHomeBottom(pad, wr, favHero, top3);
+
+      app.appendChild(zh);
+      app.appendChild(pad);
       renderNav();
       renderModal();
     }
