@@ -630,54 +630,179 @@ giftCard.appendChild(imgEl(HERO_IMG + 'void_spirit.png', 'card-bg-art'));
       /* =========================================================================
        МОДУЛЬ 6.5: ВКЛАДКА «ТИР-ЛИСТ» (точно по скриншоту)
        ========================================================================= */
-        const HERO_POSITIONS = {
-      // Точные позиции героев в мете (1: Керри, 2: Мид, 3: Оффлейн, 4: Поз 4, 5: Поз 5)
-      'Abaddon': '🛡️ Оффлейн, ✨ Поз 5', 'Alchemist': '⚔️ Керри, 🏹 Мид', 'Ancient Apparition': '✨ Поз 5, 🔥 Поз 4',
-      'Anti-Mage': '⚔️ Керри', 'Arc Warden': '🏹 Мид, ⚔️ Керри', 'Axe': '🛡️ Оффлейн',
-      'Bane': '✨ Поз 5, 🔥 Поз 4', 'Batrider': '🏹 Мид, 🔥 Поз 4', 'Beastmaster': '🛡️ Оффлейн, 🏹 Мид',
-      'Bloodseeker': '⚔️ Керри, 🛡️ Оффлейн', 'Bounty Hunter': '🔥 Поз 4, 🛡️ Оффлейн', 'Brewmaster': '🛡️ Оффлейн',
-      'Bristleback': '🛡️ Оффлейн, ⚔️ Керри', 'Broodmother': '🏹 Мид, 🛡️ Оффлейн', 'Centaur Warrunner': '🛡️ Оффлейн',
-      'Chaos Knight': '⚔️ Керри, 🛡️ Оффлейн', 'Chen': '✨ Поз 5', 'Clinkz': '⚔️ Керри, 🔥 Поз 4',
-      'Clockwerk': '🔥 Поз 4, ✨ Поз 5', 'Crystal Maiden': '✨ Поз 5, 🔥 Поз 4', 'Dark Seer': '🛡️ Оффлейн',
-      'Dark Willow': '🔥 Поз 4, ✨ Поз 5', 'Dawnbreaker': '🛡️ Оффлейн, ⚔️ Керри', 'Dazzle': '✨ Поз 5, 🏹 Мид',
-      'Death Prophet': '🏹 Мид, 🛡️ Оффлейн', 'Disruptor': '✨ Поз 5', 'Doom': '🛡️ Оффлейн',
-      'Dragon Knight': '⚔️ Керри, 🏹 Мид', 'Drow Ranger': '⚔️ Керри', 'Earth Spirit': '🔥 Поз 4, 🏹 Мид',
-      'Earthshaker': '🔥 Поз 4, 🛡️ Оффлейн', 'Elder Titan': '✨ Поз 5, 🔥 Поз 4', 'Ember Spirit': '🏹 Мид',
-      'Enchantress': '✨ Поз 5, 🔥 Поз 4', 'Enigma': '🛡️ Оффлейн, 🔥 Поз 4', 'Faceless Void': '⚔️ Керри',
-      'Grimstroke': '🔥 Поз 4, ✨ Поз 5', 'Gyrocopter': '⚔️ Керри, ✨ Поз 5', 'Hoodwink': '🔥 Поз 4, ✨ Поз 5',
-      'Huskar': '🏹 Мид, 🛡️ Оффлейн', 'Invoker': '🏹 Мид, 🔥 Поз 4', 'Io': '✨ Поз 5, 🔥 Поз 4',
-      'Jakiro': '✨ Поз 5, 🔥 Поз 4', 'Juggernaut': '⚔️ Керри', 'Keeper of the Light': '🔥 Поз 4, 🏹 Мид',
-      'Kez': '⚔️ Керри, 🏹 Мид', 'Kunkka': '🏹 Мид, 🛡️ Оффлейн', 'Legion Commander': '🛡️ Оффлейн',
-      'Leshrac': '🏹 Мид, 🛡️ Оффлейн', 'Lich': '✨ Поз 5, 🔥 Поз 4', 'Lifestealer': '⚔️ Керри',
-      'Lina': '🏹 Мид, ⚔️ Керри', 'Lion': '🔥 Поз 4, ✨ Поз 5', 'Lone Druid': '⚔️ Керри, 🏹 Мид',
-      'Luna': '⚔️ Керри', 'Lycan': '🛡️ Оффлейн, ⚔️ Керри', 'Magnus': '🛡️ Оффлейн, 🏹 Мид',
-      'Marci': '🔥 Поз 4, ⚔️ Керри', 'Mars': '🛡️ Оффлейн', 'Medusa': '⚔️ Керри, 🏹 Мид',
-      'Meepo': '🏹 Мид, ⚔️ Керри', 'Mirana': '🔥 Поз 4, ✨ Поз 5', 'Monkey King': '⚔️ Керри, 🏹 Мид',
-      'Morphling': '⚔️ Керри, 🏹 Мид', 'Muerta': '⚔️ Керри, 🔥 Поз 4', 'Naga Siren': '⚔️ Керри, ✨ Поз 5',
-      "Nature's Prophet": '⚔️ Керри, ✨ Поз 5', 'Necrophos': '🏹 Мид, 🛡️ Оффлейн', 'Night Stalker': '🛡️ Оффлейн',
-      'Nyx Assassin': '🔥 Поз 4', 'Ogre Magi': '✨ Поз 5, 🛡️ Оффлейн', 'Omniknight': '🛡️ Оффлейн, ✨ Поз 5',
-      'Oracle': '✨ Поз 5', 'Outworld Destroyer': '🏹 Мид', 'Pangolier': '🏹 Мид, 🛡️ Оффлейн',
-      'Phantom Assassin': '⚔️ Керри', 'Phantom Lancer': '⚔️ Керри', 'Phoenix': '🔥 Поз 4, ✨ Поз 5',
-      'Primal Beast': '🛡️ Оффлейн, 🏹 Мид', 'Puck': '🏹 Мид', 'Pudge': '🔥 Поз 4, 🏹 Мид',
-      'Pugna': '✨ Поз 5, 🔥 Поз 4', 'Queen of Pain': '🏹 Мид', 'Razor': '🛡️ Оффлейн, ⚔️ Керри',
-      'Riki': '⚔️ Керри, 🔥 Поз 4', 'Ringmaster': '🔥 Поз 4, ✨ Поз 5', 'Rubick': '🔥 Поз 4, 🏹 Мид',
-      'Sand King': '🛡️ Оффлейн, 🏹 Мид', 'Shadow Demon': '✨ Поз 5, 🔥 Поз 4', 'Shadow Fiend': '🏹 Мид, ⚔️ Керри',
-      'Shadow Shaman': '✨ Поз 5, 🔥 Поз 4', 'Silencer': '✨ Поз 5, 🔥 Поз 4', 'Skywrath Mage': '🔥 Поз 4, 🏹 Мид',
-      'Slardar': '🛡️ Оффлейн', 'Slark': '⚔️ Керри', 'Snapfire': '🔥 Поз 4, 🏹 Мид',
-      'Sniper': '🏹 Мид, ⚔️ Керри', 'Spectre': '⚔️ Керри', 'Spirit Breaker': '🔥 Поз 4, 🛡️ Оффлейн',
-      'Storm Spirit': '🏹 Мид', 'Sven': '⚔️ Керри', 'Techies': '🔥 Поз 4, 🏹 Мид',
-      'Templar Assassin': '⚔️ Керри, 🏹 Мид', 'Terrorblade': '⚔️ Керри', 'Tidehunter': '🛡️ Оффлейн',
-      'Timbersaw': '🛡️ Оффлейн, 🏹 Мид', 'Tinker': '🏹 Мид, 🔥 Поз 4', 'Tiny': '🏹 Мид, 🔥 Поз 4',
-      'Treant Protector': '✨ Поз 5', 'Troll Warlord': '⚔️ Керри', 'Tusk': '🔥 Поз 4, ✨ Поз 5',
-      'Underlord': '🛡️ Оффлейн', 'Undying': '✨ Поз 5, 🛡️ Оффлейн', 'Ursa': '⚔️ Керри',
-      'Vengeful Spirit': '✨ Поз 5, 🔥 Поз 4', 'Venomancer': '🔥 Поз 4, ✨ Поз 5', 'Viper': '🏹 Мид, 🛡️ Оффлейн',
-      'Visage': '🛡️ Оффлейн, 🏹 Мид', 'Void Spirit': '🏹 Мид', 'Warlock': '✨ Поз 5',
-      'Weaver': '⚔️ Керри, 🔥 Поз 4', 'Windranger': '⚔️ Керри, 🔥 Поз 4', 'Winter Wyvern': '✨ Поз 5, 🔥 Поз 4',
-      'Witch Doctor': '✨ Поз 5, 🔥 Поз 4', 'Wraith King': '⚔️ Керри, 🛡️ Оффлейн', 'Zeus': '🏹 Мид, 🔥 Поз 4'
+           const RU_HERO_SEARCH = {
+      'войд': 'faceless void', 'пудж': 'pudge', 'инвокер': 'invoker', 'антимаг': 'anti-mage',
+      'сф': 'shadow fiend', 'акс': 'axe', 'фантомка': 'phantom assassin', 'джаггер': 'juggernaut',
+      'лина': 'lina', 'цм': 'crystal maiden', 'зевс': 'zeus', 'снайпер': 'sniper',
+      'сларк': 'slark', 'урса': 'ursa', 'абаддон': 'abaddon', 'мипо': 'meepo', 'некр': 'necrophos'
     };
 
     function getRuRoleLabel(heroName) {
       return HERO_POSITIONS[heroName] || '⚔️ Универсал';
+    }
+
+    function buildTier(zh, pad) {
+      const topRow = el('div', 'flex-between');
+      topRow.style.cssText = 'margin-bottom:14px;position:relative;z-index:2;';
+
+      const patchPill = el('div', 'pill patch-pill-glow');
+      patchPill.appendChild(el('span', 'patch-dot'));
+      patchPill.appendChild(el('span', '', 'Патч ' + (state.patchName || '7.42a')));
+      topRow.appendChild(patchPill);
+
+      const rightPills = el('div', 'flex-gap8');
+      rightPills.appendChild(el('div', 'pill', 'Все ранги'));
+      const qBtn = el('div', 'pill circle-btn', '?');
+      rightPills.appendChild(qBtn);
+      topRow.appendChild(rightPills);
+      zh.appendChild(topRow);
+
+      const title = el('div', '', '🏆 Тир-лист');
+      title.style.cssText = 'font-size:30px;font-weight:900;margin-bottom:4px;position:relative;z-index:2;';
+      zh.appendChild(title);
+      const sub = el('p', 'page-sub', 'Винрейт за 7 дней • все ранги');
+      sub.style.marginBottom = '12px';
+      zh.appendChild(sub);
+
+      const seg = el('div', 'seg-control');
+      const b1 = el('button', 'seg-btn' + (state.tierMode === 'wr' ? ' active' : ''), '● Винрейты');
+      b1.onclick = () => { state.tierMode = 'wr'; render(); };
+      const b2 = el('button', 'seg-btn' + (state.tierMode === 'meta' ? ' active' : ''), '⭐ Мета DotaStat');
+      b2.onclick = () => { state.tierMode = 'meta'; render(); };
+      seg.appendChild(b1); seg.appendChild(b2);
+      zh.appendChild(seg);
+
+      const statHint = el('div', '', '((o)) OpenDota • 3,1 млн игр — статистика матчей');
+      statHint.style.cssText = 'font-size:12px;color:#60a5fa;position:relative;z-index:2;';
+      zh.appendChild(statHint);
+
+      const rBar = el('div', 'roles-bar');
+      ROLES_TABS.forEach(r => {
+        const rb = el('button', 'role-btn' + (state.roleFilter === r.id ? ' active' : ''));
+        rb.type = 'button';
+        rb.appendChild(el('span', '', r.ico));
+        rb.appendChild(el('span', '', r.name));
+        rb.onclick = () => { state.roleFilter = r.id; render(); };
+        rBar.appendChild(rb);
+      });
+      zh.appendChild(rBar);
+      const sWrap = el('div', 'tier-search-wrap');
+      const sInp = el('input', 'tier-search-input');
+      sInp.id = 'tierSearchBox';
+      sInp.placeholder = '🔍 Поиск: «войд»';
+      sInp.value = state.tierSearch || '';
+      sInp.oninput = (e) => {
+        state.tierSearch = e.target.value;
+        const pos = e.target.selectionStart;
+        render();
+        const ni = document.getElementById('tierSearchBox');
+        if (ni) { ni.focus(); ni.setSelectionRange(pos, pos); }
+      };
+      sWrap.appendChild(sInp);
+
+      const allBtn = el('button', 'pill', 'Все герои →');
+      allBtn.style.padding = '11px 14px';
+      allBtn.onclick = () => { state.tierExpanded = !state.tierExpanded; render(); };
+      sWrap.appendChild(allBtn);
+      zh.appendChild(sWrap);
+
+      const qRaw = (state.tierSearch || '').trim().toLowerCase();
+      const qMapped = RU_HERO_SEARCH[qRaw] || qRaw;
+      const filtered = getTopHeroes(140)
+        .filter(h => {
+          if (state.roleFilter === 'all') return true;
+          const posStr = getRuRoleLabel(h.name);
+          if (state.roleFilter === 'Carry') return posStr.includes('Керри');
+          if (state.roleFilter === 'Mid') return posStr.includes('Мид');
+          if (state.roleFilter === 'Durable') return posStr.includes('Оффлейн');
+          if (state.roleFilter === 'Support') return posStr.includes('Поз 4');
+          if (state.roleFilter === 'Disabler') return posStr.includes('Поз 5');
+          return true;
+        })
+        .filter(h => !qMapped || h.name.toLowerCase().includes(qMapped));
+
+      const sPlusTop3 = filtered.slice(0, 3);
+      const sPlusRest = filtered.slice(3, 8);
+      const sTierList = filtered.slice(8, 32);
+      const aTierList = filtered.slice(32, state.tierExpanded ? 140 : 40);
+
+      const th1 = el('div', 'tier-header');
+      th1.appendChild(el('span', 'tier-letter', 'S+'));
+      th1.appendChild(el('span', 'muted-sm', (sPlusTop3.length + sPlusRest.length) + ' героев'));
+      pad.appendChild(th1);
+
+      const g3 = el('div', 'grid-3');
+      sPlusTop3.forEach(h => {
+        const tile = el('div', 'hero-tile');
+        tile.style.position = 'relative';
+        tile.appendChild(el('span', 'tile-badge', '★ ТОП'));
+        tile.appendChild(imgEl(HERO_IMG + h.raw + '.png', 'h-pic'));
+        const b = el('div', 'tile-body');
+        const nm = el('div', 'tile-name', h.name);
+        nm.style.height = 'auto'; nm.style.marginBottom = '2px';
+        b.appendChild(nm);
+        b.appendChild(el('div', 'muted-sm', getRuRoleLabel(h.name)));
+        b.appendChild(el('div', 'tile-wr-blue', h.wr.toFixed(1).replace('.', ',') + ' %'));
+        tile.appendChild(b);
+        g3.appendChild(tile);
+      });
+      pad.appendChild(g3);
+
+      function appendTierRows(arr) {
+        if (!arr.length) return;
+        const card = el('div', 'tier-list-card');
+        arr.forEach(h => {
+          const row = el('div', 'tier-row');
+          const left = el('div', 'flex-gap12');
+          left.appendChild(imgEl(HERO_IMG + h.raw + '.png', 'tier-ava'));
+          const inf = el('div');
+          const topL = el('div', 'flex-gap8');
+          const nm = el('b', '', h.name); nm.style.fontSize = '15px';
+          topL.appendChild(nm);
+          if (h.wr >= 53.0) topL.appendChild(el('span', 'tag-top-mini', '★ ТОП'));
+          inf.appendChild(topL);
+          inf.appendChild(el('div', 'muted-sm', getRuRoleLabel(h.name)));
+          left.appendChild(inf);
+          row.appendChild(left);
+
+          const wrEl = el('div', 'tile-wr-blue', h.wr.toFixed(1).replace('.', ',') + ' %');
+          wrEl.style.margin = '0';
+          row.appendChild(wrEl);
+          card.appendChild(row);
+        });
+        pad.appendChild(card);
+      }
+
+      appendTierRows(sPlusRest);
+
+      if (sTierList.length) {
+        const th2 = el('div', 'tier-header');
+        const tl2 = el('span', 'tier-letter', 'S'); tl2.style.color = '#ef4444';
+        th2.appendChild(tl2);
+        th2.appendChild(el('span', 'muted-sm', sTierList.length + ' героев'));
+        pad.appendChild(th2);
+        appendTierRows(sTierList);
+      }
+
+      if (aTierList.length) {
+        const th3 = el('div', 'tier-header');
+        const tl3 = el('span', 'tier-letter', 'A'); tl3.style.color = '#f59e0b';
+        th3.appendChild(tl3);
+        th3.appendChild(el('span', 'muted-sm', (filtered.length - 32) + ' героев'));
+        pad.appendChild(th3);
+        appendTierRows(aTierList);
+      }
+
+      if (filtered.length > 40) {
+        const rem = filtered.length - 40;
+        const moreBtn = el('button', 'btn-more-tier', state.tierExpanded ? 'Свернуть список ⌃' : 'Показать ещё ' + rem + ' по винрейту ⌄');
+        moreBtn.onclick = () => { state.tierExpanded = !state.tierExpanded; render(); };
+        pad.appendChild(moreBtn);
+      }
+
+      const howLink = el('div', '', 'ⓘ Как читать тир-лист');
+      howLink.style.cssText = 'color:#60a5fa;font-size:14px;font-weight:700;padding:6px 4px 14px 4px;cursor:pointer;';
+      pad.appendChild(howLink);
     }
 
     const ROLES_TABS = [
