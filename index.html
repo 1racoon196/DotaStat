@@ -665,6 +665,21 @@ giftCard.appendChild(imgEl(HERO_IMG + 'void_spirit.png', 'card-bg-art'));
     function getRuRoleLabel(heroName) {
       return HERO_POSITIONS[heroName] || '⚔️ Универсал';
     }
+    function makeRoleBadge(heroName) {
+      const text = getRuRoleLabel(heroName).replace(/^[^\s]+\s/, '');
+      let key = 'Carry';
+      if (text.includes('Мид')) key = 'Mid';
+      else if (text.includes('Оффлейн')) key = 'Durable';
+      else if (text.includes('Поз 4')) key = 'Support';
+      else if (text.includes('Поз 5')) key = 'Disabler';
+
+      const wrap = el('div', 'muted-sm');
+      const ic = el('span', 'inline-role-svg');
+      ic.innerHTML = ROLE_SVGS[key];
+      wrap.appendChild(ic);
+      wrap.appendChild(el('span', '', text));
+      return wrap;
+    }
 
     function buildTier(zh, pad) {
       const topRow = el('div', 'flex-between');
@@ -769,8 +784,10 @@ giftCard.appendChild(imgEl(HERO_IMG + 'void_spirit.png', 'card-bg-art'));
         const nm = el('div', 'tile-name', h.name);
         nm.style.height = 'auto'; nm.style.marginBottom = '2px';
         b.appendChild(nm);
-        b.appendChild(el('div', 'muted-sm', getRuRoleLabel(h.name)));
-        b.appendChild(el('div', 'tile-wr-blue', h.wr.toFixed(1).replace('.', ',') + ' %'));
+        b.appendChild(makeRoleBadge(h.name));
+
+        inf.appendChild(makeRoleBadge(h.name));
+
         tile.appendChild(b);
         g3.appendChild(tile);
       });
