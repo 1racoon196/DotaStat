@@ -640,11 +640,11 @@ giftCard.appendChild(imgEl(HERO_IMG + 'void_spirit.png', 'card-bg-art'));
       wrap.appendChild(nav);
       nRoot.appendChild(wrap);
     }
- window.onerror = function(msg, url, line) {
+  window.onerror = function(msg, url, line) {
       document.getElementById('app').innerHTML = '<div style="padding:20px;color:#ff4d4f;position:relative;z-index:999">Ошибка (стр. ' + line + '): ' + msg + '</div>';
     };
-    function render() 
-    {
+
+    function render() {
       const app = document.getElementById('app');
       app.innerHTML = '';
       const total = state.matches.length;
@@ -658,10 +658,9 @@ giftCard.appendChild(imgEl(HERO_IMG + 'void_spirit.png', 'card-bg-art'));
       const favRaw = (favHero.name || '').replace('npc_dota_hero_', '');
       const top3 = getTopHeroes(3);
 
-           app.appendChild(imgEl(HERO_IMG + 'ringmaster.png', 'global-ringmaster'));
+      app.appendChild(imgEl(HERO_IMG + 'ringmaster.png', 'global-ringmaster'));
       const zh = el('div', 'zone-header');
       zh.style.background = 'transparent';
-
       const pad = el('div', 'pad');
 
       buildHomeTop(zh, pad, total, wins, wr, favHero, favRaw, top3);
