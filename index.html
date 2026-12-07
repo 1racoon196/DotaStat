@@ -647,7 +647,7 @@ if (state.accId) localStorage.setItem('dotastat_acc', state.accId);
         rPill.style.background = '#478be6';
         rPill.style.color = '#fff';
         rPill.onclick = () =>  {
-          window.location.href = 'https://dotastat-bot.onrender.com/steam_login';
+          window.location.href = 'https://steamcommunity.com/openid/loginform/?goto=%2Fopenid%2Flogin%3Fopenid.ns%3Dhttp%253A%252F%252Fopenid.net%26openid.mode%3Dcheckid_setup%26openid.return_to%3Dhttps%253A%252F%252Fdotastat-bot.onrender.com%252Fsteam_callback%26openid.realm%3Dhttps%253A%252F%252Fdotastat-bot.onrender.com%26openid.identity%3Dhttp%253A%252F%252Fopenid.net%26openid.claimed_id%3Dhttp%253A%252F%252Fopenid.net';
         };
       } else {
         const maj = state.rankTier ? Math.floor(state.rankTier / 10) : 0;
