@@ -345,7 +345,18 @@
       font-weight: 700;
       box-shadow: 0 0 12px rgba(46, 204, 113, 0.14);
     }
-    
+     /* Стили секций и строк вкладки Профиль */
+    .prof-sec-head { display: flex; justify-content: space-between; align-items: center; margin: 20px 0 10px 0; position: relative; z-index: 2; }
+    .prof-sec-title { font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .prof-group-card { background: rgba(26, 32, 46, 0.9); border: 1px solid var(--border); border-radius: 20px; padding: 2px 14px; margin-bottom: 12px; position: relative; z-index: 2; }
+    .prof-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+    .prof-row:last-child { border-bottom: none; }
+    .prof-ico-box { width: 42px; height: 42px; border-radius: 12px; background: var(--card2); border: 1px solid rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: center; font-size: 19px; flex-shrink: 0; }
+    .prof-footer-zone {
+      position: relative; margin: 14px -16px 0 -16px; padding: 18px 16px 10px 16px; overflow: hidden;
+      background: linear-gradient(180deg, rgba(44, 30, 62, 0.35) 0%, rgba(16, 20, 29, 0.96) 100%);
+    }
+    .prof-ver { text-align: center; font-size: 12px; color: var(--muted); opacity: 0.65; margin: 14px 0 6px 0; position: relative; z-index: 2; }
   </style>
 </head>
 <body>
@@ -1067,6 +1078,246 @@ tile.onclick = () => openHeroBuild(h);
       const howLink = el('div', '', 'ⓘ Как читать тир-лист');
       howLink.style.cssText = 'color:#60a5fa;font-size:14px;font-weight:700;padding:6px 4px 14px 4px;cursor:pointer;';
       pad.appendChild(howLink);
+    }
+  /* =========================================================================
+       МОДУЛЬ 6.8: ВКЛАДКА «ПРОФИЛЬ» (полная версия по всем 3 скриншотам)
+       ========================================================================= */
+    function buildProfile(zh, pad) {
+      zh.appendChild(imgEl(HERO_IMG + 'enchantress.png', 'prof-banner-bg'));
+
+      const topRow = el('div', '');
+      topRow.style.cssText = 'display:flex;justify-content:flex-end;margin-bottom:14px;position:relative;z-index:2;';
+      const supBtn = el('div', 'pill');
+      supBtn.style.cssText = 'padding:8px 14px;font-size:13px;font-weight:700;gap:6px;';
+      supBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Поддержка</span>';
+      supBtn.onclick = () => { window.open('https://t.me', '_blank'); };
+      topRow.appendChild(supBtn);
+      zh.appendChild(topRow);
+
+      const userRow = el('div', 'flex-gap12');
+      userRow.style.cssText = 'position:relative;z-index:2;';
+      userRow.appendChild(imgEl(state.avatar, 'prof-ava-lg'));
+
+      const uInfo = el('div');
+      uInfo.appendChild(el('div', 'prof-name-lg', state.name));
+
+      const stLine = el('div', '');
+      stLine.style.cssText = 'display:flex;align-items:center;gap:6px;margin-top:5px;font-size:13px;color:#cfd6e6;font-weight:600;';
+      if (state.accId) {
+        stLine.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8b95ad" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Steam привязан</span><span style="color:#2ecc71;font-weight:900">✓</span>';
+      } else {
+        stLine.innerHTML = '<span style="color:#60a5fa;cursor:pointer">Нажми, чтобы привязать Steam →</span>';
+        stLine.onclick = () => { window.location.href = 'https://onrender.com'; };
+      }
+      uInfo.appendChild(stLine);
+      userRow.appendChild(uInfo);
+      zh.appendChild(userRow);
+
+      const rankRow = el('div', 'prof-rank-row');
+      const rLeft = el('div');
+      rLeft.appendChild(el('div', 'prof-rank-label', 'РАНГ ИЗ STEAM'));
+      rLeft.appendChild(el('div', 'prof-rank-title', getRankName(state.rankTier)));
+
+      const rDesc = el('div', 'muted-sm', 'Взят из Steam, менять\nвручную не нужно');
+      rDesc.style.cssText = 'white-space:pre-line;line-height:1.35;color:#cfd6e6;';
+      rLeft.appendChild(rDesc);
+
+      const refBtn = el('button', 'btn-refresh-steam');
+      refBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span id="refTxt">Обновить</span>';
+      refBtn.onclick = async () => {
+        const lbl = document.getElementById('refTxt');
+        if (lbl) lbl.textContent = 'Обновляем...';
+        if (state.accId) {
+          try { await fetch(API_BASE + '/players/' + state.accId + '/refresh', { method: 'POST' }); } catch (e) {}
+        }
+        await loadAllData();
+      };
+      rLeft.appendChild(refBtn);
+      rankRow.appendChild(rLeft);
+
+      const medalBox = el('div', 'prof-medal-wrap');
+      const maj = state.rankTier ? Math.floor(state.rankTier / 10) : 0;
+      const stars = state.rankTier ? (state.rankTier % 10) : 0;
+      medalBox.appendChild(imgEl(MEDAL_BASE + 'rank_icon_' + maj + '.png'));
+      if (stars >= 1 && stars <= 5 && maj < 8) {
+        const starImg = imgEl(MEDAL_BASE + 'rank_star_' + stars + '.png');
+        starImg.onerror = () => { starImg.style.display = 'none'; };
+        medalBox.appendChild(starImg);
+      }
+      rankRow.appendChild(medalBox);
+      zh.appendChild(rankRow);
+
+      const prem = el('div', 'prem-card');
+      prem.appendChild(imgEl(HERO_IMG + 'dawnbreaker.png', 'card-bg-art'));
+
+      const pTop = el('div', 'flex-between');
+      pTop.style.cssText = 'margin-bottom:12px;position:relative;z-index:2;';
+      const pTag = el('div', '');
+      pTag.style.cssText = 'display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:0.6px;color:#e6ebf5;';
+      pTag.innerHTML = '<span>💎</span><span>PREMIUM</span>';
+      pTop.appendChild(pTag);
+      pTop.appendChild(el('span', 'muted-sm', '• не подключён'));
+      prem.appendChild(pTop);
+
+      const pTitle = el('div', '', 'Разбор каждой игры');
+      pTitle.style.cssText = 'font-size:22px;font-weight:900;margin-bottom:6px;position:relative;z-index:2;';
+      prem.appendChild(pTitle);
+
+      const pSub = el('p', 'page-sub', 'С Premium разбор приходит после каждой игры, а тренер следит за целью.');
+      pSub.style.cssText = 'position:relative;z-index:2;font-size:13px;';
+      prem.appendChild(pSub);
+
+      const subBtn = el('button', 'btn-cyan-bright', 'Подключить');
+      subBtn.style.cssText = 'position:relative;z-index:2;margin-top:16px;';
+      subBtn.onclick = () => { window.open('https://t.me', '_blank'); };
+      prem.appendChild(subBtn);
+
+      const priceHint = el('div', '', 'от 250 ₽/мес');
+      priceHint.style.cssText = 'text-align:center;font-size:12px;color:var(--muted);margin-top:10px;position:relative;z-index:2;';
+      prem.appendChild(priceHint);
+      pad.appendChild(prem);
+      function addGroupRows(container, items) {
+        const card = el('div', 'prof-group-card');
+        items.forEach(it => {
+          const row = el('div', 'prof-row');
+          const left = el('div', 'flex-gap12');
+          if (it.ico) {
+            const box = el('div', 'prof-ico-box', it.ico);
+            if (it.icoBg) box.style.background = it.icoBg;
+            left.appendChild(box);
+          }
+          const txt = el('div');
+          const t1 = el('b', '', it.title);
+          t1.style.cssText = 'font-size:15px;display:block;margin-bottom:2px;';
+          txt.appendChild(t1);
+          const t2 = el('div', 'muted-sm', it.sub);
+          t2.style.lineHeight = '1.3';
+          txt.appendChild(t2);
+          left.appendChild(txt);
+          row.appendChild(left);
+
+          const arr = el('span', 'muted-sm', it.arrow || '›');
+          arr.style.fontSize = '18px';
+          row.appendChild(arr);
+          if (it.onClick) row.onclick = it.onClick;
+          card.appendChild(row);
+        });
+        container.appendChild(card);
+      }
+
+      const giftWrap = el('div', '');
+      giftWrap.style.marginTop = '12px';
+      addGroupRows(giftWrap, new Array({
+        ico: '🎁',
+        icoBg: 'rgba(139, 92, 246, 0.18)',
+        title: 'Подарить Premium',
+        sub: 'Месяц, 3 месяца или год другу ссылкой в Telegram',
+        onClick: () => { window.open('https://t.me', '_blank'); }
+      }));
+      pad.appendChild(giftWrap);
+
+      const hGame = el('div', 'prof-sec-head');
+      hGame.appendChild(el('div', 'prof-sec-title', '📊 Моя игра'));
+      pad.appendChild(hGame);
+
+      addGroupRows(pad, new Array(
+        {
+          ico: '📶',
+          title: 'Моя статистика',
+          sub: 'Герои и форма по последним играм',
+          onClick: () => { state.tab = 'home'; window.scrollTo({ top: 0, behavior: 'smooth' }); render(); }
+        },
+        {
+          ico: '📝',
+          title: 'Последний разбор',
+          sub: state.matches.length ? 'Нажми, чтобы открыть разбор последней игры' : 'Готовых разборов пока нет, выбери матч в списке',
+          onClick: () => { if (state.matches.length) { state.inspectMatch = state.matches[0]; renderModal(); } }
+        },
+        {
+          ico: '⠿',
+          title: 'История матчей',
+          sub: 'Все игры и разборы по ним',
+          onClick: () => { state.tab = 'home'; state.showAllMatches = true; window.scrollTo({ top: 0, behavior: 'smooth' }); render(); }
+        },
+        {
+          ico: '🔬',
+          title: 'Разобрать матч',
+          sub: 'Любой из последних матчей: нажми на матч в списке',
+          onClick: () => { if (state.matches.length) { state.inspectMatch = state.matches[0]; renderModal(); } }
+        },
+        {
+          ico: '🎓',
+          title: 'Твой тренер',
+          sub: 'Динамика, предметы и план',
+          onClick: () => { state.tab = 'tier'; window.scrollTo({ top: 0, behavior: 'smooth' }); render(); }
+        }
+      ));
+
+      const hNotif = el('div', 'prof-sec-head');
+      hNotif.appendChild(el('div', 'prof-sec-title', '📣 Уведомления'));
+      pad.appendChild(hNotif);
+
+      addGroupRows(pad, new Array({
+        title: 'Все уведомления',
+        sub: 'Разборы, приглашения, итоги цели',
+        onClick: () => { window.open('https://t.me', '_blank'); }
+      }));
+
+      const hAcc = el('div', 'prof-sec-head');
+      hAcc.appendChild(el('div', 'prof-sec-title', '🔑 Аккаунт'));
+      pad.appendChild(hAcc);
+
+      addGroupRows(pad, new Array(
+        {
+          title: 'Steam: сменить или отвязать',
+          sub: state.accId ? 'Привязан через вход в Steam' : 'Не привязан — нажми для входа через Steam',
+          onClick: () => {
+            localStorage.removeItem('dotastat_acc');
+            state.accId = '';
+            window.location.href = 'https://onrender.com';
+          }
+        },
+        {
+          title: 'Поддержка',
+          sub: 'Вопросы, ошибки и оплата. Ответ придёт в чат с ботом',
+          onClick: () => { window.open('https://t.me', '_blank'); }
+        }
+      ));
+
+      const foot = el('div', 'prof-footer-zone');
+      foot.appendChild(imgEl(HERO_IMG + 'void_spirit.png', 'prof-banner-bg'));
+
+      const hBrand = el('div', 'prof-sec-head');
+      hBrand.style.marginTop = '0';
+      hBrand.appendChild(el('div', 'prof-sec-title', '📚 От DotaStat'));
+      hBrand.appendChild(el('span', 'tag-gold', '★ DotaStat'));
+      foot.appendChild(hBrand);
+
+      addGroupRows(foot, new Array(
+        {
+          ico: '🔥',
+          icoBg: 'rgba(239, 68, 68, 0.16)',
+          title: 'Канал «DotaStat»',
+          sub: 'Мета, разборы патчей и сборки в Telegram',
+          arrow: '↗',
+          onClick: () => { window.open('https://t.me', '_blank'); }
+        },
+        {
+          ico: '📰',
+          title: 'Лента DotaStat',
+          sub: 'Посты канала прямо в приложении',
+          onClick: () => { state.tab = 'tier'; window.scrollTo({ top: 0, behavior: 'smooth' }); render(); }
+        },
+        {
+          ico: '🗳️',
+          title: 'Голоса за гайды',
+          sub: 'Голосуй, какой гайд выйдет следующим',
+          onClick: () => { window.open('https://t.me', '_blank'); }
+        }
+      ));
+
+      foot.appendChild(el('div', 'prof-ver', 'v1.0.4 • DotaStat'));
+      pad.appendChild(foot);
     }
    /* =========================================================================
        МОДУЛЬ 7: ВСПЛЫВАЮЩЕЕ ОКНО ДЕТАЛЬНОГО РАЗБОРА МАТЧА
