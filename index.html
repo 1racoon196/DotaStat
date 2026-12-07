@@ -241,6 +241,19 @@
       background: linear-gradient(180deg, rgba(38, 26, 52, 0.78) 0%, rgba(16, 20, 29, 0.96) 84%, var(--bg) 100%);
       overflow: hidden;
     }
+    .hp-landscape {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.34;
+      pointer-events: none;
+      z-index: 0;
+      filter: saturate(1.15) contrast(1.08);
+      mask-image: linear-gradient(180deg, rgba(0,0,0,0.95) 35%, rgba(0,0,0,0.4) 78%, transparent 100%);
+      -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0.95) 35%, rgba(0,0,0,0.4) 78%, transparent 100%);
+    }
     .hp-art {
       position: absolute;
       top: -10px;
@@ -280,6 +293,13 @@
     };
     const HERO_IMG = 'https://cdn.cloudflare.' + 'steamstatic' + '.com/apps/dota2/images/dota_react/heroes/';
   const HERO_RENDER = 'https://cdn.cloudflare.' + 'steamstatic' + '.com/apps/dota2/videos/dota_react/heroes/renders/';
+  const DOTA_LANDSCAPES = [
+      'https://cdn.cloudflare.' + 'steamstatic' + '.com/apps/dota2/images/dota_react/home/heroes_full.jpg',
+      'https://cdn.cloudflare.' + 'steamstatic' + '.com/apps/dota2/images/dota_react/home/radiant_dire5.jpg',
+      'https://cdn.cloudflare.' + 'steamstatic' + '.com/apps/dota2/images/dota_react/home/battle_bg.jpg',
+      'https://cdn.cloudflare.' + 'steamstatic' + '.com/apps/dota2/images/dota_react/international2023/bg_main.jpg',
+      'https://cdn.cloudflare.' + 'steamstatic' + '.com/apps/dota2/images/dota_react/crownfall/act1/bg.jpg'
+    ];
     const ITEM_IMG = 'https://cdn.cloudflare.' + 'steamstatic' + '.com/apps/dota2/images/dota_react/items/';
     const MEDAL_BASE = 'https://www.opendota' + '.com/assets/images/dota2/rank_icons/';
     const FALLBACK_AVA = HERO_IMG + 'juggernaut.png';
@@ -978,8 +998,27 @@ tile.onclick = () => openHeroBuild(h);
         const h = state.inspectHero;
         const page = el('div', 'hero-page');
 
-        const banner = el('div', 'hp-banner');
-        banner.appendChild(imgEl(HERO_IMG + h.raw + '.png', 'hp-art'));
+         const banner = el('div', 'hp-banner');
+
+        // 1. Задний план: случайный ландшафт Dota 2
+        const rndBg = DOTA_LANDSCAPES[Math.floor(Math.random() * DOTA_LANDSCAPES.length)];
+        banner.appendChild(imgEl(rndBg, 'hp-landscape'));
+
+        // 2. Передний план справа: живой 3D-рендер героя в полный рост
+        const fallbackRender = imgEl(HERO_RENDER + h.raw + '.png', 'hp-art');
+        fallbackRender.onerror = () => { fallbackRender.src = HERO_IMG + h.raw + '.png'; };
+        banner.appendChild(fallbackRender);
+
+        const vidRender = document.createElement('video');
+        vidRender.className = 'hp-art';
+        vidRender.src = HERO_RENDER + h.raw + '.webm';
+        vidRender.autoplay = true;
+        vidRender.loop = true;
+        vidRender.muted = true;
+        vidRender.playsInline = true;
+        vidRender.onloadeddata = () => { fallbackRender.style.display = 'none'; };
+        vidRender.onerror = () => { vidRender.remove(); };
+        banner.appendChild(vidRender);
 
         // Верхняя панель (кнопка Назад для браузера + кнопка Поделиться справа)
         const topBar = el('div', 'flex-between');
