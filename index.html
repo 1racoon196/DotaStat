@@ -801,6 +801,14 @@ pickPoolOnly: false,
     };
 
     function buildPick(zh, pad) {
+      const openHeroPicker = (target) => {
+        const count = target === 'enemy' ? state.pickEnemies.length : (target === 'ally' ? state.pickAllies.length : (state.pickSelf ? 1 : 0));
+        const limit = target === 'enemy' ? 5 : (target === 'ally' ? 4 : 1);
+        if (count >= limit) return;
+        state.pickSearch = '';
+        state.pickModal = { type: 'hero', target };
+        renderModal();
+      };
       zh.appendChild(imgEl('https://www.opendota' + '.com/assets/images/dota2/map/detailed_733.webp', 'pick-banner-bg'));
 
       const curRank = PICK_RANKS.find(r => r.id === state.pickRank) || PICK_RANKS[0];
@@ -857,7 +865,13 @@ pickPoolOnly: false,
       const eLeft = el('span', '', '● ИХ КОМАНДА');
       eLeft.style.color = 'var(--red)';
       eHead.appendChild(eLeft);
-      eHead.appendChild(el('span', 'muted-sm', state.pickEnemies.length + ' из 5'));
+      eHead.appendChild(el('span', 'muted-sm', state.pickEnemies.length + ' из 5 · нажми, чтобы выбрать'));
+      eHead.style.cursor = state.pickEnemies.length < 5 ? 'pointer' : 'default';
+      eHead.setAttribute('role', 'button');
+      eHead.setAttribute('tabindex', '0');
+      eHead.setAttribute('aria-label', 'Выбрать героев команды противника');
+      eHead.onclick = () => openHeroPicker('enemy');
+      eHead.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openHeroPicker('enemy'); } };
       dCard.appendChild(eHead);
 
       const eRow = el('div', 'slots-row-5');
@@ -870,7 +884,7 @@ pickPoolOnly: false,
           slot.onclick = () => { state.pickEnemies.splice(i, 1); render(); };
         } else {
           slot.textContent = '+';
-          slot.onclick = () => { state.pickSearch = ''; state.pickModal = { type: 'hero', target: 'enemy' }; renderModal(); };
+          slot.onclick = () => openHeroPicker('enemy');
         }
         eRow.appendChild(slot);
       }
@@ -880,7 +894,13 @@ pickPoolOnly: false,
       const aLeft = el('span', '', '● ТВОЯ КОМАНДА');
       aLeft.style.color = '#38bdf8';
       aHead.appendChild(aLeft);
-      aHead.appendChild(el('span', 'muted-sm', state.pickAllies.length + ' из 4'));
+      aHead.appendChild(el('span', 'muted-sm', state.pickAllies.length + ' из 4 · нажми, чтобы выбрать'));
+      aHead.style.cursor = state.pickAllies.length < 4 ? 'pointer' : 'default';
+      aHead.setAttribute('role', 'button');
+      aHead.setAttribute('tabindex', '0');
+      aHead.setAttribute('aria-label', 'Выбрать героев своей команды');
+      aHead.onclick = () => openHeroPicker('ally');
+      aHead.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openHeroPicker('ally'); } };
       dCard.appendChild(aHead);
 
       const aRow = el('div', 'slots-row-4');
@@ -893,7 +913,7 @@ pickPoolOnly: false,
           slot.onclick = () => { state.pickAllies.splice(i, 1); render(); };
         } else {
           slot.textContent = '+';
-          slot.onclick = () => { state.pickSearch = ''; state.pickModal = { type: 'hero', target: 'ally' }; renderModal(); };
+          slot.onclick = () => openHeroPicker('ally');
         }
         aRow.appendChild(slot);
       }
@@ -914,7 +934,7 @@ pickPoolOnly: false,
         selfSlot.onclick = () => { state.pickSelf = null; render(); };
       } else {
         selfSlot.textContent = '+';
-        selfSlot.onclick = () => { state.pickSearch = ''; state.pickModal = { type: 'hero', target: 'self' }; renderModal(); };
+        selfSlot.onclick = () => openHeroPicker('self');
       }
       sRow.appendChild(selfSlot);
 
@@ -931,6 +951,14 @@ pickPoolOnly: false,
       posBadge.appendChild(pSvg);
       posBadge.appendChild(el('span', '', curRoleObj.id === 'all' ? 'Любая позиция' : curRoleObj.name));
       sInfo.appendChild(posBadge);
+      sInfo.style.cursor = state.pickSelf ? 'default' : 'pointer';
+      if (!state.pickSelf) {
+        sInfo.setAttribute('role', 'button');
+        sInfo.setAttribute('tabindex', '0');
+        sInfo.setAttribute('aria-label', 'Выбрать своего героя');
+        sInfo.onclick = () => openHeroPicker('self');
+        sInfo.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openHeroPicker('self'); } };
+      }
 
       sRow.appendChild(sInfo);
       dCard.appendChild(sRow);
@@ -1681,6 +1709,14 @@ tile.onclick = () => openHeroBuild(h);
     };
 
     function buildPick(zh, pad) {
+      const openHeroPicker = (target) => {
+        const count = target === 'enemy' ? state.pickEnemies.length : (target === 'ally' ? state.pickAllies.length : (state.pickSelf ? 1 : 0));
+        const limit = target === 'enemy' ? 5 : (target === 'ally' ? 4 : 1);
+        if (count >= limit) return;
+        state.pickSearch = '';
+        state.pickModal = { type: 'hero', target };
+        renderModal();
+      };
       zh.appendChild(imgEl('https://www.opendota' + '.com/assets/images/dota2/map/detailed_733.webp', 'pick-banner-bg'));
 
       const curRank = PICK_RANKS.find(r => r.id === state.pickRank) || PICK_RANKS[0];
@@ -1723,7 +1759,13 @@ tile.onclick = () => openHeroBuild(h);
       const eLeft = el('span', '', '● ИХ КОМАНДА');
       eLeft.style.color = 'var(--red)';
       eHead.appendChild(eLeft);
-      eHead.appendChild(el('span', 'muted-sm', state.pickEnemies.length + ' из 5'));
+      eHead.appendChild(el('span', 'muted-sm', state.pickEnemies.length + ' из 5 · нажми, чтобы выбрать'));
+      eHead.style.cursor = state.pickEnemies.length < 5 ? 'pointer' : 'default';
+      eHead.setAttribute('role', 'button');
+      eHead.setAttribute('tabindex', '0');
+      eHead.setAttribute('aria-label', 'Выбрать героев команды противника');
+      eHead.onclick = () => openHeroPicker('enemy');
+      eHead.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openHeroPicker('enemy'); } };
       dCard.appendChild(eHead);
 
       const eRow = el('div', 'slots-row-5');
@@ -1736,7 +1778,7 @@ tile.onclick = () => openHeroBuild(h);
           slot.onclick = () => { state.pickEnemies.splice(i, 1); render(); };
         } else {
           slot.textContent = '+';
-          slot.onclick = () => { state.pickSearch = ''; state.pickModal = { type: 'hero', target: 'enemy' }; renderModal(); };
+          slot.onclick = () => openHeroPicker('enemy');
         }
         eRow.appendChild(slot);
       }
@@ -1746,7 +1788,13 @@ tile.onclick = () => openHeroBuild(h);
       const aLeft = el('span', '', '● ТВОЯ КОМАНДА');
       aLeft.style.color = '#38bdf8';
       aHead.appendChild(aLeft);
-      aHead.appendChild(el('span', 'muted-sm', state.pickAllies.length + ' из 4'));
+      aHead.appendChild(el('span', 'muted-sm', state.pickAllies.length + ' из 4 · нажми, чтобы выбрать'));
+      aHead.style.cursor = state.pickAllies.length < 4 ? 'pointer' : 'default';
+      aHead.setAttribute('role', 'button');
+      aHead.setAttribute('tabindex', '0');
+      aHead.setAttribute('aria-label', 'Выбрать героев своей команды');
+      aHead.onclick = () => openHeroPicker('ally');
+      aHead.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openHeroPicker('ally'); } };
       dCard.appendChild(aHead);
 
       const aRow = el('div', 'slots-row-4');
@@ -1759,7 +1807,7 @@ tile.onclick = () => openHeroBuild(h);
           slot.onclick = () => { state.pickAllies.splice(i, 1); render(); };
         } else {
           slot.textContent = '+';
-          slot.onclick = () => { state.pickSearch = ''; state.pickModal = { type: 'hero', target: 'ally' }; renderModal(); };
+          slot.onclick = () => openHeroPicker('ally');
         }
         aRow.appendChild(slot);
       }
@@ -1780,7 +1828,7 @@ tile.onclick = () => openHeroBuild(h);
         selfSlot.onclick = () => { state.pickSelf = null; render(); };
       } else {
         selfSlot.textContent = '+';
-        selfSlot.onclick = () => { state.pickSearch = ''; state.pickModal = { type: 'hero', target: 'self' }; renderModal(); };
+        selfSlot.onclick = () => openHeroPicker('self');
       }
       sRow.appendChild(selfSlot);
 
@@ -1797,6 +1845,14 @@ tile.onclick = () => openHeroBuild(h);
       posBadge.appendChild(pSvg);
       posBadge.appendChild(el('span', '', curRoleObj.id === 'all' ? 'Любая позиция' : curRoleObj.name));
       sInfo.appendChild(posBadge);
+      sInfo.style.cursor = state.pickSelf ? 'default' : 'pointer';
+      if (!state.pickSelf) {
+        sInfo.setAttribute('role', 'button');
+        sInfo.setAttribute('tabindex', '0');
+        sInfo.setAttribute('aria-label', 'Выбрать своего героя');
+        sInfo.onclick = () => openHeroPicker('self');
+        sInfo.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openHeroPicker('self'); } };
+      }
 
       sRow.appendChild(sInfo);
       dCard.appendChild(sRow);
