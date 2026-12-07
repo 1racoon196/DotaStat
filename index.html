@@ -648,29 +648,37 @@ giftCard.appendChild(imgEl(HERO_IMG + 'void_spirit.png', 'card-bg-art'));
       'сларк': 'slark', 'урса': 'ursa', 'абаддон': 'abaddon', 'мипо': 'meepo', 'некр': 'necrophos'
     };
 
-    function getRuRoleLabel(roles) {
-      if (!roles || !roles.length) return '⚔️ Универсал';
+       function getRuRoleLabel(roles) {
+      if (!roles || !roles.length) return '⚔️ Керри';
+      const found = [];
       for (let i = 0; i < roles.length; i++) {
-        if (ROLE_RU_MAP[roles[i]]) return ROLE_RU_MAP[roles[i]];
+        const label = ROLE_RU_MAP[roles[i]];
+        if (label && !found.includes(label)) {
+          found.push(label);
+        }
+        if (found.length === 2) break;
       }
-      return '⚔️ Универсал';
+      return found.length ? found.join(', ') : '⚔️ Керри';
     }
 
+
     function buildTier(zh, pad) {
-      // Верхний ряд пилюль: Патч 7.42a + Все ранги + ?
-      const pRow = el('div', 'flex-between');
-      pRow.style.cssText = 'margin-bottom:14px;position:relative;z-index:2;';
-   const patchPill = el('div', 'pill patch-pill-glow');
-patchPill.appendChild(el('span', 'patch-dot'));
-patchPill.appendChild(el('span', '', 'Патч ' + state.patchName));
+          // 1-я строка: только светящаяся пилюля патча слева
+      const row1 = el('div', '');
+      row1.style.cssText = 'margin-bottom:8px;position:relative;z-index:2;';
+      const patchPill = el('div', 'pill patch-pill-glow');
+      patchPill.appendChild(el('span', 'patch-dot'));
+      patchPill.appendChild(el('span', '', 'Патч ' + state.patchName));
+      row1.appendChild(patchPill);
+      zh.appendChild(row1);
 
-      pRow.appendChild(patchPill);
+      // 2-я строка: «Все ранги» и круглая кнопка «?» рядом слева
+      const row2 = el('div', '');
+      row2.style.cssText = 'display:flex;align-items:center;gap:4px;margin-bottom:14px;position:relative;z-index:2;';
+      row2.appendChild(el('div', 'pill', 'Все ранги'));
+      row2.appendChild(el('div', 'pill circle-btn', '?'));
+      zh.appendChild(row2);
 
-      const rGroup = el('div', 'flex-gap8');
-      rGroup.appendChild(el('div', 'pill', 'Все ранги'));
-      rGroup.appendChild(el('div', 'pill circle-btn', '?'));
-      pRow.appendChild(rGroup);
-      zh.appendChild(pRow);
 
       // Заголовок и подзаголовок
       const title = el('div', '', '🏆 Тир-лист');
