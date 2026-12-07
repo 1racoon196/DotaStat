@@ -209,11 +209,26 @@
     .inline-role-svg { width: 13px; height: 13px; vertical-align: -2px; margin-right: 4px; display: inline-block; }
   /* Плавное появление экрана при переключении вкладок */
     .tab-fade {
-      animation: tabFadeIn 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: tabFadeIn 0.6s cubic-bezier(0.22, 1, 0.36, 1);
     }
     @keyframes tabFadeIn {
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
+    }
+    .tier-header-art {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 310px;
+      object-fit: cover;
+      object-position: center 20%;
+      opacity: 0.32;
+      pointer-events: none;
+      z-index: 1;
+      filter: contrast(1.15) saturate(1.25);
+      mask-image: linear-gradient(180deg, rgba(0,0,0,0.95) 25%, rgba(0,0,0,0.45) 70%, transparent 100%);
+      -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0.95) 25%, rgba(0,0,0,0.45) 70%, transparent 100%);
     }
   </style>
 </head>
@@ -715,16 +730,36 @@ giftCard.appendChild(imgEl(HERO_IMG + 'void_spirit.png', 'card-bg-art'));
       'Witch Doctor': '✨ Поз 5, 🔥 Поз 4', 'Wraith King': '⚔️ Керри, 🛡️ Оффлейн', 'Zeus': '🏹 Мид, 🔥 Поз 4'
     };
 
-    function getRuRoleLabel(heroName) {
-      return HERO_POSITIONS[heroName] || '⚔️ Универсал';
+    function getCleanPositions(heroName) {
+      const raw = HERO_POSITIONS[heroName] || 'Керри';
+      // Убираем любые эмодзи и разбиваем позиции по запятой
+      return raw.replace(/[^\u0400-\u04FF0-9,\s]/g, '').split(',').map(s => s.trim()).filter(Boolean);
     }
+
+    function getSvgKeyByPos(posName) {
+      if (posName.includes('Мид')) return 'Mid';
+      if (posName.includes('Оффлейн')) return 'Durable';
+      if (posName.includes('Поз 4')) return 'Support';
+      if (posName.includes('Поз 5')) return 'Disabler';
+      return 'Carry';
+    }
+
     function makeRoleBadge(heroName) {
-      const text = getRuRoleLabel(heroName).replace(/^[^\s]+\s/, '');
-      let key = 'Carry';
-      if (text.includes('Мид')) key = 'Mid';
-      else if (text.includes('Оффлейн')) key = 'Durable';
-      else if (text.includes('Поз 4')) key = 'Support';
-      else if (text.includes('Поз 5')) key = 'Disabler';
+      const positions = getCleanPositions(heroName);
+      const wrap = el('div', 'muted-sm');
+      wrap.style.cssText = 'display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:2px;';
+
+      positions.forEach((pos, idx) => {
+        const item = el('span', '');
+        item.style.cssText = 'display:inline-flex;align-items:center;';
+        const ic = el('span', 'inline-role-svg');
+        ic.innerHTML = ROLE_SVGS[getSvgKeyByPos(pos)];
+        item.appendChild(ic);
+        item.appendChild(el('span', '', pos + (idx < positions.length - 1 ? ',' : '')));
+        wrap.appendChild(item);
+      });
+      return wrap;
+    }
 
       const wrap = el('div', 'muted-sm');
       const ic = el('span', 'inline-role-svg');
@@ -807,7 +842,7 @@ giftCard.appendChild(imgEl(HERO_IMG + 'void_spirit.png', 'card-bg-art'));
       const filtered = getTopHeroes(140)
         .filter(h => {
           if (state.roleFilter === 'all') return true;
-          const posStr = getRuRoleLabel(h.name);
+          const posStr = getCleanPositions(h.name).join(', ');
           if (state.roleFilter === 'Carry') return posStr.includes('Керри');
           if (state.roleFilter === 'Mid') return posStr.includes('Мид');
           if (state.roleFilter === 'Durable') return posStr.includes('Оффлейн');
