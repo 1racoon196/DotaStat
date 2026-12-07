@@ -5,13 +5,36 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>DotaStat</title>
   <style>
+    /* =========================================================================
+       МОДУЛЬ 1: ЦВЕТА И БАЗОВЫЕ ОТСТУПЫ (меняй цвета всего приложения здесь)
+       ========================================================================= */
     :root {
-      --bg: #10141d; --card: #181e2a; --card2: #212838;
-      --blue: #478be6; --green: #2ecc71; --red: #ff4d4f; --gold: #f1c40f;
-      --text: #fff; --muted: #8b95ad; --border: rgba(255,255,255,0.08);
+      --bg: #10141d;          /* Основной тёмный фон экрана */
+      --card: #181e2a;        /* Фон обычных карточек */
+      --card2: #212838;       /* Фон вложенных элементов */
+      --blue: #478be6;        /* Синий акцентный цвет */
+      --green: #2ecc71;       /* Зелёный цвет побед и винрейта */
+      --red: #ff4d4f;         /* Красный цвет поражений */
+      --gold: #f1c40f;        /* Золотой цвет бейджей */
+      --text: #ffffff;        /* Основной белый текст */
+      --muted: #8b95ad;       /* Серый второстепенный текст */
+      --border: rgba(255, 255, 255, 0.08);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); padding-bottom: 98px; min-height: 100vh; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg); color: var(--text); padding-bottom: 98px; min-height: 100vh;
+    }
+    .pad { padding: 0 14px; }
+    .flex-between { display: flex; justify-content: space-between; align-items: center; }
+    .flex-gap8 { display: flex; align-items: center; gap: 8px; }
+    .flex-gap12 { display: flex; align-items: center; gap: 12px; }
+    .muted-sm { font-size: 13px; color: var(--muted); }
+    .sec-title { font-size: 24px; font-weight: 800; margin: 18px 0 12px 0; }
+
+    /* =========================================================================
+       МОДУЛЬ 2: СТИЛИ ВЕРХНЕЙ ШАПКИ, РАНГА И БАННЕРА
+       ========================================================================= */
     .zone-header {
       position: relative; padding: 18px 16px 8px 16px; overflow: hidden;
       background: linear-gradient(180deg, rgba(24,34,48,0.88) 0%, rgba(16,20,29,0.98) 88%, var(--bg) 100%);
@@ -21,30 +44,27 @@
       mask-image: linear-gradient(180deg, black 40%, transparent 100%);
       -webkit-mask-image: linear-gradient(180deg, black 40%, transparent 100%);
     }
-    .pad { padding: 0 14px; }
+    .home-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; position: relative; z-index: 2; }
+    .home-user { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800; }
+    .mini-ava { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 1.5px solid #e74c3c; }
     .pill {
       background: rgba(255,255,255,0.1); backdrop-filter: blur(8px); border: 1px solid var(--border); color: #e6ebf5;
       padding: 7px 14px; border-radius: 20px; font-size: 13px; font-weight: 600;
       display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
     }
-        .rank-pill { padding: 6px 15px 6px 10px; font-size: 14px; font-weight: 700; gap: 8px; }
+    .rank-pill { padding: 6px 15px 6px 10px; font-size: 14px; font-weight: 700; gap: 8px; }
     .mini-medal { width: 24px; height: 24px; object-fit: contain; display: block; }
-    .circle-btn {
-      width: 38px; height: 38px; border-radius: 50%; padding: 0;
-      display: inline-flex; align-items: center; justify-content: center;
-      font-size: 16px; font-weight: 700;
-    }
+    .circle-btn { width: 38px; height: 38px; border-radius: 50%; padding: 0; justify-content: center; font-size: 16px; font-weight: 700; }
 
-    .sec-title { font-size: 24px; font-weight: 800; margin: 18px 0 12px 0; }
+    /* =========================================================================
+       МОДУЛЬ 3: СТИЛИ КАРТОЧЕК, ГЕРОЕВ, «ТВОИ ИГРЫ» И НИЖНЕГО МЕНЮ
+       ========================================================================= */
     .card { background: rgba(26, 32, 46, 0.88); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.07); border-radius: 20px; padding: 16px; margin-bottom: 12px; position: relative; z-index: 2; }
     .hero-combo-card { background: linear-gradient(180deg, rgba(35, 43, 62, 0.85) 0%, rgba(24, 30, 44, 0.92) 100%); border: 1px solid rgba(255,255,255,0.08); border-radius: 22px; overflow: hidden; margin-bottom: 12px; position: relative; z-index: 2; }
     .combo-top { padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.06); }
     .combo-bottom { padding: 16px; }
     .card-head { display: flex; justify-content: space-between; align-items: center; font-size: 17px; font-weight: 700; margin-bottom: 14px; cursor: pointer; }
     .card-head span.arrow { color: var(--muted); font-size: 22px; line-height: 1; font-weight: 400; }
-    .home-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; position: relative; z-index: 2; }
-    .home-user { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800; }
-    .mini-ava { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 1.5px solid #e74c3c; }
     .tag-gold { background: rgba(241,196,15,0.16); color: var(--gold); font-size: 12px; font-weight: 700; padding: 4px 11px; border-radius: 12px; white-space: nowrap; }
     .tag-live { background: rgba(71,139,230,0.18); color: #60a5fa; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 10px; }
     .page-sub { font-size: 14px; color: #b8c1d6; line-height: 1.4; margin: 0; }
@@ -52,7 +72,6 @@
     .fav-img { width: 54px; height: 54px; border-radius: 14px; object-fit: cover; }
     .big-num { font-size: 32px; font-weight: 800; margin-right: 5px; letter-spacing: -0.5px; }
     .num-lbl { font-size: 15px; color: #d0d7e8; margin-right: 14px; }
-    .muted-sm { font-size: 13px; color: var(--muted); }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
     .hero-tile { background: transparent; display: flex; flex-direction: column; }
     .hero-tile img.h-pic { width: 100%; height: 74px; border-radius: 12px; object-fit: cover; display: block; margin-bottom: 8px; }
@@ -61,28 +80,18 @@
     .tile-name { font-size: 13px; font-weight: 600; color: #e6ebf5; margin: 3px 0 8px 0; line-height: 1.25; min-height: 32px; }
     .items-strip { display: flex; gap: 4px; }
     .it-pic { width: 26px; height: 20px; border-radius: 5px; object-fit: cover; }
-    .it-pic { width: 24px; height: 18px; border-radius: 4px; object-fit: cover; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
     .widget-box { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 13px; display: flex; flex-direction: column; justify-content: space-between; min-height: 130px; cursor: pointer; }
     .mini-slots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 8px 0; }
     .mini-slot { aspect-ratio: 1/1.15; border-radius: 6px; border: 1px dashed rgba(255,77,79,0.45); background: rgba(255,77,79,0.08); color: var(--red); display: flex; align-items: center; justify-content: center; font-size: 12px; }
-    .btn-blue { width: 100%; background: var(--blue); color: #fff; border: none; border-radius: 16px; padding: 14px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 12px; }
     .badge-win { background: rgba(46,204,113,0.18); color: var(--green); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 8px; }
     .badge-lose { background: rgba(255,77,79,0.18); color: var(--red); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 8px; }
     .tip-box { margin-top: 8px; background: rgba(255,87,34,0.13); border: 1px solid rgba(255,87,34,0.3); border-radius: 8px; padding: 8px 10px; font-size: 12px; color: #ffcab8; }
     .match-row { padding: 9px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
     .match-row:last-child { border-bottom: none; }
-    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 10000; display: flex; flex-direction: column; justify-content: flex-end; }
-    .modal-sheet { background: #171c28; border-top: 1px solid rgba(255,255,255,0.12); border-radius: 26px 26px 0 0; padding: 12px 16px 22px 16px; max-height: 82vh; overflow-y: auto; }
-    .sheet-handle { width: 38px; height: 4px; background: rgba(255,255,255,0.22); border-radius: 4px; margin: 0 auto 14px auto; }
-    .nav-wrap { position: fixed; bottom: 10px; left: 10px; right: 10px; z-index: 9999; }
-    .bottom-nav { background: rgba(24,30,43,0.96); border: 1px solid var(--border); border-radius: 28px; display: flex; justify-content: space-around; padding: 6px; box-shadow: 0 10px 25px rgba(0,0,0,0.55); }
-    .nav-btn { background: transparent; border: none; color: var(--muted); font-family: inherit; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; cursor: pointer; padding: 8px 6px; border-radius: 22px; flex: 1; }
-    .nav-btn.active { background: rgba(255,255,255,0.11); color: #fff; }
-    .flex-between { display: flex; justify-content: space-between; align-items: center; }
-    .flex-gap8 { display: flex; align-items: center; gap: 8px; }
-    .flex-gap12 { display: flex; align-items: center; gap: 12px; }
-        .games-zone {
+
+    /* Блок Твои игры (DEEP MATCH) */
+    .games-zone {
       position: relative; padding: 14px 14px 4px 14px; margin: 6px -14px 4px -14px; overflow: hidden;
       background:
         radial-gradient(1.5px 1.5px at 18% 22%, rgba(255,255,255,0.55) 50%, transparent 100%),
@@ -106,20 +115,33 @@
       box-shadow: 0 4px 16px rgba(74, 163, 255, 0.3);
     }
 
+    /* Всплывающее окно (Модалка) и Нижнее меню */
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 10000; display: flex; flex-direction: column; justify-content: flex-end; }
+    .modal-sheet { background: #171c28; border-top: 1px solid rgba(255,255,255,0.12); border-radius: 26px 26px 0 0; padding: 12px 16px 22px 16px; max-height: 82vh; overflow-y: auto; }
+    .sheet-handle { width: 38px; height: 4px; background: rgba(255,255,255,0.22); border-radius: 4px; margin: 0 auto 14px auto; }
+    .nav-wrap { position: fixed; bottom: 10px; left: 10px; right: 10px; z-index: 9999; }
+    .bottom-nav { background: rgba(24,30,43,0.96); border: 1px solid var(--border); border-radius: 28px; display: flex; justify-content: space-around; padding: 6px; box-shadow: 0 10px 25px rgba(0,0,0,0.55); }
+    .nav-btn { background: transparent; border: none; color: var(--muted); font-family: inherit; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; cursor: pointer; padding: 8px 6px; border-radius: 22px; flex: 1; }
+    .nav-btn.active { background: rgba(255,255,255,0.11); color: #fff; }
   </style>
 </head>
 <body>
   <div id="app"></div>
   <div id="modalRoot"></div>
   <div id="navRoot"></div>
-  <script>
+<script>
+   /* =========================================================================
+       МОДУЛЬ 4: НАСТРОЙКИ БОТА, ССЫЛКИ И ВАШ ACCOUNT ID
+       ========================================================================= */
     const API_BASE = 'https://api.' + 'opendota' + '.com/api';
     const HERO_IMG = 'https://cdn.cloudflare.' + 'steamstatic' + '.com/apps/dota2/images/dota_react/heroes/';
     const ITEM_IMG = 'https://cdn.cloudflare.' + 'steamstatic' + '.com/apps/dota2/images/dota_react/items/';
-        const MEDAL_BASE = 'https://www.opendota' + '.com/assets/images/dota2/rank_icons/';
+    const MEDAL_BASE = 'https://www.opendota' + '.com/assets/images/dota2/rank_icons/';
     const FALLBACK_AVA = HERO_IMG + 'juggernaut.png';
 
     const RANKS = { 1: 'Рекрут', 2: 'Страж', 3: 'Рыцарь', 4: 'Герой', 5: 'Легенда', 6: 'Властелин', 7: 'Божество', 8: 'Титан' };
+
+    // Кнопки нижнего меню (можешь менять названия и иконки)
     const TABS = [
       { id: 'home', name: 'Главная', ico: '🏠' },
       { id: 'tier', name: 'Тир-лист', ico: '🏆' },
@@ -127,6 +149,8 @@
       { id: 'party', name: 'Пати', ico: '👥' },
       { id: 'profile', name: 'Профиль', ico: '📊' }
     ];
+
+    // Рекомендуемые предметы для карточек героев (кодовые имена предметов Dota 2)
     const META_BUILDS = {
       default: ['power_treads', 'black_king_bar', 'blink'],
       agi: ['manta', 'butterfly', 'skadi'],
@@ -134,6 +158,7 @@
       int: ['aghanims_scepter', 'octarine_core', 'shivas_guard']
     };
 
+    // Текущее состояние приложения (Account ID по умолчанию: 1288113030)
     let state = {
       accId: new URLSearchParams(window.location.search).get('acc') || localStorage.getItem('dotastat_acc') || '1288113030',
       name: 'DotaStat',
@@ -145,6 +170,7 @@
       inspectMatch: null
     };
 
+    // Вспомогательные функции создания элементов
     function el(tag, cls, text) {
       const node = document.createElement(tag);
       if (cls) node.className = cls;
@@ -189,7 +215,11 @@
         .slice(0, count);
     }
 
-       function buildHomeTop(zh, pad, total, wins, wr, favHero, favRaw, top3) {
+    /* =========================================================================
+       МОДУЛЬ 5: ВЕРХНЯЯ ЧАСТЬ «ГЛАВНОЙ» (Шапка + Баннер + Мои матчи + Герои)
+       ========================================================================= */
+    function buildHomeTop(zh, pad, total, wins, wr, favHero, favRaw, top3) {
+      // 1. Верхняя полоска: Аватар + Ник + Плашка ранга + Кнопка '?'
       const top = el('div', 'home-top');
       const usr = el('div', 'home-user');
       usr.appendChild(imgEl(state.avatar, 'mini-ava'));
@@ -208,9 +238,7 @@
       top.appendChild(pills);
       zh.appendChild(top);
 
-
-
-           // Объединённый верхний блок (Баннер + Мои матчи как в оригинале)
+      // 2. Объединённый блок: Баннер + Мои матчи
       const combo = el('div', 'hero-combo-card');
 
       const cTop = el('div', 'combo-top');
@@ -243,6 +271,7 @@
       cBot.appendChild(sRow);
       cBot.appendChild(el('div', 'muted-sm', 'Чаще всего играешь на ' + (favHero.localized_name || 'разных героях')));
 
+      // Раскрывающийся список последних 10 матчей
       if (state.showAllMatches) {
         const listWrap = el('div');
         listWrap.style.marginTop = '12px';
@@ -273,12 +302,11 @@
       combo.appendChild(cBot);
       zh.appendChild(combo);
 
-
-      // 2. Герои и сборки
+      // 3. Карточка: Герои и сборки (Топ-3 героя + предметы)
       const bCard = el('div', 'card');
       const bCardHead = el('div', 'card-head');
       bCardHead.appendChild(el('div', '', '📊 Герои и сборки'));
-      bCardHead.appendChild(el('span', 'muted-sm', '›'));
+      bCardHead.appendChild(el('span', 'arrow', '›'));
       bCard.appendChild(bCardHead);
 
       const grid3 = el('div', 'grid-3');
@@ -302,7 +330,11 @@
       bCard.appendChild(el('div', 'muted-sm', 'Доля побед и предметы победителей'));
       pad.appendChild(bCard);
     }
+   /* =========================================================================
+       МОДУЛЬ 6: НИЖНЯЯ ЧАСТЬ «ГЛАВНОЙ» (Твои игры + Виджеты 2x2 + Турниры)
+       ========================================================================= */
     function buildHomeBottom(pad, wr, favHero, top3) {
+      // 1. Верхняя пара карточек (Онлайн и Связки)
       const topPair = el('div', 'grid-2');
 
       const p1 = el('div', 'widget-box');
@@ -325,7 +357,8 @@
       topPair.appendChild(p2);
       pad.appendChild(topPair);
 
-            if (state.matches.length) {
+      // 2. Раздел «Твои игры» (DEEP MATCH)
+      if (state.matches.length) {
         const gZone = el('div', 'games-zone');
         gZone.appendChild(el('div', 'games-big-title', 'Твои игры'));
 
@@ -340,6 +373,7 @@
         const dmLbl = el('span', '', '🔬 DEEP MATCH');
         dmLbl.style.fontSize = '12px'; dmLbl.style.fontWeight = '800'; dmLbl.style.letterSpacing = '0.5px'; dmLbl.style.color = '#e6ebf5';
         dmTop.appendChild(dmLbl);
+
         const allM = el('span', '', 'Все матчи ›');
         allM.style.fontSize = '13px'; allM.style.fontWeight = '700'; allM.style.color = '#d0d7e8'; allM.style.cursor = 'pointer';
         allM.onclick = () => { state.showAllMatches = true; render(); };
@@ -382,7 +416,7 @@
         pad.appendChild(gZone);
       }
 
-
+      // 3. Сетка 2x2 виджетов (Тир-лист, Пик, Пати, Гайд дня)
       const g2 = el('div', 'grid-2');
 
       const wTier = el('div', 'widget-box');
@@ -445,10 +479,11 @@
       g2.appendChild(wGuide);
       pad.appendChild(g2);
 
+      // 4. Нижние карточки (Итоги 2026, Подарок PRO, Турнир, Ландшафты)
       const yCard = el('div', 'card');
       const yHead = el('div', 'card-head');
       yHead.appendChild(el('div', '', '📅 Твой 2026 в Доте'));
-      yHead.appendChild(el('span', 'muted-sm', '›'));
+      yHead.appendChild(el('span', 'arrow', '›'));
       yCard.appendChild(yHead);
       yCard.appendChild(el('div', 'muted-sm', 'Игры, часы, главный герой (' + (favHero.localized_name || 'Lina') + ') и лучшая серия — картинкой для друзей'));
       pad.appendChild(yCard);
@@ -456,7 +491,7 @@
       const giftCard = el('div', 'card');
       const gHead = el('div', 'card-head');
       gHead.appendChild(el('div', '', '🎁 Подари PRO другу'));
-      gHead.appendChild(el('span', 'muted-sm', '›'));
+      gHead.appendChild(el('span', 'arrow', '›'));
       giftCard.appendChild(gHead);
       giftCard.appendChild(el('div', 'muted-sm', 'Месяц, 3 месяца или год — ссылкой в Telegram. Подписка включится, как только её откроют'));
       pad.appendChild(giftCard);
@@ -482,6 +517,9 @@
       landCard.appendChild(el('span', 'muted-sm', '›'));
       pad.appendChild(landCard);
     }
+   /* =========================================================================
+       МОДУЛЬ 7: ВСПЛЫВАЮЩЕЕ ОКНО ДЕТАЛЬНОГО РАЗБОРА МАТЧА
+       ========================================================================= */
     function renderModal() {
       const mRoot = document.getElementById('modalRoot');
       mRoot.innerHTML = '';
@@ -518,6 +556,7 @@
       top.appendChild(inf);
       sheet.appendChild(top);
 
+      // Правила разбора ошибок (можешь менять пороги и тексты советов)
       const tips = [];
       if (m.deaths / durMin >= 0.25) tips.push('Частые смерти (' + m.deaths + ' за ' + Math.floor(durMin) + ' мин): старайся не выходить на линию без вижена.');
       if (m.last_hits / durMin < 5.0 && durMin >= 20) tips.push('Темп фарма ниже среднего (' + (m.last_hits / durMin).toFixed(1) + ' CS/мин): подфармливай лес между пачками.');
@@ -529,6 +568,9 @@
       mRoot.appendChild(bg);
     }
 
+    /* =========================================================================
+       МОДУЛЬ 8: НИЖНЕЕ МЕНЮ, РЕНДЕР И ЗАГРУЗКА ДАННЫХ ИЗ OPENDOTA
+       ========================================================================= */
     function renderNav() {
       const nRoot = document.getElementById('navRoot');
       nRoot.innerHTML = '';
