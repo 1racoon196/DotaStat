@@ -160,14 +160,14 @@
         .slice(0, count);
     }
 
-    function buildHomeTop(zh, pad, total, wins, wr, favHero, favRaw, top3) {
+       function buildHomeTop(zh, pad, total, wins, wr, favHero, favRaw, top3) {
       const top = el('div', 'home-top');
       const usr = el('div', 'home-user');
       usr.appendChild(imgEl(state.avatar, 'mini-ava'));
       usr.appendChild(el('span', '', state.name));
       top.appendChild(usr);
 
-            const pills = el('div', 'flex-gap8');
+      const pills = el('div', 'flex-gap8');
       const rPill = el('div', 'pill rank-pill');
       const maj = state.rankTier ? Math.floor(state.rankTier / 10) : 0;
       rPill.appendChild(imgEl(MEDAL_BASE + 'rank_icon_' + maj + '.png', 'mini-medal'));
@@ -177,6 +177,8 @@
       const qPill = el('div', 'pill circle-btn', '?');
       pills.appendChild(qPill);
       top.appendChild(pills);
+      zh.appendChild(top);
+
 
 
       // Баннер
