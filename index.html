@@ -1705,11 +1705,13 @@ let ITEM_ID_MAP = null;
     const pad = el('div', 'pad tab-fade');
 
         if (state.tab === 'tier') {
-     buildTier(zh, pad);
-   } else {
-     buildHomeTop(zh, pad, total, wins, wr, favHero, favRaw, top3);
-     buildHomeBottom(pad, wr, favHero, top3);
-   }
+  buildTier(zh, pad);
+} else if (state.tab === 'profile') {
+  buildProfile(zh, pad);
+} else {
+  buildHomeTop(zh, pad, total, wins, wr, favHero, favRaw, top3);
+  buildHomeBottom(pad, wr, favHero, top3);
+}
 
 
       app.appendChild(zh);
