@@ -13,16 +13,17 @@
        МОДУЛЬ 1: ЦВЕТА И БАЗОВЫЕ ОТСТУПЫ (меняй цвета всего приложения здесь)
        ========================================================================= */
     :root {
-      --bg: #10141d;          /* Основной тёмный фон экрана */
-      --card: #181e2a;        /* Фон обычных карточек */
-      --card2: #212838;       /* Фон вложенных элементов */
-      --blue: #478be6;        /* Синий акцентный цвет */
-      --green: #2ecc71;       /* Зелёный цвет побед и винрейта */
-      --red: #ff4d4f;         /* Красный цвет поражений */
-      --gold: #f1c40f;        /* Золотой цвет бейджей */
-      --text: #ffffff;        /* Основной белый текст */
-      --muted: #8b95ad;       /* Серый второстепенный текст */
-      --border: rgba(255, 255, 255, 0.08);
+      --bg: #0b0b0e;          /* Глубокий почти чёрный фон */
+      --card: #17171d;        /* Графитовые карточки */
+      --card2: #222128;       /* Вложенные элементы */
+      --accent: #e54852;      /* Фирменный красный DotaStat */
+      --blue: var(--accent);  /* Акцент интерфейса */
+      --green: #2ecc71;       /* Победы и винрейт */
+      --red: #ff4d4f;         /* Поражения */
+      --gold: #f1c40f;        /* Золотые бейджи */
+      --text: #ffffff;
+      --muted: #96939d;
+      --border: rgba(255, 255, 255, 0.085);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
      body {
@@ -32,7 +33,7 @@
       color: var(--text);
       padding-bottom: 98px;
       min-height: 100vh;
-      background-color: #0b0e17;
+      background-color: #09090c;
       background-image:
         radial-gradient(2px 2px at 12% 10%, rgba(255,255,255,0.75) 50%, transparent 100%),
         radial-gradient(1px 1px at 28% 18%, rgba(255,255,255,0.55) 50%, transparent 100%),
@@ -45,10 +46,10 @@
         radial-gradient(2px 2px at 24% 68%, rgba(255,255,255,0.55) 50%, transparent 100%),
         radial-gradient(1px 1px at 62% 76%, rgba(180,210,255,0.45) 50%, transparent 100%),
         radial-gradient(1.5px 1.5px at 88% 84%, rgba(255,255,255,0.6) 50%, transparent 100%),
-        radial-gradient(ellipse 80% 45% at 20% 12%, rgba(88, 56, 158, 0.32) 0%, transparent 70%),
-        radial-gradient(ellipse 75% 50% at 85% 38%, rgba(36, 86, 168, 0.30) 0%, transparent 70%),
-        radial-gradient(ellipse 85% 55% at 30% 78%, rgba(64, 42, 128, 0.28) 0%, transparent 72%),
-        linear-gradient(180deg, #0d1220 0%, #090c14 55%, #0c101d 100%);
+        radial-gradient(ellipse 80% 45% at 20% 12%, rgba(112, 24, 38, 0.30) 0%, transparent 70%),
+        radial-gradient(ellipse 75% 50% at 85% 38%, rgba(122, 28, 42, 0.20) 0%, transparent 70%),
+        radial-gradient(ellipse 85% 55% at 30% 78%, rgba(82, 20, 32, 0.24) 0%, transparent 72%),
+        linear-gradient(180deg, #171014 0%, #09090c 55%, #100c10 100%);
       background-attachment: fixed;
     }  
      .flex-between { display: flex; justify-content: space-between; align-items: center; }
@@ -94,7 +95,7 @@
        ========================================================================= */
     .zone-header {
       position: relative; padding: 18px 16px 8px 16px; overflow: hidden;
-      background: linear-gradient(180deg, rgba(24,34,48,0.88) 0%, rgba(16,20,29,0.98) 88%, var(--bg) 100%);
+      background: linear-gradient(180deg, rgba(35,22,26,0.90) 0%, rgba(13,12,16,0.98) 88%, var(--bg) 100%);
     }
     .bg-art {
       position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.2; pointer-events: none;
@@ -103,7 +104,7 @@
     }
     .home-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; position: relative; z-index: 2; }
     .home-user { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800; }
-    .mini-ava { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 1.5px solid #e74c3c; }
+    .mini-ava { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--accent); }
     .pill {
       background: rgba(255,255,255,0.1); backdrop-filter: blur(8px); border: 1px solid var(--border); color: #e6ebf5;
       padding: 7px 14px; border-radius: 20px; font-size: 13px; font-weight: 600;
@@ -123,7 +124,7 @@
     .card-head { display: flex; justify-content: space-between; align-items: center; font-size: 17px; font-weight: 700; margin-bottom: 14px; cursor: pointer; }
     .card-head span.arrow { color: var(--muted); font-size: 22px; line-height: 1; font-weight: 400; }
     .tag-gold { background: rgba(241,196,15,0.16); color: var(--gold); font-size: 12px; font-weight: 700; padding: 4px 11px; border-radius: 12px; white-space: nowrap; }
-    .tag-live { background: rgba(71,139,230,0.18); color: #60a5fa; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 10px; }
+    .tag-live { background: rgba(229,72,82,0.18); color: #ff6872; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 10px; }
     .page-sub { font-size: 14px; color: #b8c1d6; line-height: 1.4; margin: 0; }
     .summary-row { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; cursor: pointer; }
     .fav-img { width: 54px; height: 54px; border-radius: 14px; object-fit: cover; }
@@ -192,7 +193,7 @@
     .tier-header { display: flex; justify-content: space-between; align-items: center; margin: 10px 0 10px 0; }
     .tier-letter { font-size: 26px; font-weight: 900; color: #a855f7; }
     .tile-badge { position: absolute; top: 6px; left: 6px; background: rgba(16, 20, 29, 0.88); color: var(--gold); font-size: 10px; font-weight: 800; padding: 3px 7px; border-radius: 7px; }
-    .tile-wr-blue { color: #60a5fa; font-size: 16px; font-weight: 800; margin-top: 4px; }
+    .tile-wr-blue { color: #ff6872; font-size: 16px; font-weight: 800; margin-top: 4px; }
     .tier-list-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 4px 14px; margin-bottom: 12px; }
     .tier-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
     .tier-row:last-child { border-bottom: none; }
@@ -204,14 +205,14 @@
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: #60a5fa;
-      box-shadow: 0 0 8px #60a5fa, 0 0 16px rgba(96, 165, 250, 0.85);
+      background: #ff6872;
+      box-shadow: 0 0 8px #ff6872, 0 0 16px rgba(229, 72, 82, 0.85);
       display: inline-block;
       animation: patchGlow 2s infinite ease-in-out;
     }
     @keyframes patchGlow {
-      0%, 100% { transform: scale(1); box-shadow: 0 0 7px #60a5fa, 0 0 14px rgba(96, 165, 250, 0.8); }
-      50% { transform: scale(1.22); box-shadow: 0 0 12px #93c5fd, 0 0 22px rgba(96, 165, 250, 1); }
+      0%, 100% { transform: scale(1); box-shadow: 0 0 7px #ff6872, 0 0 14px rgba(229, 72, 82, 0.8); }
+      50% { transform: scale(1.22); box-shadow: 0 0 12px #ff9aa1, 0 0 22px rgba(229, 72, 82, 1); }
     }
     .patch-pill-glow {
       border-color: rgba(96, 165, 250, 0.32);
@@ -288,7 +289,7 @@
     }
     .hp-title { font-size: 38px; font-weight: 900; letter-spacing: -0.6px; margin: 10px 0 8px 0; position: relative; z-index: 2; }
     .badge-tier-s { background: rgba(255,255,255,0.12); color: #fff; font-size: 13px; font-weight: 800; padding: 5px 11px; border-radius: 10px; }
-    .badge-wr-blue { background: rgba(71, 139, 230, 0.22); color: #60a5fa; font-size: 13px; font-weight: 800; padding: 5px 12px; border-radius: 10px; }
+    .badge-wr-blue { background: rgba(229, 72, 82, 0.22); color: #ff6872; font-size: 13px; font-weight: 800; padding: 5px 12px; border-radius: 10px; }
     .stage-label { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin: 16px 0 10px 0; display: flex; align-items: center; gap: 6px; }
     .stage-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); display: inline-block; }
     .items-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
