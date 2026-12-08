@@ -2454,41 +2454,6 @@ talNote.setAttribute('style', 'font-size: 8px !important; color: #6b768e !import
       tips.forEach(t => sheet.appendChild(el('div', 'tip-box', '⚠️ ' + t)));
       bg.appendChild(sheet);
       mRoot.appendChild(bg);
-    }
-let ITEM_ID_MAP = null;
-    async function openHeroBuild(h) {
-      state.inspectHero = h;
-      render();
-      if (state.heroItemsCache[h.id]) return;
-      try {
-        if (!ITEM_ID_MAP) {
-          const iRes = await fetch(API_BASE + '/constants/item_ids');
-          ITEM_ID_MAP = await iRes.json();
-        }
-        if (!state.heroAbilitiesCache) {
-       const aRes = await fetch(API_BASE + '/constants/hero_abilities');
-       state.heroAbilitiesCache = await aRes.json();
-     }
-         if (!state.abilitiesMap) {
-          const abMapRes = await fetch(API_BASE + '/constants/abilities');
-          state.abilitiesMap = await abMapRes.json();
-        }
-        const res = await fetch(API_BASE + '/heroes/' + h.id + '/itemPopularity');
-        const data = await res.json();
-        if (data && ITEM_ID_MAP) {
-          const parsed = {};
-          ['start_game_items', 'early_game_items', 'mid_game_items', 'late_game_items'].forEach(stage => {
-            if (data[stage]) {
-              parsed[stage] = Object.entries(data[stage])
-                .sort((a, b) => b[1] - a[1])
-                .map(([id]) => ITEM_ID_MAP[id])
-                .filter(name => name && !name.startsWith('recipe_'));
-            }
-          });
-          state.heroItemsCache[h.id] = parsed;
-          if (state.inspectHero && state.inspectHero.id === h.id) renderModal();
-        }
-      } catch (e) {}
       // Hero picker belongs to the shared modal renderer, not a duplicate buildPick function.
       if (state.pickModal) {
         const bg = el('div', 'modal-bg');
@@ -2621,6 +2586,42 @@ let ITEM_ID_MAP = null;
         document.getElementById('modalRoot').appendChild(bg);
         return;
       }
+
+    }
+let ITEM_ID_MAP = null;
+    async function openHeroBuild(h) {
+      state.inspectHero = h;
+      render();
+      if (state.heroItemsCache[h.id]) return;
+      try {
+        if (!ITEM_ID_MAP) {
+          const iRes = await fetch(API_BASE + '/constants/item_ids');
+          ITEM_ID_MAP = await iRes.json();
+        }
+        if (!state.heroAbilitiesCache) {
+       const aRes = await fetch(API_BASE + '/constants/hero_abilities');
+       state.heroAbilitiesCache = await aRes.json();
+     }
+         if (!state.abilitiesMap) {
+          const abMapRes = await fetch(API_BASE + '/constants/abilities');
+          state.abilitiesMap = await abMapRes.json();
+        }
+        const res = await fetch(API_BASE + '/heroes/' + h.id + '/itemPopularity');
+        const data = await res.json();
+        if (data && ITEM_ID_MAP) {
+          const parsed = {};
+          ['start_game_items', 'early_game_items', 'mid_game_items', 'late_game_items'].forEach(stage => {
+            if (data[stage]) {
+              parsed[stage] = Object.entries(data[stage])
+                .sort((a, b) => b[1] - a[1])
+                .map(([id]) => ITEM_ID_MAP[id])
+                .filter(name => name && !name.startsWith('recipe_'));
+            }
+          });
+          state.heroItemsCache[h.id] = parsed;
+          if (state.inspectHero && state.inspectHero.id === h.id) renderModal();
+        }
+      } catch (e) {}
 
     }
     /* =========================================================================
