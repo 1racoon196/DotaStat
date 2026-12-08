@@ -495,6 +495,57 @@
     .rank-opt-row { display: flex; justify-content: space-between; align-items: center; padding: 14px 4px; border-bottom: 1px solid var(--border); cursor: pointer; }
     .rank-opt-row:last-of-type { border-bottom: none; }
     .btn-sheet-close { width: 100%; background: var(--card2); border: 1px solid var(--border); color: #fff; padding: 14px; border-radius: 16px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 12px; }
+
+    /* DotaStat Year Stories */
+    .year-entry { position:relative; margin:14px 0 16px; padding:17px; border-radius:20px; overflow:hidden; border:1px solid rgba(229,72,82,.32); background:linear-gradient(115deg,rgba(45,20,28,.96),rgba(20,19,25,.94) 58%,rgba(25,25,33,.92)); box-shadow:0 12px 32px rgba(0,0,0,.25); cursor:pointer; }
+    .year-entry:after { content:''; position:absolute; width:150px; height:150px; right:-35px; top:-40px; border-radius:50%; background:radial-gradient(circle,rgba(229,72,82,.34),transparent 70%); pointer-events:none; }
+    .year-entry-inner { position:relative; z-index:1; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+    .year-entry-title { font-weight:900; font-size:17px; margin-bottom:5px; }
+    .year-entry-sub { color:#aaa4b0; font-size:12px; line-height:1.4; }
+    .year-entry-icon { font-size:27px; filter:drop-shadow(0 0 12px rgba(229,72,82,.45)); }
+    .year-story-overlay { position:fixed; inset:0; z-index:10005; display:flex; align-items:stretch; justify-content:center; background:#08080c; color:#fff; overflow:hidden; touch-action:pan-y; }
+    .year-story-bg { position:absolute; inset:0; background:radial-gradient(ellipse at 75% 20%,rgba(132,35,48,.42),transparent 48%),radial-gradient(ellipse at 10% 85%,rgba(70,20,34,.34),transparent 50%),linear-gradient(160deg,#171017,#09090e 70%); }
+    .year-story-glow { position:absolute; width:260px; height:260px; border-radius:50%; right:-100px; top:15%; background:rgba(229,72,82,.13); filter:blur(45px); animation:yearGlow 5s ease-in-out infinite alternate; }
+    .year-story-shell { position:relative; z-index:1; width:100%; max-width:560px; min-height:100%; display:flex; flex-direction:column; padding:calc(env(safe-area-inset-top,0px) + 12px) 18px calc(env(safe-area-inset-bottom,0px) + 20px); }
+    .year-story-progress { display:flex; gap:4px; width:100%; margin-bottom:16px; }
+    .year-story-progress span { height:3px; flex:1; border-radius:5px; background:rgba(255,255,255,.23); overflow:hidden; }
+    .year-story-progress span.done:after,.year-story-progress span.current:after { content:''; display:block; height:100%; background:#fff; border-radius:5px; }
+    .year-story-progress span.done:after { width:100%; }
+    .year-story-progress span.current:after { width:100%; animation:yearProgress 8s linear forwards; }
+    .year-story-top { display:flex; justify-content:space-between; align-items:center; font-size:12px; color:#d5cbd1; letter-spacing:.04em; }
+    .year-story-close { border:1px solid rgba(255,255,255,.18); background:rgba(0,0,0,.25); color:white; border-radius:50%; width:34px; height:34px; font-size:19px; }
+    .year-story-content { flex:1; display:flex; flex-direction:column; justify-content:center; padding:20px 2px 28px; animation:yearSlideIn .32s ease both; }
+    .year-story-kicker { color:#ff7c86; font-size:11px; font-weight:900; letter-spacing:.16em; text-transform:uppercase; margin-bottom:13px; }
+    .year-story-heading { font-size:clamp(30px,8vw,46px); line-height:1.02; font-weight:950; letter-spacing:-.04em; margin:0 0 12px; text-shadow:0 8px 30px rgba(0,0,0,.35); }
+    .year-story-copy { color:#c0bac5; font-size:14px; line-height:1.55; max-width:390px; }
+    .year-story-number { font-size:clamp(54px,15vw,88px); line-height:.95; font-weight:950; letter-spacing:-.06em; margin:10px 0; background:linear-gradient(180deg,#fff,#e5a8ad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    .year-story-statgrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:22px; }
+    .year-story-stat { padding:14px; border:1px solid rgba(255,255,255,.11); background:rgba(255,255,255,.055); border-radius:16px; backdrop-filter:blur(10px); }
+    .year-story-stat b { display:block; font-size:25px; font-weight:900; margin-bottom:4px; }
+    .year-story-stat small { color:#aaa4b0; font-size:11px; }
+    .year-story-hero { position:relative; display:flex; justify-content:center; align-items:center; min-height:260px; margin:8px -18px 4px; overflow:hidden; }
+    .year-story-hero:before { content:''; position:absolute; width:260px; height:260px; border-radius:50%; background:radial-gradient(circle,rgba(229,72,82,.35),rgba(229,72,82,.03) 65%,transparent 70%); animation:yearPulse 2.8s ease-in-out infinite; }
+    .year-story-hero img { position:relative; z-index:1; max-width:88%; max-height:280px; object-fit:contain; filter:drop-shadow(0 18px 28px rgba(0,0,0,.55)); animation:yearHeroCast 3.8s ease-in-out infinite; }
+    .year-story-spell { position:absolute; z-index:0; width:220px; height:220px; border:1px solid rgba(255,105,116,.4); border-radius:50%; box-shadow:0 0 35px rgba(229,72,82,.28),inset 0 0 35px rgba(229,72,82,.16); animation:yearSpell 2.4s ease-out infinite; }
+    .year-story-spell:before,.year-story-spell:after { content:''; position:absolute; inset:18px; border:1px dashed rgba(255,255,255,.25); border-radius:50%; animation:yearSpin 8s linear infinite; }
+    .year-story-spell:after { inset:42px; border-style:solid; border-color:rgba(255,105,116,.32); animation-direction:reverse; animation-duration:5s; }
+    .year-story-item { width:112px; height:112px; object-fit:contain; padding:14px; border-radius:25px; background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.04)); border:1px solid rgba(255,255,255,.18); box-shadow:0 20px 45px rgba(0,0,0,.35); animation:yearHeroCast 3s ease-in-out infinite; }
+    .year-story-footer { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+    .year-story-btn { border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.09); color:#fff; border-radius:14px; padding:12px 17px; font-weight:800; font-size:13px; }
+    .year-story-btn.primary { background:linear-gradient(135deg,#e54852,#a9263b); border-color:transparent; box-shadow:0 8px 24px rgba(229,72,82,.22); }
+    .year-story-nav { position:absolute; inset:70px 0 76px; display:flex; z-index:2; pointer-events:none; }
+    .year-story-nav button { pointer-events:auto; border:0; background:transparent; width:22%; color:transparent; }
+    .year-story-nav button:last-child { margin-left:auto; }
+    .year-story-loading { margin:auto; text-align:center; color:#c8c1cb; }
+    .year-story-spinner { width:38px; height:38px; border:3px solid rgba(255,255,255,.16); border-top-color:#e54852; border-radius:50%; margin:0 auto 16px; animation:yearSpin .8s linear infinite; }
+    @keyframes yearGlow { to { transform:translate(-35px,35px) scale(1.25); opacity:.65; } }
+    @keyframes yearProgress { from { width:0; } to { width:100%; } }
+    @keyframes yearSlideIn { from { opacity:0; transform:translateY(12px) scale(.985); } to { opacity:1; transform:none; } }
+    @keyframes yearPulse { 50% { transform:scale(1.12); opacity:.65; } }
+    @keyframes yearSpell { 0% { transform:scale(.72) rotate(0deg); opacity:.18; } 55% { opacity:.7; } 100% { transform:scale(1.18) rotate(35deg); opacity:.08; } }
+    @keyframes yearHeroCast { 0%,100% { transform:translateY(5px) scale(1); } 50% { transform:translateY(-9px) scale(1.035); } }
+    @keyframes yearSpin { to { transform:rotate(360deg); } }
+    @media (prefers-reduced-motion:reduce) { .year-story-overlay *, .year-entry:after { animation:none !important; } }
   </style>
 </head>
 <body>
@@ -584,7 +635,13 @@ pickPoolOnly: false,
       heroBuildTab: 'svit',
       heroItemsCache: {},
       homeHeroesRefreshing: false,
-      homeHeroesUpdatedAt: 0
+      homeHeroesUpdatedAt: 0,
+      yearStoryOpen: false,
+      yearStoryLoading: false,
+      yearStoryData: null,
+      yearStoryIndex: 0,
+      yearStoryError: '',
+      yearStoryTouchX: null
     };
 
     // Вспомогательные функции создания элементов
@@ -653,6 +710,132 @@ pickPoolOnly: false,
         state.homeHeroesRefreshing = false;
         if (state.tab === 'home') render();
       }
+    }
+
+    const YEAR_STORY_YEAR = 2026;
+    const YEAR_STORY_MAX_PAGES = 3;
+    function isPlayerWin(match) {
+      if (typeof match.win === 'boolean') return match.win;
+      if (typeof match.win === 'number') return match.win === 1;
+      return (match.player_slot < 128) === !!match.radiant_win;
+    }
+    function yearHeroInfo(heroId) {
+      const h = state.heroes[heroId] || {};
+      return { id: heroId, name: h.localized_name || ('Герой #' + heroId), raw: (h.name || '').replace('npc_dota_hero_', '') };
+    }
+    async function loadYearStoryData() {
+      const start = Date.UTC(YEAR_STORY_YEAR,0,1,0,0,0);
+      const end = Date.now();
+      const daysBack = Math.ceil((end-start)/86400000);
+      let all = [];
+      for (let page=0; page<YEAR_STORY_MAX_PAGES; page++) {
+        const url = API_BASE + '/players/' + encodeURIComponent(state.accId) + '/matches?date=' + daysBack + '&limit=500&offset=' + (page*500);
+        const response = await fetch(url, {cache:'no-store'});
+        if (!response.ok) throw new Error('OpenDota не смог загрузить матчи за год');
+        const rows = await response.json();
+        if (!Array.isArray(rows)) throw new Error('Сервис вернул некорректную историю матчей');
+        all = all.concat(rows);
+        if (rows.length < 500 || (rows.length && Number(rows[rows.length-1].start_time)*1000 < start)) break;
+      }
+      const matches = all.filter(m => Number(m.start_time)*1000 >= start && Number(m.start_time)*1000 <= end);
+      matches.sort((a,b)=>Number(a.start_time)-Number(b.start_time));
+      if (!matches.length) throw new Error('За 2026 год не найдено доступных матчей. Проверь, открыта ли история матчей в Steam.');
+      const heroStats = {};
+      let wins=0, totalK=0,totalD=0,totalA=0,totalDuration=0;
+      const months = Array(12).fill(0);
+      matches.forEach(m=>{
+        const id=Number(m.hero_id);
+        if(!heroStats[id]) heroStats[id]={id,games:0,wins:0,k:0,d:0,a:0,duration:0};
+        const h=heroStats[id]; h.games++; h.k+=Number(m.kills)||0; h.d+=Number(m.deaths)||0; h.a+=Number(m.assists)||0; h.duration+=Number(m.duration)||0;
+        const won=isPlayerWin(m); if(won){h.wins++;wins++;}
+        totalK+=Number(m.kills)||0;totalD+=Number(m.deaths)||0;totalA+=Number(m.assists)||0;totalDuration+=Number(m.duration)||0;
+        const month=new Date(Number(m.start_time)*1000).getUTCMonth(); months[month]++;
+      });
+      const heroes=Object.values(heroStats).map(h=>({...h,wr:Math.round(h.wins/h.games*100),kda:(h.k+h.a)/Math.max(1,h.d),avgK: h.k/h.games,avgD:h.d/h.games,avgA:h.a/h.games}));
+      const fav=[...heroes].sort((a,b)=>b.games-a.games)[0];
+      const qualified=heroes.filter(h=>h.games>=5);
+      const best=[...qualified].sort((a,b)=>b.wr-a.wr || b.kda-a.kda)[0]||null;
+      const worst=[...qualified].sort((a,b)=>a.wr-b.wr || a.kda-b.kda)[0]||null;
+      let streak=0,bestStreak=0,streakType='',bestStreakType='';
+      matches.forEach(m=>{const won=isPlayerWin(m);const type=won?'win':'loss';if(type===streakType)streak++;else{streakType=type;streak=1;}if(streak>bestStreak){bestStreak=streak;bestStreakType=type;}});
+      const bestMatch=[...matches].sort((a,b)=>((Number(b.kills)+Number(b.assists))/Math.max(1,Number(b.deaths)))-((Number(a.kills)+Number(a.assists))/Math.max(1,Number(a.deaths))))[0];
+      const busiestMonth=months.indexOf(Math.max(...months));
+      const data={year:YEAR_STORY_YEAR,matches,wins,losses:matches.length-wins,wr:Math.round(wins/matches.length*100),avgKda:((totalK+totalA)/Math.max(1,totalD)).toFixed(2),avgDuration:Math.round(totalDuration/matches.length),heroes,fav,best,worst,bestStreak,bestStreakType,bestMatch,busiestMonth,months,heroItems:null,itemSample:0};
+      try {
+        const ids=matches.slice(-12).reverse().map(m=>m.match_id);
+        const itemMap=await fetch(API_BASE+'/constants/item_ids').then(r=>r.ok?r.json():null);
+        if(itemMap){
+          const details=await Promise.all(ids.map(async id=>{try{const r=await fetch(API_BASE+'/matches/'+id);return r.ok?await r.json():null;}catch(_){return null;}}));
+          const counts={};
+          details.forEach(match=>{
+            const player=(match?.players||[]).find(p=>String(p.account_id)===String(state.accId));
+            if(!player)return;
+            data.itemSample++;
+            for(let i=0;i<6;i++){const itemId=player['item_'+i];if(!itemId)continue;const name=itemMap[String(itemId)];if(!name||name.startsWith('recipe_')||name==='tpscroll')continue;counts[name]=(counts[name]||0)+1;}
+          });
+          const entry=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
+          if(entry)data.heroItems={name:entry[0],count:entry[1]};
+        }
+      } catch(error){console.warn('Year story item sample unavailable',error);}
+      return data;
+    }
+    async function openYearStory() {
+      if(!state.accId){window.location.href='https://dotastat-bot.onrender.com/steam_login';return;}
+      state.yearStoryOpen=true;state.yearStoryIndex=0;state.yearStoryError='';state.yearStoryLoading=!state.yearStoryData;render();
+      if(state.yearStoryData)return;
+      try{state.yearStoryData=await loadYearStoryData();}
+      catch(error){state.yearStoryError=error.message||'Не удалось собрать сводку.';}
+      finally{state.yearStoryLoading=false;render();}
+    }
+    function yearStorySlides(d) {
+      const fav=yearHeroInfo(d.fav.id), best=d.best?yearHeroInfo(d.best.id):null, worst=d.worst?yearHeroInfo(d.worst.id):null;
+      const slides=[
+        {kicker:'DotaStat • YEAR RECAP',title:'ТВОЙ '+d.year+' В ДОТЕ',copy:'Год матчей, любимых героев и моментов, которые запомнятся.',number:String(d.matches.length),label:'матчей сыграно',hero:fav,stats:[[d.wins,'побед'],[d.wr+'%','винрейт'] ]},
+        {kicker:'ТВОЯ ФОРМА',title:'ЦИФРЫ ГОДА',copy:'Вся статистика рассчитана по матчам, которые OpenDota смогла получить за выбранный период.',number:d.avgKda,label:'средний KDA',stats:[[d.wins,'побед'],[d.losses,'поражений'],[d.avgDuration?Math.round(d.avgDuration/60)+' мин':'—','средняя длительность'],[d.heroes.length,'разных героев']]},
+        {kicker:'ТВОЙ ГЛАВНЫЙ ГЕРОЙ',title:yearHeroInfo(d.fav.id).name.toUpperCase(),copy:'На нём ты провёл больше всего матчей в этом году.',hero:fav,number:String(d.fav.games),label:'матчей',stats:[[d.fav.wr+'%','винрейт'],[d.fav.kda.toFixed(2),'KDA']]},
+        {kicker:'ТВОЙ ПИК ФОРМЫ',title:best?best.name.toUpperCase():'ЕЩЁ ИЩЕМ ЛУЧШЕГО',copy:best?'Лучший винрейт среди героев, на которых сыграно не менее 5 матчей.':'Пока недостаточно матчей на одном герое для честного сравнения.',hero:best,number:best?best.wr+'%':'—',label:'винрейт',stats:best?[[best.games,'матчей'],[best.kda.toFixed(2),'KDA']]:[]},
+        {kicker:'СЛОЖНЫЙ МАТЧАП',title:worst?worst.name.toUpperCase():'БЕЗ АНТИРЕКОРДА',copy:worst?'Герой с самым низким винрейтом при выборке от 5 матчей. Это не оценка мастерства — просто статистика года.':'Не хватает матчей для достоверного сравнения.',hero:worst,number:worst?worst.wr+'%':'—',label:'винрейт',stats:worst?[[worst.games,'матчей'],[worst.kda.toFixed(2),'KDA']]:[]},
+        {kicker:'ТВОЯ СЕРИЯ',title:d.bestStreakType==='win'?'НЕ ОСТАНОВИТЬ!':'БЫВАЛИ И ТРУДНЫЕ ДНИ',copy:'Самая длинная серия подряд по доступным матчам года.',number:String(d.bestStreak),label:d.bestStreakType==='win'?'побед подряд':'поражений подряд',hero:fav,stats:[[new Date(Date.UTC(d.year,d.busiestMonth,1)).toLocaleString('ru-RU',{month:'long',timeZone:'UTC'}),'самый активный месяц'],[d.matches.length,'матчей за год']]},
+        {kicker:'СЕКРЕТНЫЙ ФАВОРИТ',title:d.heroItems?d.heroItems.name.replaceAll('_',' ').toUpperCase():'ЛЮБИМАЯ ШМОТКА',copy:d.heroItems?'Чаще всего встречалась в твоих последних матчах года, которые удалось подробно разобрать.':'Предметы не удалось получить из подробной статистики матчей — не будем придумывать любимую шмотку.',item:d.heroItems?.name,number:d.heroItems?String(d.heroItems.count):'—',label:d.heroItems?'вхождений в выборке':'нет данных',stats:[[d.itemSample,'матчей подробно разобрано']]}
+      ];
+      const bm=d.bestMatch;
+      slides.push({kicker:'МАТЧ, КОТОРЫЙ ВЫДЕЛЯЕТСЯ',title:'ТВОЯ ЛУЧШАЯ ИГРА',copy:bm?'Самый высокий KDA среди матчей, доступных в годовой истории.':'Нет данных о лучшем матче.',hero:yearHeroInfo(bm?.hero_id||d.fav.id),number:bm?((Number(bm.kills)+Number(bm.assists))/Math.max(1,Number(bm.deaths))).toFixed(1):'—',label:'KDA матча',stats:bm?[[bm.kills+'/'+bm.deaths+'/'+bm.assists,'K / D / A'],[Math.round((bm.duration||0)/60)+' мин','длительность']]:[]});
+      return slides;
+    }
+    function renderYearStory() {
+      const root=document.getElementById('modalRoot');
+      const overlay=el('div','year-story-overlay');
+      const bg=el('div','year-story-bg');overlay.appendChild(bg);overlay.appendChild(el('div','year-story-glow'));
+      const shell=el('div','year-story-shell');
+      const top=el('div','year-story-top');top.appendChild(el('span','','DOTAStat • МОЙ ГОД'));
+      const close=el('button','year-story-close','×');close.type='button';close.onclick=()=>{state.yearStoryOpen=false;render();};top.appendChild(close);shell.appendChild(top);
+      if(state.yearStoryLoading){
+        const loading=el('div','year-story-loading');loading.appendChild(el('div','year-story-spinner'));loading.appendChild(el('div','','Собираем твой год в Dota 2…'));loading.appendChild(el('div','muted-sm','Загружаем матчи и статистику героев'));shell.appendChild(loading);
+      }else if(state.yearStoryError){
+        const err=el('div','year-story-loading');err.appendChild(el('div','','Не получилось собрать историю'));err.appendChild(el('p','year-story-copy',state.yearStoryError));const retry=el('button','year-story-btn primary','Попробовать ещё раз');retry.onclick=()=>{state.yearStoryData=null;openYearStory();};err.appendChild(retry);shell.appendChild(err);
+      }else if(state.yearStoryData){
+        const slides=yearStorySlides(state.yearStoryData),idx=Math.max(0,Math.min(state.yearStoryIndex,slides.length-1)),slide=slides[idx];
+        const progress=el('div','year-story-progress');slides.forEach((_,i)=>{const p=el('span',i<idx?'done':(i===idx?'current':''));progress.appendChild(p);});shell.appendChild(progress);
+        const content=el('div','year-story-content');
+        content.appendChild(el('div','year-story-kicker',slide.kicker));
+        content.appendChild(el('h1','year-story-heading',slide.title));
+        if(slide.hero?.raw){
+          const heroBox=el('div','year-story-hero');heroBox.appendChild(el('div','year-story-spell'));const heroImg=imgEl(HERO_RENDER+slide.hero.raw+'.png');heroImg.onerror=()=>{heroImg.onerror=null;heroImg.src=HERO_IMG+slide.hero.raw+'.png';};heroBox.appendChild(heroImg);content.appendChild(heroBox);
+        }else if(slide.item){
+          const item=imgEl(ITEM_IMG+slide.item+'.png','year-story-item');item.onerror=()=>{item.style.visibility='hidden';};content.appendChild(item);
+        }
+        if(slide.number!==undefined){content.appendChild(el('div','year-story-number',slide.number));content.appendChild(el('div','year-story-kicker',slide.label||''));}
+        content.appendChild(el('p','year-story-copy',slide.copy));
+        if(slide.stats?.length){const grid=el('div','year-story-statgrid');slide.stats.forEach(([v,l])=>{const box=el('div','year-story-stat');box.appendChild(el('b','',String(v)));box.appendChild(el('small','',l));grid.appendChild(box);});content.appendChild(grid);}
+        shell.appendChild(content);
+        const footer=el('div','year-story-footer');
+        const prev=el('button','year-story-btn','‹ Назад');prev.disabled=idx===0;prev.onclick=()=>{state.yearStoryIndex=Math.max(0,idx-1);render();};footer.appendChild(prev);
+        const next=el('button','year-story-btn primary',idx===slides.length-1?'Готово':'Дальше ›');next.onclick=()=>{if(idx===slides.length-1){state.yearStoryOpen=false;}else{state.yearStoryIndex=idx+1;}render();};footer.appendChild(next);shell.appendChild(footer);
+        overlay.ontouchstart=e=>{state.yearStoryTouchX=e.touches[0].clientX;};
+        overlay.ontouchend=e=>{if(state.yearStoryTouchX==null)return;const dx=e.changedTouches[0].clientX-state.yearStoryTouchX;state.yearStoryTouchX=null;if(Math.abs(dx)>45){state.yearStoryIndex=Math.max(0,Math.min(slides.length-1,idx+(dx<0?1:-1)));render();}};
+        const nav=el('div','year-story-nav');const left=el('button');left.onclick=()=>{state.yearStoryIndex=Math.max(0,idx-1);render();};const right=el('button');right.onclick=()=>{state.yearStoryIndex=Math.min(slides.length-1,idx+1);render();};nav.appendChild(left);nav.appendChild(right);shell.appendChild(nav);
+      }
+      overlay.appendChild(shell);root.appendChild(overlay);
     }
 
     /* =========================================================================
@@ -830,6 +1013,20 @@ pickPoolOnly: false,
       p2.appendChild(el('div', 'muted-sm', 'Mirana и Legion Commander'));
       topPair.appendChild(p2);
       pad.appendChild(topPair);
+
+      const yearCard = el('div', 'year-entry');
+      yearCard.setAttribute('role', 'button');
+      yearCard.setAttribute('tabindex', '0');
+      const yearInner = el('div', 'year-entry-inner');
+      const yearText = el('div');
+      yearText.appendChild(el('div', 'year-entry-title', '📅 Твой 2026 в Доте'));
+      yearText.appendChild(el('div', 'year-entry-sub', state.yearStoryData ? 'Твоя игровая история готова — листай и делись' : 'Любимые герои, лучшие матчи и личные рекорды'));
+      yearInner.appendChild(yearText);
+      yearInner.appendChild(el('div', 'year-entry-icon', '✦'));
+      yearCard.appendChild(yearInner);
+      yearCard.onclick = openYearStory;
+      yearCard.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openYearStory(); } };
+      pad.appendChild(yearCard);
      /* =========================================================================
        МОДУЛЬ 6.6: ВКЛАДКА «ПИК» (Драфт-помощник и контр-пики)
        ========================================================================= */
@@ -2710,6 +2907,7 @@ let ITEM_ID_MAP = null;
       app.innerHTML = '';
       // Render inspection overlays first; the Pick tab appends its own hero-picker modal afterwards.
       renderModal();
+      if (state.yearStoryOpen) renderYearStory();
       // Нативная кнопка «Назад» (←) в шапке Telegram (как на референсе)
     if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.BackButton) {
       const bb = window.Telegram.WebApp.BackButton;
