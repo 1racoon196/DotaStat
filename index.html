@@ -787,14 +787,18 @@ pickPoolOnly: false,
       catch(error){state.yearStoryError=error.message||'Не удалось собрать сводку.';}
       finally{state.yearStoryLoading=false;render();}
     }
+    function formatYearKda(value) {
+      const n = Number(value);
+      return Number.isFinite(n) ? n.toFixed(2) : '—';
+    }
     function yearStorySlides(d) {
       const fav=yearHeroInfo(d.fav.id), best=d.best?yearHeroInfo(d.best.id):null, worst=d.worst?yearHeroInfo(d.worst.id):null;
       const slides=[
         {kicker:'DotaStat • YEAR RECAP',title:'ТВОЙ '+d.year+' В ДОТЕ',copy:'Год матчей, любимых героев и моментов, которые запомнятся.',number:String(d.matches.length),label:'матчей сыграно',hero:fav,stats:[[d.wins,'побед'],[d.wr+'%','винрейт'] ]},
         {kicker:'ТВОЯ ФОРМА',title:'ЦИФРЫ ГОДА',copy:'Вся статистика рассчитана по матчам, которые OpenDota смогла получить за выбранный период.',number:d.avgKda,label:'средний KDA',stats:[[d.wins,'побед'],[d.losses,'поражений'],[d.avgDuration?Math.round(d.avgDuration/60)+' мин':'—','средняя длительность'],[d.heroes.length,'разных героев']]},
-        {kicker:'ТВОЙ ГЛАВНЫЙ ГЕРОЙ',title:yearHeroInfo(d.fav.id).name.toUpperCase(),copy:'На нём ты провёл больше всего матчей в этом году.',hero:fav,number:String(d.fav.games),label:'матчей',stats:[[d.fav.wr+'%','винрейт'],[d.fav.kda.toFixed(2),'KDA']]},
-        {kicker:'ТВОЙ ПИК ФОРМЫ',title:best?best.name.toUpperCase():'ЕЩЁ ИЩЕМ ЛУЧШЕГО',copy:best?'Лучший винрейт среди героев, на которых сыграно не менее 5 матчей.':'Пока недостаточно матчей на одном герое для честного сравнения.',hero:best,number:best?best.wr+'%':'—',label:'винрейт',stats:best?[[best.games,'матчей'],[best.kda.toFixed(2),'KDA']]:[]},
-        {kicker:'СЛОЖНЫЙ МАТЧАП',title:worst?worst.name.toUpperCase():'БЕЗ АНТИРЕКОРДА',copy:worst?'Герой с самым низким винрейтом при выборке от 5 матчей. Это не оценка мастерства — просто статистика года.':'Не хватает матчей для достоверного сравнения.',hero:worst,number:worst?worst.wr+'%':'—',label:'винрейт',stats:worst?[[worst.games,'матчей'],[worst.kda.toFixed(2),'KDA']]:[]},
+        {kicker:'ТВОЙ ГЛАВНЫЙ ГЕРОЙ',title:yearHeroInfo(d.fav.id).name.toUpperCase(),copy:'На нём ты провёл больше всего матчей в этом году.',hero:fav,number:String(d.fav.games),label:'матчей',stats:[[d.fav.wr+'%','винрейт'],[formatYearKda(d.fav.kda),'KDA']]},
+        {kicker:'ТВОЙ ПИК ФОРМЫ',title:best?best.name.toUpperCase():'ЕЩЁ ИЩЕМ ЛУЧШЕГО',copy:best?'Лучший винрейт среди героев, на которых сыграно не менее 5 матчей.':'Пока недостаточно матчей на одном герое для честного сравнения.',hero:best,number:best?best.wr+'%':'—',label:'винрейт',stats:best?[[best.games,'матчей'],[formatYearKda(best.kda),'KDA']]:[]},
+        {kicker:'СЛОЖНЫЙ МАТЧАП',title:worst?worst.name.toUpperCase():'БЕЗ АНТИРЕКОРДА',copy:worst?'Герой с самым низким винрейтом при выборке от 5 матчей. Это не оценка мастерства — просто статистика года.':'Не хватает матчей для достоверного сравнения.',hero:worst,number:worst?worst.wr+'%':'—',label:'винрейт',stats:worst?[[worst.games,'матчей'],[formatYearKda(worst.kda),'KDA']]:[]},
         {kicker:'ТВОЯ СЕРИЯ',title:d.bestStreakType==='win'?'НЕ ОСТАНОВИТЬ!':'БЫВАЛИ И ТРУДНЫЕ ДНИ',copy:'Самая длинная серия подряд по доступным матчам года.',number:String(d.bestStreak),label:d.bestStreakType==='win'?'побед подряд':'поражений подряд',hero:fav,stats:[[new Date(Date.UTC(d.year,d.busiestMonth,1)).toLocaleString('ru-RU',{month:'long',timeZone:'UTC'}),'самый активный месяц'],[d.matches.length,'матчей за год']]},
         {kicker:'СЕКРЕТНЫЙ ФАВОРИТ',title:d.heroItems?d.heroItems.name.replaceAll('_',' ').toUpperCase():'ЛЮБИМАЯ ШМОТКА',copy:d.heroItems?'Чаще всего встречалась в твоих последних матчах года, которые удалось подробно разобрать.':'Предметы не удалось получить из подробной статистики матчей — не будем придумывать любимую шмотку.',item:d.heroItems?.name,number:d.heroItems?String(d.heroItems.count):'—',label:d.heroItems?'вхождений в выборке':'нет данных',stats:[[d.itemSample,'матчей подробно разобрано']]}
       ];
