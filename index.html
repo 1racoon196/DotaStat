@@ -582,7 +582,9 @@ pickPoolOnly: false,
      inspectMatch: null,
       inspectHero: null,
       heroBuildTab: 'svit',
-      heroItemsCache: {}
+      heroItemsCache: {},
+      homeHeroesRefreshing: false,
+      homeHeroesUpdatedAt: 0
     };
 
     // Вспомогательные функции создания элементов
@@ -629,6 +631,28 @@ pickPoolOnly: false,
         .filter(h => h.picks >= 30)
         .sort((a, b) => b.wr - a.wr)
         .slice(0, count);
+    }
+
+    async function refreshHomeHeroStats(force) {
+      if (state.homeHeroesRefreshing) return;
+      if (!force && Date.now() - (state.homeHeroesUpdatedAt || 0) < 60000) return;
+      state.homeHeroesRefreshing = true;
+      if (state.tab === 'home') render();
+      try {
+        const response = await fetch(API_BASE + '/heroStats', { cache: 'no-store' });
+        if (!response.ok) throw new Error('Не удалось обновить статистику героев');
+        const list = await response.json();
+        if (!Array.isArray(list) || !list.length) throw new Error('Пустая статистика героев');
+        const updated = {};
+        list.forEach(hero => { if (hero && hero.id != null) updated[hero.id] = hero; });
+        state.heroes = updated;
+        state.homeHeroesUpdatedAt = Date.now();
+      } catch (error) {
+        console.warn('Home hero stats refresh failed:', error);
+      } finally {
+        state.homeHeroesRefreshing = false;
+        if (state.tab === 'home') render();
+      }
     }
 
     /* =========================================================================
@@ -732,13 +756,36 @@ pickPoolOnly: false,
       const bCard = el('div', 'card');
       const bCardHead = el('div', 'card-head');
       bCardHead.appendChild(el('div', '', '📊 Герои и сборки'));
-      bCardHead.appendChild(el('span', 'arrow', '›'));
+      const headActions = el('div', 'flex-gap8');
+      const refreshBtn = el('button', 'pill', state.homeHeroesRefreshing ? 'Обновляем…' : '↻ Обновить');
+      refreshBtn.type = 'button';
+      refreshBtn.disabled = !!state.homeHeroesRefreshing;
+      refreshBtn.onclick = (e) => { e.stopPropagation(); refreshHomeHeroStats(true); };
+      headActions.appendChild(refreshBtn);
+      const tierArrow = el('button', 'pill circle-btn', '›');
+      tierArrow.type = 'button';
+      tierArrow.setAttribute('aria-label', 'Открыть тир-лист');
+      tierArrow.onclick = (e) => {
+        e.stopPropagation();
+        state.tab = 'tier';
+        state.inspectHero = null;
+        render();
+      };
+      headActions.appendChild(tierArrow);
+      bCardHead.appendChild(headActions);
+      bCardHead.style.cursor = 'pointer';
+      bCardHead.onclick = () => { state.tab = 'tier'; state.inspectHero = null; render(); };
       bCard.appendChild(bCardHead);
 
       const grid3 = el('div', 'grid-3');
       top3.forEach(h => {
         const tile = el('div', 'hero-tile');
-        tile.appendChild(imgEl(HERO_IMG + h.raw + '.png', 'h-pic'));
+        const heroIcon = imgEl(HERO_IMG + h.raw + '.png', 'h-pic');
+        heroIcon.style.cursor = 'pointer';
+        heroIcon.setAttribute('role', 'button');
+        heroIcon.setAttribute('aria-label', 'Открыть сборку: ' + h.name);
+        heroIcon.onclick = (e) => { e.stopPropagation(); openHeroBuild(h); };
+        tile.appendChild(heroIcon);
         const body = el('div', 'tile-body');
         const topPart = el('div');
         topPart.appendChild(el('div', 'tile-wr', Math.round(h.wr) + ' %'));
@@ -753,7 +800,7 @@ pickPoolOnly: false,
         grid3.appendChild(tile);
       });
       bCard.appendChild(grid3);
-      bCard.appendChild(el('div', 'muted-sm', 'Доля побед и предметы победителей'));
+      bCard.appendChild(el('div', 'muted-sm', 'Нажми на портрет героя, чтобы открыть сборку. Стрелка — весь тир-лист.'));
       pad.appendChild(bCard);
     }
    /* =========================================================================
@@ -2642,6 +2689,7 @@ let ITEM_ID_MAP = null;
        state.inspectMatch = null;
        state.pickModal = null;
        render();
+       if (t.id === 'home') refreshHomeHeroStats(false);
      };
 
         const ic = el('span', '', t.ico);
