@@ -546,6 +546,42 @@
     @keyframes yearHeroCast { 0%,100% { transform:translateY(5px) scale(1); } 50% { transform:translateY(-9px) scale(1.035); } }
     @keyframes yearSpin { to { transform:rotate(360deg); } }
     @media (prefers-reduced-motion:reduce) { .year-story-overlay *, .year-entry:after { animation:none !important; } }
+
+    /* Year recap mobile polish */
+    .year-story-overlay { height:100dvh; min-height:100dvh; overflow-y:auto; overscroll-behavior:contain; }
+    .year-story-shell { box-sizing:border-box; min-height:100dvh; height:auto; padding:calc(env(safe-area-inset-top,0px) + 10px) 16px calc(env(safe-area-inset-bottom,0px) + 16px); }
+    .year-story-top { min-height:42px; gap:10px; }
+    .year-story-controls { display:flex; align-items:center; gap:8px; }
+    .year-story-close,.year-story-pause { width:auto; min-width:42px; height:38px; padding:0 12px; border-radius:14px; display:inline-flex; align-items:center; justify-content:center; gap:7px; color:#fff; font-size:13px; font-weight:800; background:rgba(15,15,22,.72); border:1px solid rgba(255,255,255,.2); box-shadow:0 5px 18px rgba(0,0,0,.22); }
+    .year-story-close { background:linear-gradient(135deg,rgba(229,72,82,.28),rgba(30,20,28,.78)); }
+    .year-story-close span { font-size:18px; line-height:1; }
+    .year-story-progress { margin:10px 0 12px; }
+    .year-story-content { flex:1 0 auto; min-height:0; justify-content:flex-start; padding:clamp(12px,2.2vh,22px) 2px 18px; }
+    .year-story-heading { font-size:clamp(27px,7.5vw,44px); margin-bottom:8px; }
+    .year-story-hero { min-height:clamp(145px,25vh,245px); margin:4px -10px 2px; }
+    .year-story-hero img { max-height:clamp(160px,27vh,260px); max-width:82%; }
+    .year-story-hero:before { width:clamp(160px,52vw,240px); height:clamp(160px,52vw,240px); }
+    .year-story-number { font-size:clamp(48px,13vw,76px); margin:6px 0; font-variant-numeric:tabular-nums; }
+    .year-story-copy { margin:8px 0 12px; }
+    .year-story-statgrid { gap:8px; margin-top:12px; padding-bottom:6px; }
+    .year-story-stat { padding:11px 12px; min-width:0; }
+    .year-story-stat b { font-size:clamp(21px,6vw,27px); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+    .year-story-stat small { display:block; line-height:1.3; }
+    .year-story-footer { position:sticky; bottom:0; margin:12px -16px -16px; padding:12px 16px calc(env(safe-area-inset-bottom,0px) + 10px); background:linear-gradient(180deg,rgba(9,9,14,0),rgba(9,9,14,.94) 28%); z-index:4; }
+    .year-story-footer .year-story-btn { min-height:44px; flex:1; }
+    .year-story-runes { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:0; }
+    .year-story-rune { position:absolute; color:rgba(255,210,116,.45); font-size:19px; text-shadow:0 0 18px rgba(255,177,66,.6); animation:yearRuneFloat 7s ease-in-out infinite; }
+    .year-story-rune:nth-child(1) { left:8%; top:24%; }
+    .year-story-rune:nth-child(2) { right:10%; top:38%; color:rgba(90,225,174,.48); animation-delay:-3s; }
+    .year-story-rune:nth-child(3) { left:16%; bottom:23%; animation-delay:-5s; }
+    .year-story-factions { display:flex; gap:7px; margin:2px 0 7px; }
+    .year-story-faction { border-radius:99px; padding:5px 9px; font-size:9px; font-weight:900; letter-spacing:.1em; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12); color:#d7d2dc; }
+    .year-story-faction.radiant { color:#8de7b5; border-color:rgba(80,220,140,.25); }
+    .year-story-faction.dire { color:#ff8991; border-color:rgba(229,72,82,.3); }
+    .year-story-overlay.is-paused .year-story-rune,.year-story-overlay.is-paused .year-story-glow,.year-story-overlay.is-paused .year-story-hero img,.year-story-overlay.is-paused .year-story-hero:before,.year-story-overlay.is-paused .year-story-spell,.year-story-overlay.is-paused .year-story-item { animation-play-state:paused !important; }
+    @keyframes yearRuneFloat { 0%,100% { transform:translate3d(0,0,0) rotate(0); opacity:.25; } 50% { transform:translate3d(12px,-22px,0) rotate(25deg); opacity:.9; } }
+    @media (max-height:720px) { .year-story-hero { min-height:130px; } .year-story-hero img { max-height:150px; } .year-story-content { padding-top:8px; } .year-story-statgrid { margin-top:8px; } }
+    @media (prefers-reduced-motion:reduce) { .year-story-rune,.year-story-overlay * { animation:none !important; transition:none !important; } }
   </style>
 </head>
 <body>
@@ -641,7 +677,8 @@ pickPoolOnly: false,
       yearStoryData: null,
       yearStoryIndex: 0,
       yearStoryError: '',
-      yearStoryTouchX: null
+      yearStoryTouchX: null,
+      yearStoryPaused: false
     };
 
     // Вспомогательные функции создания элементов
@@ -806,13 +843,28 @@ pickPoolOnly: false,
       slides.push({kicker:'МАТЧ, КОТОРЫЙ ВЫДЕЛЯЕТСЯ',title:'ТВОЯ ЛУЧШАЯ ИГРА',copy:bm?'Самый высокий KDA среди матчей, доступных в годовой истории.':'Нет данных о лучшем матче.',hero:yearHeroInfo(bm?.hero_id||d.fav.id),number:bm?((Number(bm.kills)+Number(bm.assists))/Math.max(1,Number(bm.deaths))).toFixed(1):'—',label:'KDA матча',stats:bm?[[bm.kills+'/'+bm.deaths+'/'+bm.assists,'K / D / A'],[Math.round((bm.duration||0)/60)+' мин','длительность']]:[]});
       return slides;
     }
+    function animateYearCount(node, rawValue) {
+      const raw=String(rawValue),match=raw.match(/^(-?\\d+(?:\\.\\d+)?)(.*)$/);
+      if(!match || window.matchMedia('(prefers-reduced-motion: reduce)').matches){node.textContent=raw;return;}
+      const target=Number(match[1]),suffix=match[2],decimals=(match[1].split('.')[1]||'').length,duration=1050,start=performance.now();
+      if(!Number.isFinite(target)){node.textContent=raw;return;}
+      const tick=now=>{
+        if(!node.isConnected)return;
+        if(!state.yearStoryPaused){const progress=Math.min(1,(now-start)/duration),eased=1-Math.pow(1-progress,3);node.textContent=(target*eased).toFixed(decimals)+suffix;if(progress>=1)return;}
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
     function renderYearStory() {
       const root=document.getElementById('modalRoot');
-      const overlay=el('div','year-story-overlay');
+      const overlay=el('div','year-story-overlay'+(state.yearStoryPaused?' is-paused':''));
       const bg=el('div','year-story-bg');overlay.appendChild(bg);overlay.appendChild(el('div','year-story-glow'));
+      const runes=el('div','year-story-runes');['✦','◈','✧'].forEach((glyph,i)=>{const rune=el('div','year-story-rune',glyph);runes.appendChild(rune);});overlay.appendChild(runes);
       const shell=el('div','year-story-shell');
-      const top=el('div','year-story-top');top.appendChild(el('span','','DOTAStat • МОЙ ГОД'));
-      const close=el('button','year-story-close','×');close.type='button';close.onclick=()=>{state.yearStoryOpen=false;render();};top.appendChild(close);shell.appendChild(top);
+      const top=el('div','year-story-top');top.appendChild(el('span','','DOTA 2 • МОЙ ГОД'));
+      const controls=el('div','year-story-controls');
+      if(state.yearStoryData && !state.yearStoryLoading && !state.yearStoryError){const pause=el('button','year-story-pause',state.yearStoryPaused?'▶ Продолжить':'Ⅱ Пауза');pause.type='button';pause.setAttribute('aria-label',state.yearStoryPaused?'Продолжить анимации':'Остановить анимации');pause.onclick=()=>{state.yearStoryPaused=!state.yearStoryPaused;render();};controls.appendChild(pause);}
+      const close=el('button','year-story-close');close.type='button';close.setAttribute('aria-label','Закрыть истории');close.appendChild(el('span','','←'));close.appendChild(document.createTextNode(' Выйти'));close.onclick=()=>{state.yearStoryOpen=false;state.yearStoryPaused=false;render();};controls.appendChild(close);top.appendChild(controls);shell.appendChild(top);
       if(state.yearStoryLoading){
         const loading=el('div','year-story-loading');loading.appendChild(el('div','year-story-spinner'));loading.appendChild(el('div','','Собираем твой год в Dota 2…'));loading.appendChild(el('div','muted-sm','Загружаем матчи и статистику героев'));shell.appendChild(loading);
       }else if(state.yearStoryError){
@@ -821,6 +873,7 @@ pickPoolOnly: false,
         const slides=yearStorySlides(state.yearStoryData),idx=Math.max(0,Math.min(state.yearStoryIndex,slides.length-1)),slide=slides[idx];
         const progress=el('div','year-story-progress');slides.forEach((_,i)=>{const p=el('span',i<idx?'done':(i===idx?'current':''));progress.appendChild(p);});shell.appendChild(progress);
         const content=el('div','year-story-content');
+        const factions=el('div','year-story-factions');factions.appendChild(el('span','year-story-faction radiant','✦ RADIANT'));factions.appendChild(el('span','year-story-faction dire','◆ DIRE'));content.appendChild(factions);
         content.appendChild(el('div','year-story-kicker',slide.kicker));
         content.appendChild(el('h1','year-story-heading',slide.title));
         if(slide.hero?.raw){
@@ -828,9 +881,9 @@ pickPoolOnly: false,
         }else if(slide.item){
           const item=imgEl(ITEM_IMG+slide.item+'.png','year-story-item');item.onerror=()=>{item.style.visibility='hidden';};content.appendChild(item);
         }
-        if(slide.number!==undefined){content.appendChild(el('div','year-story-number',slide.number));content.appendChild(el('div','year-story-kicker',slide.label||''));}
+        if(slide.number!==undefined){const number=el('div','year-story-number');number.textContent='0';content.appendChild(number);animateYearCount(number,slide.number);content.appendChild(el('div','year-story-kicker',slide.label||''));}
         content.appendChild(el('p','year-story-copy',slide.copy));
-        if(slide.stats?.length){const grid=el('div','year-story-statgrid');slide.stats.forEach(([v,l])=>{const box=el('div','year-story-stat');box.appendChild(el('b','',String(v)));box.appendChild(el('small','',l));grid.appendChild(box);});content.appendChild(grid);}
+        if(slide.stats?.length){const grid=el('div','year-story-statgrid');slide.stats.forEach(([v,l])=>{const box=el('div','year-story-stat');const value=el('b','');value.textContent='0';animateYearCount(value,v);box.appendChild(value);box.appendChild(el('small','',l));grid.appendChild(box);});content.appendChild(grid);}
         shell.appendChild(content);
         const footer=el('div','year-story-footer');
         const prev=el('button','year-story-btn','‹ Назад');prev.disabled=idx===0;prev.onclick=()=>{state.yearStoryIndex=Math.max(0,idx-1);render();};footer.appendChild(prev);
