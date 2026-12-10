@@ -2907,7 +2907,7 @@ tile.onclick = () => openHeroBuild(h);
         const tabbar=el('div','ds-analysis-tabs'),chartArea=el('div','ds-analysis-chart-area');
         const graphData={
           deaths:{title:'Смерти',values:me.deaths_pos?Object.keys(me.deaths_pos).map(Number):[],desc:'Точки смертей на карте и временная шкала.'},
-          damage:{title:'Урон',values:(me.damage||[]),desc:'Нанесённый урон по минутам, если OpenDota предоставила временной ряд.'},
+          damage:{title:'Урон',values:(Array.isArray(me.damage_t)?me.damage_t:[]),desc:'Урон по минутам, если доступен временной ряд.'},
           gold:{title:'Золото',values:(me.gold_t||[]),desc:'Твой запас золота по ходу матча.'}
         };
         let activeGraph='deaths';
@@ -2917,16 +2917,17 @@ tile.onclick = () => openHeroBuild(h);
           chartArea.appendChild(el('b','',item.title));
           if(activeGraph==='deaths'){
             const deathList=Array.isArray(me.kill_list)?me.kill_list:[];
-            const deaths=Array.isArray(me.deaths)?me.deaths:[];
-            const times=deaths.length?deaths.map(x=>typeof x==='number'?x:Number(x.time||x)):deathList.map(x=>Number(x.time||0));
+            const deaths=Array.isArray(me.death_log)?me.death_log:[];
+            const fightEvents=(Array.isArray(d.teamfights)?d.teamfights:[]).filter(f=>Array.isArray(f.players)&&f.players.some(p=>Number(p.player_slot)===Number(me.player_slot)&&Number(p.deaths)>0)).map(f=>({time:Number(f.start||0),end:Number(f.end||f.start||0)}));
+            const times=deaths.length?deaths.map(x=>Number(x.time||x)):fightEvents.map(x=>x.time);
             const map=el('div','ds-death-map');
             const mapTitle=el('div','muted-sm','Карта смертей · точки приблизительные по координатам OpenDota');
             chartArea.appendChild(mapTitle);
             const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 320 250');
             const bgRect=document.createElementNS('http://www.w3.org/2000/svg','rect');bgRect.setAttribute('x','4');bgRect.setAttribute('y','4');bgRect.setAttribute('width','312');bgRect.setAttribute('height','242');bgRect.setAttribute('rx','18');bgRect.setAttribute('fill','#263b35');bgRect.setAttribute('stroke','#6c8c75');svg.appendChild(bgRect);
             for(let k=1;k<4;k++){const a=document.createElementNS('http://www.w3.org/2000/svg','path');a.setAttribute('d',k===1?'M 12 12 L 308 238':k===2?'M 12 125 L 308 125':'M 160 12 L 160 238');a.setAttribute('stroke','#9bb9a0');a.setAttribute('opacity','.25');svg.appendChild(a);}
-            const pos=Array.isArray(me.deaths_pos)?me.deaths_pos:[];
-            pos.forEach((p,i)=>{const x=Number(p.x),y=Number(p.y);if(!Number.isFinite(x)||!Number.isFinite(y))return;const cx=10+(x+8000)/16000*300,cy=240-(y+8000)/16000*230;const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');dot.setAttribute('cx',String(Math.max(10,Math.min(310,cx))));dot.setAttribute('cy',String(Math.max(10,Math.min(240,cy))));dot.setAttribute('r','7');dot.setAttribute('fill','#ff667e');dot.setAttribute('stroke','#fff');dot.setAttribute('stroke-width','1.5');svg.appendChild(dot);});
+            const pos=me.deaths_pos&&typeof me.deaths_pos==='object'?Object.entries(me.deaths_pos):[];
+            pos.forEach(([key,count])=>{const parts=String(key).split(',').map(Number);const x=parts[0],y=parts[1];if(!Number.isFinite(x)||!Number.isFinite(y))return;const cx=10+(x+8000)/16000*300,cy=240-(y+8000)/16000*230;const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');dot.setAttribute('cx',String(Math.max(10,Math.min(310,cx))));dot.setAttribute('cy',String(Math.max(10,Math.min(240,cy))));dot.setAttribute('r',String(Math.min(12,5+Number(count||1))));dot.setAttribute('fill','#ff667e');dot.setAttribute('stroke','#fff');dot.setAttribute('stroke-width','1.5');dot.appendChild(document.createElementNS('http://www.w3.org/2000/svg','title')).textContent='Смертей: '+count;svg.appendChild(dot);});
             map.appendChild(svg);chartArea.appendChild(map);
             if(times.length){
               const sel=document.createElement('input');sel.type='range';sel.min='0';sel.max=String(times.length-1);sel.value=String(Math.min(Number(sheet.dataset.deathIndex)||0,times.length-1));sel.className='ds-death-range';
@@ -2934,7 +2935,7 @@ tile.onclick = () => openHeroBuild(h);
               sel.oninput=()=>{sheet.dataset.deathIndex=sel.value;label.textContent='Смерть '+(Number(sel.value)+1)+' · '+dsFmtMin(times[Number(sel.value)]);};
               chartArea.appendChild(sel);chartArea.appendChild(label);
               times.forEach((t,i)=>{const b=el('button','pill ds-death-time',dsFmtMin(t));b.onclick=()=>{sel.value=String(i);sel.dispatchEvent(new Event('input'));};chartArea.appendChild(b);});
-            }else chartArea.appendChild(el('div','muted-sm','Список смертей или координаты для этой игры не опубликованы.'));
+            }else chartArea.appendChild(el('div','muted-sm','OpenDota даёт координаты смертей, но не всегда точные таймкоды. На шкале доступны только интервалы командных драк, в которых зафиксирована смерть.'));
           }else{
             const vals=item.values;
             if(vals.length)chartArea.appendChild(dsSvgChart(vals,activeGraph==='gold'?'#f5bd55':'#5bb9ff'));
@@ -2944,12 +2945,12 @@ tile.onclick = () => openHeroBuild(h);
         };
         [['deaths','Смерти'],['damage','Урон'],['gold','Золото']].forEach(([id,label])=>{const b=el('button','pill ds-analysis-tab',label);b.onclick=()=>{activeGraph=id;tabbar.querySelectorAll('button').forEach(x=>x.classList.remove('active'));b.classList.add('active');drawGraph();};if(id==='deaths')b.classList.add('active');tabbar.appendChild(b);});
         sheet.appendChild(tabbar);sheet.appendChild(chartArea);drawGraph();
-        const killerCounts={};(Array.isArray(me.killed_by)?me.killed_by:[]).forEach(k=>{const key=String(k.key||k.killer||k);killerCounts[key]=(killerCounts[key]||0)+Number(k.count||1);});
+        const killerCounts={};if(me.killed_by&&typeof me.killed_by==='object'){if(Array.isArray(me.killed_by))me.killed_by.forEach(k=>{const key=String(k.key||k.killer||k.hero_id||'');if(key)killerCounts[key]=(killerCounts[key]||0)+Number(k.count||1);});else Object.entries(me.killed_by).forEach(([key,count])=>killerCounts[key]=Number(count)||0);}
         const killer=Object.entries(killerCounts).sort((a,b)=>b[1]-a[1])[0];
         const killerBox=el('div','ds-analysis-section');killerBox.appendChild(el('b','','Кто чаще всего тебя убивал'));
-        if(killer){killerBox.appendChild(el('div','muted-sm','OpenDota зафиксировала наиболее частого убийцу: '+killer[0]+' · '+killer[1]+' раз(а).'));}
+        if(killer){const killerHero=heroes[Number(killer[0])]||{};killerBox.appendChild(el('div','muted-sm','Чаще всего убивал: '+(killerHero.localized_name||killer[0])+' · '+killer[1]+' раз(а).'));}
         else killerBox.appendChild(el('div','muted-sm','Данные об убийцах не опубликованы для этого матча.'));
-        const counter=el('button','btn-cyan-bright','Как играть против героя →');counter.onclick=()=>{state.inspectMatch=null;state.inspectHero=Object.values(heroes).find(x=>x.localized_name===String(killer?.[0]))||null;renderModal();};killerBox.appendChild(counter);sheet.appendChild(killerBox);
+        const counter=el('button','btn-cyan-bright','Как играть против героя →');counter.disabled=!killer;counter.onclick=()=>{const kh=heroes[Number(killer?.[0])];if(kh){state.inspectMatch=null;state.inspectHero={...kh,raw:(kh.name||'').replace('npc_dota_hero_','')};renderModal();}};killerBox.appendChild(counter);sheet.appendChild(killerBox);
         const advantage=Array.isArray(d.radiant_gold_adv)?d.radiant_gold_adv:[];
         const winBox=el('div','ds-analysis-section');winBox.appendChild(el('b','','Динамика преимущества команд'));
         if(advantage.length){winBox.appendChild(dsSvgChart(advantage.map((v,i)=>Number(v)), '#8fd17e'));winBox.appendChild(el('div','muted-sm','Это преимущество по золоту из OpenDota, а не официальный график вероятности победы Valve.'));}else winBox.appendChild(el('div','muted-sm','Официальная вероятность победы Valve через публичный API не предоставляется. График преимущества недоступен.'));
