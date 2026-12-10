@@ -751,6 +751,38 @@
     .ds-death-time{font-size:11px;padding:6px 9px;margin:3px}
     .ds-analysis-section> b{display:block;margin-bottom:9px}
     .ds-tip-card{padding:10px 0;border-top:1px solid #ffffff12}.ds-tip-card b{display:block;margin-bottom:4px;color:#ffca72}
+    .ds-analysis-heading{font-size:19px;font-weight:850;margin:22px 0 11px;color:#f1f5fb}
+    .ds-topic-list,.ds-fight-list,.ds-coach-list{display:grid;gap:9px}
+    .ds-topic-card,.ds-fight-card,.ds-coach-question{background:#1b263b;border:1px solid #ffffff12;border-radius:15px;padding:13px}
+    .ds-topic-top,.ds-fight-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:5px}
+    .ds-topic-top b,.ds-fight-card-head b{font-size:15px}
+    .ds-topic-arrow{font-size:23px;color:#8290a8}
+    .ds-topic-detail{font-size:12px;color:#9eabc0;margin-top:8px;line-height:1.5}
+    .ds-team-tabs{display:flex;gap:5px;padding:4px;background:#0d1728;border-radius:999px;margin:10px 0}
+    .ds-team-tab{flex:1;border:0;background:transparent;color:#9ca9be}
+    .ds-team-tab.active{background:#26334a;color:#f4f7fc}
+    .ds-team-panel{background:#1b263b;border:1px solid #ffffff12;border-radius:16px;padding:12px}
+    .ds-team-metric-row{display:flex;align-items:center;gap:9px;padding:7px 3px;border-bottom:1px solid #ffffff0d}
+    .ds-team-metric-row:last-child{border-bottom:0}
+    .ds-team-metric-row.is-me{background:#18374b;border-radius:11px;outline:1px solid #27c7dc}
+    .ds-team-metric-avatar{width:34px;height:34px;border-radius:50%;object-fit:cover}
+    .ds-team-metric-body{flex:1;min-width:0}
+    .ds-team-metric-name{font-size:12px;color:#dce5f2;margin-bottom:5px}
+    .ds-team-metric-track{height:8px;background:#ffffff12;border-radius:99px;overflow:hidden}
+    .ds-team-metric-track i{height:100%;display:block;border-radius:99px}
+    .ds-team-metric-value{font-size:13px;min-width:35px;text-align:right}
+    .ds-fight-card{padding:12px}
+    .ds-fight-score{font-weight:850;color:#55d5e8;background:#102d40;padding:5px 9px;border-radius:9px}
+    .ds-fight-mine{font-size:12px;color:#d7e3f2;margin-top:8px}
+    .ds-draft-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#1b263b;border-radius:16px;padding:12px}
+    .ds-draft-col> b{display:block;font-size:11px;color:#55d5e8;margin-bottom:8px}
+    .ds-draft-col:last-child> b{color:#f18a83}
+    .ds-draft-hero{display:flex;align-items:center;gap:7px;margin:6px 0;font-size:11px;color:#dce5f2}
+    .ds-draft-hero img{width:29px;height:29px;border-radius:8px;object-fit:cover}
+    .ds-coach-question{padding:0;overflow:hidden}
+    .ds-coach-question summary{padding:13px;cursor:pointer;font-weight:650;list-style:none}
+    .ds-coach-question summary::-webkit-details-marker{display:none}
+    .ds-coach-answer{padding:0 13px 13px;line-height:1.55}
     @media(max-width:390px){.ds-quick-board{grid-template-columns:repeat(2,minmax(0,1fr))}.ds-team-columns{gap:6px}.ds-team-col{padding:7px}.ds-team-player img{width:29px;height:29px}}
   </style>
 </head>
@@ -3035,6 +3067,115 @@ tile.onclick = () => openHeroBuild(h);
         const events=(Array.isArray(me.deaths)?me.deaths:[]).map(x=>typeof x==='number'?x:Number(x.time||0)).filter(Number.isFinite).sort((a,b)=>a-b);
         events.forEach((t,i)=>{const b=el('button','pill ds-death-time','Смерть '+(i+1)+' · '+dsFmtMin(t));b.onclick=()=>{activeGraph='deaths';tabbar.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x.textContent==='Смерти'));drawGraph();};clip.appendChild(b);});
         sheet.appendChild(clip);
+
+        // Расширенный разбор в структуре референсов: темы, командная статистика, драки, драфт и тренер.
+        const sectionTitle=(icon,title)=>{const n=el('div','ds-analysis-heading',icon+'  '+title);sheet.appendChild(n);return n;};
+        const topicCard=(title,desc,detail)=>{
+          const card=el('div','ds-topic-card');const top=el('div','ds-topic-top');
+          top.appendChild(el('b','',title));top.appendChild(el('span','ds-topic-arrow','›'));card.appendChild(top);
+          card.appendChild(el('div','muted-sm',desc));
+          if(detail){const more=el('div','ds-topic-detail',detail);card.appendChild(more);}
+          return card;
+        };
+
+        // Сводка и темы матча
+        sectionTitle('📈','По темам');
+        const topicList=el('div','ds-topic-list');
+        const deathCount=Number(me.deaths)||0, deathTimes=Array.isArray(me.deaths)?me.deaths:[];
+        const enemyKillers=Object.entries(killerCounts).sort((a,b)=>b[1]-a[1]);
+        const topKiller=enemyKillers[0];
+        topicList.appendChild(topicCard('Смерти',deathCount+' за матч · '+(deathTimes.length?deathTimes.length+' таймкодов':'таймкоды не опубликованы'),deathTimes.length?deathTimes.map(x=>dsFmtMin(typeof x==='number'?x:x.time||0)).join(' · '):'Детальные таймкоды смертей доступны не для каждой игры.'));
+        topicList.appendChild(topicCard('Главный соперник',topKiller?((heroes[Number(topKiller[0])]||{}).localized_name||'Герой')+': '+topKiller[1]+' убийств':'Нет данных об убийцах','Герой, который чаще всего убивал тебя по данным матча.'));
+        topicList.appendChild(topicCard('Фарм',(Number(m.gold_per_min)||0)+' золота в минуту · '+(Number(m.xp_per_min)||0)+' опыта в минуту','Добивания: '+(Number(m.last_hits)||0)+' · Денай: '+(Number(m.denies)||0)));
+        const fights=Array.isArray(d.teamfights)?d.teamfights:[];
+        const myFights=fights.filter(f=>Array.isArray(f.players)&&f.players.some(p=>Number(p.player_slot)===Number(me.player_slot)));
+        topicList.appendChild(topicCard('Драки',myFights.length+' из '+fights.length+' командных драк содержат твою статистику','Показатели участия рассчитаны по массиву teamfights OpenDota.'));
+        const itemNames=(me.purchase_log||[]).slice(-5).map(x=>x.key||x.item).filter(Boolean);
+        topicList.appendChild(topicCard('Закуп',(Number(me.total_gold)||0)?'Заработано золота: '+Number(me.total_gold).toLocaleString('ru-RU'):'История предметов',itemNames.length?'Последние покупки: '+itemNames.join(', '):'Подробная история покупок недоступна.'));
+        topicList.appendChild(topicCard('Перевес команды',advantage.length?'Финальное преимущество Radiant: '+Number(advantage[advantage.length-1]).toLocaleString('ru-RU'):'График преимущества недоступен','Это разница по золоту, а не официальный шанс победы.'));
+        sheet.appendChild(topicList);
+
+        // Командные показатели с переключением смертей / драк / золота.
+        sectionTitle('👥','Ты и команда');
+        const teamIntro=el('div','muted-sm','Сравнение игроков обеих команд по данным OpenDota.');sheet.appendChild(teamIntro);
+        const teamTabs=el('div','ds-team-tabs'),teamPanel=el('div','ds-team-panel');
+        let teamMode='deaths';
+        const teamMetric=(p,mode)=>{
+          if(mode==='deaths')return Number(p.deaths)||0;
+          if(mode==='fights'){const slot=Number(p.player_slot);return fights.filter(f=>Array.isArray(f.players)&&f.players.some(x=>Number(x.player_slot)===slot)).length;}
+          return Number(p.net_worth)||Number(p.total_gold)||0;
+        };
+        const drawTeamPanel=()=>{
+          teamPanel.innerHTML='';
+          const rows=[...radiant,...dire].sort((a,b)=>Number(a.player_slot)-Number(b.player_slot));
+          if(!rows.length){teamPanel.appendChild(el('div','muted-sm','Составы команд недоступны.'));return;}
+          const max=Math.max(1,...rows.map(p=>teamMetric(p,teamMode)));
+          rows.forEach(p=>{
+            const line=el('div','ds-team-metric-row');
+            const ph=heroes[p.hero_id]||{},name=ph.localized_name||'Герой '+p.hero_id;
+            line.appendChild(imgEl((ph.name||'').replace('npc_dota_hero_','')?HERO_IMG+(ph.name||'').replace('npc_dota_hero_','')+'.png':FALLBACK_AVA,'ds-team-metric-avatar'));
+            const body=el('div','ds-team-metric-body');body.appendChild(el('div','ds-team-metric-name',name));
+            const track=el('div','ds-team-metric-track'),fill=el('i','');fill.style.width=(teamMetric(p,teamMode)/max*100)+'%';fill.style.background=Number(p.player_slot)<128?'#28c6dc':'#f07878';track.appendChild(fill);body.appendChild(track);line.appendChild(body);
+            line.appendChild(el('b','ds-team-metric-value',teamMode==='gold'?Math.round(teamMetric(p,teamMode)/1000*10)/10+'k':String(teamMetric(p,teamMode))));
+            if(Number(p.player_slot)===Number(me.player_slot))line.classList.add('is-me');
+            teamPanel.appendChild(line);
+          });
+          const radiantTotal=rows.filter(p=>Number(p.player_slot)<128).reduce((a,p)=>a+teamMetric(p,teamMode),0);
+          const direTotal=rows.filter(p=>Number(p.player_slot)>=128).reduce((a,p)=>a+teamMetric(p,teamMode),0);
+          teamIntro.textContent=teamMode==='deaths'?'Смерти игроков: Radiant '+radiantTotal+' · Dire '+direTotal:teamMode==='fights'?'Участие в драках по числу событий: Radiant '+radiantTotal+' · Dire '+direTotal:'Суммарное золото/состояние: Radiant '+Math.round(radiantTotal/1000*10)/10+'k · Dire '+Math.round(direTotal/1000*10)/10+'k';
+        };
+        [['deaths','Смерти'],['fights','Драки'],['gold','Золото']].forEach(([mode,label])=>{
+          const b=el('button','pill ds-team-tab'+(mode==='deaths'?' active':''),label);
+          b.onclick=()=>{teamMode=mode;teamTabs.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));drawTeamPanel();};
+          teamTabs.appendChild(b);
+        });
+        sheet.appendChild(teamTabs);sheet.appendChild(teamPanel);drawTeamPanel();
+
+        // Драки — только фактические интервалы и значения из teamfights, без выдуманного видеоплеера.
+        sectionTitle('⚔️','Командные драки');
+        const fightList=el('div','ds-fight-list');
+        if(fights.length){
+          fights.forEach((fight,index)=>{
+            const participants=Array.isArray(fight.players)?fight.players:[];
+            const own=participants.filter(p=>Number(p.player_slot)<128),opp=participants.filter(p=>Number(p.player_slot)>=128);
+            const deathsOwn=own.reduce((a,p)=>a+(Number(p.deaths)||0),0),deathsOpp=opp.reduce((a,p)=>a+(Number(p.deaths)||0),0);
+            const start=Number(fight.start)||0,end=Number(fight.end)||start;
+            const card=el('div','ds-fight-card');
+            const headRow=el('div','ds-fight-card-head');headRow.appendChild(el('b','',dsFmtMin(start)+' – '+dsFmtMin(end)));
+            headRow.appendChild(el('span','ds-fight-score',deathsOwn+':'+deathsOpp));card.appendChild(headRow);
+            const summary=el('div','muted-sm','Потери: Radiant '+deathsOwn+' · Dire '+deathsOpp+' · участники: '+participants.length);
+            card.appendChild(summary);
+            const mine=participants.find(p=>Number(p.player_slot)===Number(me.player_slot));
+            if(mine)card.appendChild(el('div','ds-fight-mine','Твои показатели: '+(Number(mine.kills)||0)+' убийств · '+(Number(mine.deaths)||0)+' смертей · '+(Number(mine.assists)||0)+' ассистов'));
+            const jump=el('button','pill ds-death-time','К моменту '+dsFmtMin(start));
+            jump.onclick=()=>{const seek=sheet.querySelector('.ds-death-range');if(seek&&seek.max!=='0'){seek.value=String(Math.min(Number(seek.max),Math.max(0,Math.round(start/Math.max(1,dur)*Number(seek.max)))));seek.dispatchEvent(new Event('input'));}else{chartArea.scrollIntoView({behavior:'smooth',block:'center'});}};
+            card.appendChild(jump);fightList.appendChild(card);
+          });
+        }else fightList.appendChild(el('div','muted-sm','OpenDota не вернула список командных драк для этого матча.'));
+        sheet.appendChild(fightList);
+
+        // Драфт обеих сторон.
+        sectionTitle('🎮','Драфт');
+        const draft=el('div','ds-draft-grid');
+        [[radiant,'ТВОЯ КОМАНДА'],[dire,'ИХ КОМАНДА']].forEach(([arr,label])=>{
+          const col=el('div','ds-draft-col');col.appendChild(el('b','',label));
+          arr.forEach(p=>{const ph=heroes[p.hero_id]||{};const rawHero=(ph.name||'').replace('npc_dota_hero_','');const item=el('div','ds-draft-hero');item.appendChild(imgEl(rawHero?HERO_IMG+rawHero+'.png':FALLBACK_AVA));item.appendChild(el('span','',ph.localized_name||'Герой'));col.appendChild(item);});
+          draft.appendChild(col);
+        });
+        sheet.appendChild(draft);
+
+        // Вопросы тренеру — ответы формируются только из доступных данных конкретного матча.
+        sectionTitle('💬','Спроси тренера');
+        const coach=el('div','ds-coach-list');
+        const deathQuestion=deathCount?'В матче у тебя '+deathCount+' смертей. Самые опасные моменты отмечены в разделе смертей.':'Детальные данные о смертях не найдены.';
+        const questions=[
+          ['Какая смерть стоила дороже всего?',deathTimes.length?'OpenDota вернула таймкоды смертей, но не всегда публикует потерянное из-за них преимущество. Сверь время смерти с графиком преимущества.':deathQuestion],
+          ['Где я в проигранных драках?',myFights.length?'Ты участвовал в '+myFights.length+' драках с опубликованной статистикой. Открой карточки драк выше и сравни потери команд.':'Нет детальной статистики командных драк для этого матча.'],
+          ['Кого в моей команде убивали чаще всего?',(()=>{const p=[...team].sort((a,b)=>(Number(b.deaths)||0)-(Number(a.deaths)||0))[0];return p?((heroes[p.hero_id]||{}).localized_name||'Игрок')+' — '+(Number(p.deaths)||0)+' смертей.':'Нет статистики игроков.';})()],
+          ['В чём я сильнее и слабее других игроков на этом герое?', 'Твои показатели: '+(Number(m.kills)||0)+'/'+deathCount+'/'+(Number(m.assists)||0)+' KDA, '+(Number(m.gold_per_min)||0)+' GPM, '+(Number(m.last_hits)||0)+' добиваний. Сравнение с другими матчами требует истории игр на герое.']
+        ];
+        questions.forEach(([q,a])=>{const details=el('details','ds-coach-question');const summary=el('summary','',q);details.appendChild(summary);details.appendChild(el('div','muted-sm ds-coach-answer',a));coach.appendChild(details);});
+        sheet.appendChild(coach);
       }catch(err){
         if(!sheet.isConnected)return;
         progress.innerHTML='<b>Не удалось загрузить расширенную статистику</b><div class="muted-sm">'+String(err.message||err)+'</div><div class="muted-sm">Базовое табло выше доступно. Проверь, что матч публичный и OpenDota обработала его.</div>';
