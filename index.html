@@ -680,6 +680,41 @@
       .prof-rank-card .prof-rank-title { font-size:22px; }
       .prof-medal-wrap { width:82px; height:82px; }
     }
+
+    /* Profile: My Game panels */
+    .mygame-modal-bg { z-index:1200; }
+    .mygame-sheet { width:min(100%,760px); max-height:min(88vh,900px); overflow-y:auto; overflow-x:hidden; padding:16px; box-sizing:border-box; }
+    .mygame-head { gap:10px; margin-bottom:8px; }
+    .mygame-head b { font-size:19px; line-height:1.25; }
+    .mygame-subtitle { margin:0 0 14px; line-height:1.4; }
+    .mygame-summary-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:8px 0 14px; }
+    .mygame-summary-stat { min-width:0; padding:12px 8px; border:1px solid rgba(116,151,201,.2); border-radius:14px; background:linear-gradient(145deg,rgba(37,51,73,.92),rgba(22,29,43,.96)); text-align:center; }
+    .mygame-summary-stat b { display:block; font-size:22px; font-weight:900; color:#f4f7ff; }
+    .mygame-summary-stat small { display:block; margin-top:3px; color:var(--muted); font-size:11px; }
+    .mygame-hero-stat { display:flex; align-items:center; gap:11px; min-width:0; padding:10px; margin:7px 0; border:1px solid rgba(116,151,201,.16); border-radius:14px; background:rgba(30,40,58,.76); }
+    .mygame-hero-pic { width:66px; height:52px; object-fit:cover; border-radius:9px; flex:0 0 auto; }
+    .mygame-hero-info { min-width:0; flex:1; }
+    .mygame-hero-info b { display:block; font-size:14px; }
+    .mygame-hero-wr { margin-top:3px; color:#39d98a; font-size:13px; font-weight:900; }
+    .mygame-footnote { margin:12px 2px 4px; line-height:1.4; }
+    .mygame-match-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 0; border-bottom:1px solid rgba(130,150,180,.16); cursor:pointer; }
+    .mygame-match-main { display:flex; align-items:center; gap:9px; min-width:0; flex:1; }
+    .mygame-match-hero { width:58px; height:44px; object-fit:cover; border-radius:9px; flex:0 0 auto; }
+    .mygame-match-info { min-width:0; }
+    .mygame-match-name { display:block; font-size:13px; line-height:1.3; }
+    .mygame-match-info .muted-sm { font-size:11px; line-height:1.4; overflow-wrap:anywhere; }
+    .mygame-analyze-btn { flex:0 0 auto; border:1px solid rgba(88,164,240,.32); border-radius:11px; background:rgba(60,133,218,.16); color:#b9dcff; font-size:11px; font-weight:800; padding:8px 9px; }
+    .mygame-empty,.mygame-placeholder { padding:24px 14px; margin-top:8px; border:1px solid rgba(116,151,201,.2); border-radius:16px; background:rgba(30,40,58,.7); text-align:center; line-height:1.45; }
+    .mygame-placeholder { display:flex; flex-direction:column; align-items:center; gap:8px; }
+    .mygame-placeholder-icon { font-size:34px; }
+    @media(max-width:390px) {
+      .mygame-sheet { padding:13px; }
+      .mygame-head b { font-size:17px; }
+      .mygame-summary-stat b { font-size:19px; }
+      .mygame-hero-pic { width:58px; height:46px; }
+      .mygame-match-hero { width:49px; height:39px; }
+      .mygame-analyze-btn { padding:7px 6px; font-size:10px; }
+    }
   </style>
 </head>
 <body>
@@ -766,6 +801,7 @@ pickPoolOnly: false,
       heroes: {},
       matches: [],
       showAllMatches: false,
+      myGamePanel: null,
      inspectMatch: null,
       inspectHero: null,
       heroBuildTab: 'svit',
@@ -1267,28 +1303,7 @@ pickPoolOnly: false,
        ========================================================================= */
     function buildHomeBottom(pad, wr, favHero, top3) {
      
-      // 1. Верхняя пара карточек (Онлайн и Связки)
-      const topPair = el('div', 'grid-2');
-
-      const p1 = el('div', 'widget-box');
-      p1.style.minHeight = '105px';
-      const p1Num = el('div', '', '8 🟢');
-      p1Num.style.fontSize = '24px'; p1Num.style.fontWeight = '900'; p1Num.style.color = 'var(--green)';
-      p1.appendChild(p1Num);
-      p1.appendChild(el('div', 'muted-sm', 'ищут команду сейчас'));
-      topPair.appendChild(p1);
-
-      const p2 = el('div', 'widget-box');
-      p2.style.minHeight = '105px';
-      const p2Top = el('div', 'flex-gap8');
-      const im1 = imgEl(HERO_IMG + 'mirana.png'); im1.style.width = '34px'; im1.style.height = '34px'; im1.style.borderRadius = '8px'; im1.style.objectFit = 'cover';
-      const im2 = imgEl(HERO_IMG + 'legion_commander.png'); im2.style.width = '34px'; im2.style.height = '34px'; im2.style.borderRadius = '8px'; im2.style.objectFit = 'cover';
-      const synWr = el('b', '', '64 %'); synWr.style.color = 'var(--green)'; synWr.style.fontSize = '18px';
-      p2Top.appendChild(im1); p2Top.appendChild(im2); p2Top.appendChild(synWr);
-      p2.appendChild(p2Top);
-      p2.appendChild(el('div', 'muted-sm', 'Mirana и Legion Commander'));
-      topPair.appendChild(p2);
-      pad.appendChild(topPair);
+      // Убраны неподтверждённые онлайн-счётчики и вымышленные связки героев.
 
      /* =========================================================================
        МОДУЛЬ 6.6: ВКЛАДКА «ПИК» (Драфт-помощник и контр-пики)
@@ -2444,6 +2459,114 @@ tile.onclick = () => openHeroBuild(h);
   /* =========================================================================
        МОДУЛЬ 6.8: ВКЛАДКА «ПРОФИЛЬ» (полная версия по всем 3 скриншотам)
        ========================================================================= */
+    function openMyGamePanel(type) {
+      state.myGamePanel = type;
+      state.inspectMatch = null;
+      renderModal();
+    }
+
+    function renderMyGamePanel(root) {
+      const type = state.myGamePanel;
+      if (!type) return;
+      const matches = (Array.isArray(state.matches) ? state.matches : []).slice(0,10);
+      const heroes = state.heroes || {};
+      const bg = el('div','modal-bg mygame-modal-bg');
+      bg.onclick = e => { if(e.target===bg){state.myGamePanel=null;renderModal();} };
+      const sheet = el('div','modal-sheet mygame-sheet');
+      sheet.appendChild(el('div','sheet-handle'));
+      const headings = {
+        stats:['📊 Моя статистика','Показатели героев по последним 10 матчам'],
+        history:['⠿ История матчей','Последние 10 игр. Каждую можно открыть для разбора.'],
+        analyze:['🔬 Разобрать матч','Выбери одну из последних 10 игр для просмотра разбора.'],
+        reviews:['📝 История разборов','История разборов появится здесь, когда мы добавим сохранение результатов.'],
+        coach:['🎓 Твой тренер','Раздел пока готовится. Позже добавим цели, динамику и персональные рекомендации.']
+      };
+      const [title,subtitle]=headings[type]||headings.stats;
+      const head=el('div','flex-between mygame-head');
+      head.appendChild(el('b','',title));
+      const close=el('button','pill circle-btn','✕');
+      close.type='button';close.onclick=()=>{state.myGamePanel=null;renderModal();};
+      head.appendChild(close);sheet.appendChild(head);
+      sheet.appendChild(el('div','muted-sm mygame-subtitle',subtitle));
+
+      const matchRow=(m,index)=>{
+        const h=heroes[m.hero_id]||{};
+        const raw=(h.name||'').replace('npc_dota_hero_','');
+        const won=(m.player_slot<128)===m.radiant_win;
+        const row=el('div','mygame-match-row');
+        const left=el('div','mygame-match-main');
+        const pic=imgEl(raw?HERO_IMG+raw+'.png':FALLBACK_AVA,'mygame-match-hero');
+        pic.onerror=()=>{pic.onerror=null;pic.src=FALLBACK_AVA;};
+        left.appendChild(pic);
+        const info=el('div','mygame-match-info');
+        info.appendChild(el('b','mygame-match-name',(h.localized_name||'Герой')+' · '+(won?'Победа':'Поражение')));
+        const d=m.start_time?new Date(Number(m.start_time)*1000).toLocaleString('ru-RU',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):('Матч №'+(index+1));
+        info.appendChild(el('div','muted-sm',d+' · '+fmtTime(Number(m.duration)||0)));
+        info.appendChild(el('div','muted-sm',(m.kills??0)+'/'+(m.deaths??0)+'/'+(m.assists??0)+' KDA · '+(m.last_hits??0)+' CS · '+(m.gold_per_min??0)+' GPM'));
+        left.appendChild(info);row.appendChild(left);
+        const action=el('button','mygame-analyze-btn',type==='history'?'Разбор ›':'Разобрать ›');
+        action.type='button';
+        action.onclick=e=>{e.stopPropagation();state.myGamePanel=null;state.inspectMatch=m;renderModal();};
+        row.appendChild(action);
+        row.onclick=()=>{state.myGamePanel=null;state.inspectMatch=m;renderModal();};
+        return row;
+      };
+
+      if(type==='stats'){
+        if(!matches.length){
+          sheet.appendChild(el('div','mygame-empty','Матчи пока не найдены. Открой историю матчей в Steam и обнови профиль.'));
+        } else {
+          const byHero={};
+          matches.forEach(m=>{
+            const id=Number(m.hero_id);
+            if(!byHero[id])byHero[id]={id,games:0,wins:0,k:0,d:0,a:0,gpm:0,xpm:0};
+            const x=byHero[id];x.games++;
+            if((m.player_slot<128)===m.radiant_win)x.wins++;
+            x.k+=Number(m.kills)||0;x.d+=Number(m.deaths)||0;x.a+=Number(m.assists)||0;
+            x.gpm+=Number(m.gold_per_min)||0;x.xpm+=Number(m.xp_per_min)||0;
+          });
+          const sorted=Object.values(byHero).sort((a,b)=>b.games-a.games||((b.k+b.a)/Math.max(1,b.d))-((a.k+a.a)/Math.max(1,a.d)));
+          const summary=el('div','mygame-summary-grid');
+          [[matches.length,'Матчей'],[sorted.length,'Героев'],[Math.round(matches.filter(m=>(m.player_slot<128)===m.radiant_win).length/matches.length*100)+'%','Общий винрейт']].forEach(([v,l])=>{
+            const box=el('div','mygame-summary-stat');box.appendChild(el('b','',String(v)));box.appendChild(el('small','',l));summary.appendChild(box);
+          });
+          sheet.appendChild(summary);
+          sorted.forEach(x=>{
+            const h=heroes[x.id]||{};
+            const raw=(h.name||'').replace('npc_dota_hero_','');
+            const card=el('div','mygame-hero-stat');
+            const pic=imgEl(raw?HERO_IMG+raw+'.png':FALLBACK_AVA,'mygame-hero-pic');
+            pic.onerror=()=>{pic.onerror=null;pic.src=FALLBACK_AVA;};
+            card.appendChild(pic);
+            const info=el('div','mygame-hero-info');
+            info.appendChild(el('b','',h.localized_name||'Герой'));
+            const wr=Math.round(x.wins/x.games*1000)/10;
+            info.appendChild(el('div','mygame-hero-wr',wr.toFixed(1).replace('.',',')+'% побед · '+x.wins+'/'+x.games));
+            info.appendChild(el('div','muted-sm','KDA '+((x.k+x.a)/Math.max(1,x.d)).toFixed(2)+' · '+Math.round(x.gpm/x.games)+' GPM · '+Math.round(x.xpm/x.games)+' XPM'));
+            card.appendChild(info);
+            sheet.appendChild(card);
+          });
+          sheet.appendChild(el('div','muted-sm mygame-footnote','Статистика рассчитана по последним '+matches.length+' матчам, которые доступны в OpenDota.'));
+        }
+      } else if(type==='reviews'){
+        const empty=el('div','mygame-placeholder');
+        empty.appendChild(el('div','mygame-placeholder-icon','📝'));
+        empty.appendChild(el('b','','Пока нет сохранённых разборов'));
+        empty.appendChild(el('div','muted-sm','Позже здесь появится история всех твоих разборов и их результаты.'));
+        sheet.appendChild(empty);
+      } else if(type==='coach'){
+        const empty=el('div','mygame-placeholder');
+        empty.appendChild(el('div','mygame-placeholder-icon','🎓'));
+        empty.appendChild(el('b','','Скоро здесь будет твой тренер'));
+        empty.appendChild(el('div','muted-sm','Оставили раздел свободным, чтобы позже добавить именно те функции, которые ты задумал.'));
+        sheet.appendChild(empty);
+      } else {
+        if(!matches.length) sheet.appendChild(el('div','mygame-empty','Последние матчи не найдены. Проверь открытость истории матчей Steam.'));
+        else matches.forEach((m,i)=>sheet.appendChild(matchRow(m,i)));
+      }
+      bg.appendChild(sheet);root.appendChild(bg);
+    }
+
     function buildProfile(zh, pad) {
       pad.classList.add('prof-pad');
       zh.appendChild(imgEl('https://www.opendota' + '.com/assets/images/dota2/map/detailed_733.webp', 'prof-banner-bg'));
@@ -2598,34 +2721,29 @@ tile.onclick = () => openHeroBuild(h);
 
       addGroupRows(pad, new Array(
         {
-          ico: '📶',
-          title: 'Моя статистика',
-          sub: 'Герои и форма по последним играм',
-          onClick: () => { state.tab = 'home'; window.scrollTo({ top: 0, behavior: 'smooth' }); render(); }
+          ico: '📶', title: 'Моя статистика',
+          sub: 'Все герои и показатели по последним 10 играм',
+          onClick: () => openMyGamePanel('stats')
         },
         {
-          ico: '📝',
-          title: 'Последний разбор',
-          sub: state.matches.length ? 'Нажми, чтобы открыть разбор последней игры' : 'Готовых разборов пока нет, выбери матч в списке',
-          onClick: () => { if (state.matches.length) { state.inspectMatch = state.matches[0]; renderModal(); } }
+          ico: '📝', title: 'Последний разбор',
+          sub: 'История сохранённых разборов',
+          onClick: () => openMyGamePanel('reviews')
         },
         {
-          ico: '⠿',
-          title: 'История матчей',
-          sub: 'Все игры и разборы по ним',
-          onClick: () => { state.tab = 'home'; state.showAllMatches = true; window.scrollTo({ top: 0, behavior: 'smooth' }); render(); }
+          ico: '⠿', title: 'История матчей',
+          sub: 'Последние 10 игр и возможность открыть разбор каждой',
+          onClick: () => openMyGamePanel('history')
         },
         {
-          ico: '🔬',
-          title: 'Разобрать матч',
-          sub: 'Любой из последних матчей: нажми на матч в списке',
-          onClick: () => { if (state.matches.length) { state.inspectMatch = state.matches[0]; renderModal(); } }
+          ico: '🔬', title: 'Разобрать матч',
+          sub: 'Выбери любой из последних 10 матчей',
+          onClick: () => openMyGamePanel('analyze')
         },
         {
-          ico: '🎓',
-          title: 'Твой тренер',
-          sub: 'Динамика, предметы и план',
-          onClick: () => { state.tab = 'tier'; window.scrollTo({ top: 0, behavior: 'smooth' }); render(); }
+          ico: '🎓', title: 'Твой тренер',
+          sub: 'Скоро: динамика, предметы и персональный план',
+          onClick: () => openMyGamePanel('coach')
         }
       ));
 
@@ -2642,6 +2760,15 @@ tile.onclick = () => openHeroBuild(h);
       const hAcc = el('div', 'prof-sec-head');
       hAcc.appendChild(el('div', 'prof-sec-title', '🔑 Аккаунт'));
       pad.appendChild(hAcc);
+
+      if (!state.accId) {
+        addGroupRows(pad, new Array({
+          ico: '🔎',
+          title: 'Найти аккаунт по ID',
+          sub: 'Посмотреть небольшую статистику профиля Dota 2',
+          onClick: openPlayerIdSearch
+        }));
+      }
 
       addGroupRows(pad, new Array(
         {
@@ -2701,6 +2828,7 @@ tile.onclick = () => openHeroBuild(h);
     function renderModal() {
       const mRoot = document.getElementById('modalRoot');
       mRoot.innerHTML = '';
+      if (state.myGamePanel) { renderMyGamePanel(mRoot); return; }
        if (state.inspectHero) {
         const h = state.inspectHero;
         const page = el('div', 'hero-page');
