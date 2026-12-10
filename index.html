@@ -1279,7 +1279,10 @@ pickPoolOnly: false,
         rPill.appendChild(el('span', '', getRankName(state.rankTier)));
       }
       pills.appendChild(rPill);
-      const qPill = el('div', 'pill circle-btn', '?');
+      const qPill = el('button', 'pill home-support-pill', 'Поддержка');
+      qPill.type = 'button';
+      qPill.setAttribute('aria-label', 'Открыть центр поддержки');
+      qPill.onclick = () => window.DotaStatSupport?.open('faq');
       pills.appendChild(qPill);
       pills.classList.add('home-pills');
       top.appendChild(pills);
@@ -4107,5 +4110,11 @@ button:focus-visible,.btn:focus-visible,.pill:focus-visible{outline:2px solid #e
 .ds-admin-ticket.selected{background:#31191c!important;border-color:#b52d39!important}
 .ds-help-foot{background:#101010!important;border-color:#333!important}
 @media(max-width:600px){button,.btn{min-height:42px}.pill{min-height:40px}}
+</style>
+<style id="dotastat-home-support-button">
+.home-auth-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0}
+.home-support-pill{min-height:38px!important;height:38px;padding:0 13px!important;border:1px solid #8e2630!important;background:#241315!important;color:#fff!important;font-size:12px!important;font-weight:700!important;white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.home-support-pill:active{background:#3a171b!important}
+@media(max-width:380px){.home-support-pill{padding:0 9px!important;font-size:11px!important}.home-auth-actions{gap:5px}}
 </style></body>
 </html>
