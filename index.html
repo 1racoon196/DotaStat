@@ -3637,11 +3637,21 @@ talNote.setAttribute('style', 'font-size: 8px !important; color: #6b768e !import
         talCard.appendChild(talNote);
         pad.appendChild(talCard);
 
-        // Ссылка Открыть гайд в Steam
-        const steamLink = el('div', '', '((o)) Открыть гайд в Steam ↗');
+        // Поиск актуальных гайдов Steam для выбранного героя.
+        const steamLink = el('div', '', 'Открыть гайд в Steam ↗');
         steamLink.style.cssText = 'text-align:center;color:#e32636;font-size:13px;font-weight:700;padding:8px 0 18px 0;cursor:pointer;';
-        steamLink.onclick = () => {
-          window.open('https://steamcommunity.com', '_blank');
+        steamLink.setAttribute('role', 'link');
+        steamLink.tabIndex = 0;
+        const openSteamGuide = () => {
+          const guideUrl = 'https://steamcommunity.com/app/570/guides/?browsefilter=trend&browsesort=trend&filetype=12&searchText=' + encodeURIComponent(h.name || '');
+          window.open(guideUrl, '_blank', 'noopener');
+        };
+        steamLink.onclick = openSteamGuide;
+        steamLink.onkeydown = (event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            openSteamGuide();
+          }
         };
         pad.appendChild(steamLink);
 
