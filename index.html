@@ -1279,9 +1279,9 @@ pickPoolOnly: false,
         rPill.appendChild(el('span', '', getRankName(state.rankTier)));
       }
       pills.appendChild(rPill);
-      const qPill = el('button', 'pill home-support-pill', 'Поддержка');
+      const qPill = el('button', 'pill circle-btn', '?');
       qPill.type = 'button';
-      qPill.setAttribute('aria-label', 'Открыть центр поддержки');
+      qPill.setAttribute('aria-label', 'Открыть центр помощи');
       qPill.onclick = () => window.DotaStatSupport?.open('faq');
       pills.appendChild(qPill);
       pills.classList.add('home-pills');
@@ -3971,18 +3971,20 @@ let overlay=null,selectedTicket=null,adminData=null,refreshTimer=null;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const initData=()=>window.Telegram?.WebApp?.initData||'';
 const currentUser=()=>Number(window.Telegram?.WebApp?.initDataUnsafe?.user?.id||0);
+const isAdmin=()=>currentUser()===OWNER_ID;
 const api=async(path,opts={})=>{const r=await fetch(API+path,{...opts,headers:{'Content-Type':'application/json','X-Telegram-Init-Data':initData(),...(opts.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.message||d.error||'Не удалось выполнить запрос');return d;};
 function stopRefresh(){if(refreshTimer){clearInterval(refreshTimer);refreshTimer=null;}}
 function ensure(){
 if(overlay)return;
 overlay=document.createElement('div');overlay.className='ds-help-overlay';
-overlay.innerHTML='<section class="ds-help-window" role="dialog" aria-modal="true" aria-label="Поддержка DotaStat"><header class="ds-help-head"><div><div class="ds-help-eyebrow">DOTASTAT / SUPPORT</div><h2>Центр помощи</h2><p>Помощь по приложению и связь со специалистом</p></div><button class="ds-help-close" aria-label="Закрыть">×</button></header><nav class="ds-help-tabs"><button data-tab="faq" class="active">FAQ</button><button data-tab="support">Поддержка</button><button data-tab="tickets">Мои обращения</button><button data-tab="admin" class="ds-help-admin" hidden>Администрирование</button></nav><main class="ds-help-body"></main><footer class="ds-help-foot">DotaStat находится в бета-версии. Спасибо, что помогаете нам улучшать сервис.</footer></section>';
+const admin=isAdmin();
+overlay.innerHTML='<section class="ds-help-window" role="dialog" aria-modal="true" aria-label="Поддержка DotaStat"><header class="ds-help-head"><div><div class="ds-help-eyebrow">DOTASTAT / SUPPORT</div><h2>Центр помощи</h2><p>Помощь по приложению и связь со специалистом</p></div><button class="ds-help-close" aria-label="Закрыть">×</button></header><nav class="ds-help-tabs"><button data-tab="faq" class="active">FAQ</button><button data-tab="support">Поддержка</button><button data-tab="tickets">Мои обращения</button>'+(admin?'<button data-tab="admin" class="ds-help-admin">Администрирование</button>':'')+'</nav><main class="ds-help-body"></main><footer class="ds-help-foot">DotaStat находится в бета-версии. Спасибо, что помогаете нам улучшать сервис.</footer></section>';
 document.body.appendChild(overlay);overlay.querySelector('.ds-help-close').onclick=close;overlay.addEventListener('click',e=>{if(e.target===overlay)close();});overlay.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>open(b.dataset.tab));
-if(currentUser()===OWNER_ID)overlay.querySelector('.ds-help-admin').hidden=false;
+
 }
 function close(){stopRefresh();if(overlay){overlay.remove();overlay=null;}}
 function setTab(tab){overlay.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));}
-function open(tab='faq'){ensure();stopRefresh();overlay.classList.add('visible');setTab(tab);if(tab==='faq')renderFaq();else if(tab==='support')renderSupport();else if(tab==='tickets')renderMyTickets(true);else if(tab==='admin')renderAdmin();if(window.Telegram?.WebApp?.HapticFeedback)window.Telegram.WebApp.HapticFeedback.impactOccurred('light');}
+function open(tab='faq'){if(tab==='admin'&&!isAdmin()){tab='faq';}ensure();stopRefresh();overlay.classList.add('visible');setTab(tab);if(tab==='faq')renderFaq();else if(tab==='support')renderSupport();else if(tab==='tickets')renderMyTickets(true);else if(tab==='admin'&&isAdmin())renderAdmin();if(window.Telegram?.WebApp?.HapticFeedback)window.Telegram.WebApp.HapticFeedback.impactOccurred('light');}
 function renderFaq(){
 const body=overlay.querySelector('.ds-help-body');
 body.innerHTML='<div class="ds-help-intro"><div class="ds-help-mark">D</div><div><h3>Чем можем помочь?</h3><p>Короткие ответы на частые вопросы о DotaStat.</p></div></div><div class="ds-help-faq">'+faq.map(f=>'<details class="ds-help-faq-item"><summary><span class="ds-help-faq-num">'+f[0]+'</span>'+esc(f[1])+'<b>+</b></summary><p>'+esc(f[2])+'</p></details>').join('')+'</div><div class="ds-help-callout"><span>Не нашёл нужный ответ?</span><button class="ds-help-primary" id="ds-faq-to-support">Связаться с поддержкой →</button></div>';
@@ -4116,5 +4118,18 @@ button:focus-visible,.btn:focus-visible,.pill:focus-visible{outline:2px solid #e
 .home-support-pill{min-height:38px!important;height:38px;padding:0 13px!important;border:1px solid #8e2630!important;background:#241315!important;color:#fff!important;font-size:12px!important;font-weight:700!important;white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 .home-support-pill:active{background:#3a171b!important}
 @media(max-width:380px){.home-support-pill{padding:0 9px!important;font-size:11px!important}.home-auth-actions{gap:5px}}
+</style>
+<style id="dotastat-final-tab-theme">
+/* Firm red/black/white palette: keep all selected tabs away from blue */
+.ds-help-tabs button.active,
+[role="tab"][aria-selected="true"],
+[role="tab"].active,
+.tab.active,.tab-btn.active,.nav-tab.active,.nav-item.active{
+  background:#391317!important;border-color:#b52b38!important;color:#fff!important;
+}
+.ds-help-tabs button{background:#1b1b1b!important;border-color:#383838!important;color:#d0d0d0!important}
+.ds-help-tabs button:hover{background:#2b1719!important;border-color:#87313a!important;color:#fff!important}
+.home-support-pill{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;padding:0!important;border-radius:50%!important}
+.ds-help-admin[hidden]{display:none!important}
 </style></body>
 </html>
