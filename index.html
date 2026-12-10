@@ -2985,10 +2985,11 @@ tile.onclick = () => openHeroBuild(h);
             const fightEvents=(Array.isArray(d.teamfights)?d.teamfights:[]).filter(f=>Array.isArray(f.players)&&f.players.some(p=>Number(p.player_slot)===Number(me.player_slot)&&Number(p.deaths)>0)).map(f=>({time:Number(f.start||0),end:Number(f.end||f.start||0)}));
             const times=deaths.length?deaths.map(x=>Number(x.time||x)):fightEvents.map(x=>x.time);
             const map=el('div','ds-death-map');
+            map.style.backgroundImage='url('+DOTA_LANDSCAPES[0].img+')';map.style.backgroundSize='cover';map.style.backgroundPosition='center';map.style.border='1px solid #ffffff25';map.style.overflow='hidden';
             const mapTitle=el('div','muted-sm','Карта смертей · точки приблизительные по координатам OpenDota');
             chartArea.appendChild(mapTitle);
             const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 320 250');
-            const bgRect=document.createElementNS('http://www.w3.org/2000/svg','rect');bgRect.setAttribute('x','4');bgRect.setAttribute('y','4');bgRect.setAttribute('width','312');bgRect.setAttribute('height','242');bgRect.setAttribute('rx','18');bgRect.setAttribute('fill','#263b35');bgRect.setAttribute('stroke','#6c8c75');svg.appendChild(bgRect);
+            const bgRect=document.createElementNS('http://www.w3.org/2000/svg','rect');bgRect.setAttribute('x','4');bgRect.setAttribute('y','4');bgRect.setAttribute('width','312');bgRect.setAttribute('height','242');bgRect.setAttribute('rx','18');bgRect.setAttribute('fill','#14251f');bgRect.setAttribute('fill-opacity','.18');bgRect.setAttribute('stroke','#6c8c75');svg.appendChild(bgRect);
             for(let k=1;k<4;k++){const a=document.createElementNS('http://www.w3.org/2000/svg','path');a.setAttribute('d',k===1?'M 12 12 L 308 238':k===2?'M 12 125 L 308 125':'M 160 12 L 160 238');a.setAttribute('stroke','#9bb9a0');a.setAttribute('opacity','.25');svg.appendChild(a);}
             const pos=me.deaths_pos&&typeof me.deaths_pos==='object'?Object.entries(me.deaths_pos):[];
             pos.forEach(([key,count])=>{const parts=String(key).split(',').map(Number);const x=parts[0],y=parts[1];if(!Number.isFinite(x)||!Number.isFinite(y))return;const cx=10+(x+8000)/16000*300,cy=240-(y+8000)/16000*230;const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');dot.setAttribute('cx',String(Math.max(10,Math.min(310,cx))));dot.setAttribute('cy',String(Math.max(10,Math.min(240,cy))));dot.setAttribute('r',String(Math.min(12,5+Number(count||1))));dot.setAttribute('fill','#ff667e');dot.setAttribute('stroke','#fff');dot.setAttribute('stroke-width','1.5');dot.appendChild(document.createElementNS('http://www.w3.org/2000/svg','title')).textContent='Смертей: '+count;svg.appendChild(dot);});
@@ -3081,7 +3082,7 @@ tile.onclick = () => openHeroBuild(h);
         // Сводка и темы матча
         sectionTitle('📈','По темам');
         const topicList=el('div','ds-topic-list');
-        const deathCount=Number(me.deaths)||0, deathTimes=Array.isArray(me.deaths)?me.deaths:[];
+        const deathCount=Number(me.deaths)||0, deathTimes=Array.isArray(me.death_log)?me.death_log:(Array.isArray(me.deaths)?me.deaths:[]);
         const enemyKillers=Object.entries(killerCounts).sort((a,b)=>b[1]-a[1]);
         const topKiller=enemyKillers[0];
         topicList.appendChild(topicCard('Смерти',deathCount+' за матч · '+(deathTimes.length?deathTimes.length+' таймкодов':'таймкоды не опубликованы'),deathTimes.length?deathTimes.map(x=>dsFmtMin(typeof x==='number'?x:x.time||0)).join(' · '):'Детальные таймкоды смертей доступны не для каждой игры.'));
