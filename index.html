@@ -3401,8 +3401,16 @@ tile.onclick = () => openHeroBuild(h);
         const seg = el('div', 'seg-control');
         const b1 = el('button', 'seg-btn' + (state.heroBuildTab === 'stat' ? ' active' : ''), 'По статистике');
         b1.onclick = () => { state.heroBuildTab = 'stat'; renderModal(); };
-        // Пока доступна только сборка по статистике; второй режим появится позже.
+        // «Сборка DotaStat» видна, но пока недоступна.
+        const b2 = el('button', 'seg-btn', 'Сборка DotaStat');
+        b2.type = 'button';
+        b2.disabled = true;
+        b2.setAttribute('aria-disabled', 'true');
+        b2.title = 'В разработке';
+        b2.style.opacity = '0.45';
+        b2.style.cursor = 'not-allowed';
         seg.appendChild(b1);
+        seg.appendChild(b2);
         banner.appendChild(seg);
 
         const goldNote = el('div', '', '★ Предметы, прокачка и таланты — из актуальной меты патча ' + (state.patchName || '7.42a'));
