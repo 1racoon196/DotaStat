@@ -2772,8 +2772,9 @@ tile.onclick = () => openHeroBuild(h);
       const pTop = el('div', 'flex-between');
       pTop.style.cssText = 'margin-bottom:12px;position:relative;z-index:2;';
       const pTag = el('div', '');
-      pTag.style.cssText = 'display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:0.6px;color:#e6ebf5;';
-      pTag.innerHTML = '<span>💎</span><span>PREMIUM</span>';
+      pTag.style.cssText = 'display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:0.6px;color:#f2f2f2;';
+      pTag.appendChild(uiIcon('crystal', 'ds-premium-icon'));
+      pTag.appendChild(el('span', '', 'PREMIUM'));
       pTop.appendChild(pTag);
       pTop.appendChild(el('span', 'muted-sm', '• не подключён'));
       prem.appendChild(pTop);
@@ -2786,12 +2787,14 @@ tile.onclick = () => openHeroBuild(h);
       pSub.style.cssText = 'position:relative;z-index:2;font-size:13px;';
       prem.appendChild(pSub);
 
-      const subBtn = el('button', 'btn-cyan-bright', 'Подключить');
-      subBtn.style.cssText = 'position:relative;z-index:2;margin-top:16px;';
-      subBtn.onclick = () => { window.open('https://t.me', '_blank'); };
+      const subBtn = el('button', 'btn-premium-soon', 'В разработке');
+      subBtn.type = 'button';
+      subBtn.disabled = true;
+      subBtn.setAttribute('aria-disabled', 'true');
+      subBtn.style.cssText = 'position:relative;z-index:2;margin-top:16px;cursor:default;';
       prem.appendChild(subBtn);
 
-      const priceHint = el('div', '', 'от 250 ₽/мес');
+      const priceHint = el('div', '', 'Premium появится позже');
       priceHint.style.cssText = 'text-align:center;font-size:12px;color:var(--muted);margin-top:10px;position:relative;z-index:2;';
       prem.appendChild(priceHint);
       pad.appendChild(prem);
@@ -2833,7 +2836,7 @@ tile.onclick = () => openHeroBuild(h);
         icoBg: 'rgba(139, 92, 246, 0.18)',
         title: 'Подарить Premium',
         sub: 'Месяц, 3 месяца или год другу ссылкой в Telegram',
-        onClick: () => { window.open('https://t.me', '_blank'); }
+        onClick: null
       }));
       pad.appendChild(giftWrap);
 
@@ -4144,5 +4147,53 @@ button:focus-visible,.btn:focus-visible,.pill:focus-visible{outline:2px solid #e
 .ds-help-tabs button:hover{background:#2b1719!important;border-color:#87313a!important;color:#fff!important}
 .home-support-pill{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;padding:0!important;border-radius:50%!important}
 .ds-help-admin[hidden]{display:none!important}
+
+    /* DotaStat identity: unified black / red / white theme across every view */
+    :root {
+      --bg:#080808 !important; --card:#171717 !important; --card2:#242424 !important;
+      --accent:#e32636 !important; --blue:#e32636 !important; --green:#f0f0f0 !important;
+      --red:#ff4d5e !important; --gold:#f2f2f2 !important; --text:#fff !important;
+      --muted:#a6a6a6 !important; --border:rgba(255,255,255,.10) !important;
+    }
+    body {
+      background-color:#080808 !important;
+      background-image:
+        radial-gradient(ellipse 75% 38% at 50% 0%,rgba(190,25,40,.16),transparent 72%),
+        linear-gradient(180deg,#111 0%,#090909 52%,#070707 100%) !important;
+    }
+    .global-ringmaster { opacity:.12 !important; filter:grayscale(1) contrast(1.12) !important; }
+    .zone-header,.games-zone,.prof-footer-zone,.prem-card {
+      background-color:#101010 !important;
+      background-image:linear-gradient(180deg,rgba(150,18,32,.16),rgba(10,10,10,.98)) !important;
+    }
+    .card,.hero-combo-card,.widget-box,.prof-group-card,.prem-card,.modal-card,
+    .support-card,.support-widget,.help-card,.ticket-card {
+      background-color:#171717 !important; border-color:rgba(255,255,255,.10) !important;
+    }
+    .home-brand-wordmark { background-image:linear-gradient(105deg,#fff 15%,#f0b8bd 55%,#e32636 100%) !important; text-shadow:0 4px 22px rgba(227,38,54,.18) !important; }
+    .home-brand-sub,.page-sub,.muted-sm { color:#aaa !important; }
+    .pill,.seg-btn,.tab-btn,.nav-item,.prof-row,.btn,.button,
+    button:not(.hero-chip):not(:disabled) {
+      border-color:rgba(255,255,255,.12);
+    }
+    .seg-btn.active,.tab-btn.active,.nav-item.active,.active-tab,
+    .btn-primary,.btn-cyan-bright,.btn-red,.support-tab.active {
+      background:linear-gradient(135deg,#e32636,#a91524) !important;
+      color:#fff !important; border-color:#ef4655 !important;
+      box-shadow:0 5px 18px rgba(227,38,54,.18) !important;
+    }
+    .btn-cyan-bright,.btn-primary,.btn-red { color:#fff !important; }
+    .tag-gold,.tag-live,.badge-win,.badge-lose,.rank-pill {
+      background:rgba(227,38,54,.14) !important; color:#ffb5bc !important;
+      border:1px solid rgba(227,38,54,.25) !important;
+    }
+    input,select,textarea,.input,.select { background:#111 !important; color:#fff !important; border-color:#3a3a3a !important; }
+    .prof-ico-box,.icon-box,.feature-icon { background:#222 !important; border-color:rgba(227,38,54,.24) !important; color:#f2f2f2 !important; }
+    .prof-row:active,button:active,.widget-box:active { filter:brightness(1.15); }
+    .btn-premium-soon { width:100%; min-height:44px; border:1px solid rgba(227,38,54,.35); border-radius:12px; background:#242424 !important; color:#ffb8bf !important; font-weight:800; }
+    .ds-premium-icon { width:18px; height:18px; color:#ef4655; }
+    .prem-card { border:1px solid rgba(227,38,54,.22) !important; }
+    .prem-card * { cursor:default; }
+    .prem-card button:disabled { opacity:.82; }
 </style></body>
 </html>
