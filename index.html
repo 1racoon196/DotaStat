@@ -2781,7 +2781,7 @@ tile.onclick = () => openHeroBuild(h);
       const pTag = el('div', '');
       pTag.style.cssText = 'display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:0.6px;color:#f2f2f2;';
       pTag.appendChild(uiIcon('crystal', 'ds-premium-icon'));
-      pTag.appendChild(el('span', '', 'PREMIUM'));
+      pTag.appendChild(el('span', '', 'PRO'));
       pTop.appendChild(pTag);
       pTop.appendChild(el('span', 'muted-sm', '• не подключён'));
       prem.appendChild(pTop);
@@ -2790,7 +2790,7 @@ tile.onclick = () => openHeroBuild(h);
       pTitle.style.cssText = 'font-size:22px;font-weight:900;margin-bottom:6px;position:relative;z-index:2;';
       prem.appendChild(pTitle);
 
-      const pSub = el('p', 'page-sub', 'С Premium разбор приходит после каждой игры, а тренер следит за целью.');
+      const pSub = el('p', 'page-sub', 'PRO даст разбор после каждой игры и помощь тренера. Функция ещё в разработке.');
       pSub.style.cssText = 'position:relative;z-index:2;font-size:13px;';
       prem.appendChild(pSub);
 
@@ -2801,7 +2801,7 @@ tile.onclick = () => openHeroBuild(h);
       subBtn.style.cssText = 'position:relative;z-index:2;margin-top:16px;cursor:default;';
       prem.appendChild(subBtn);
 
-      const priceHint = el('div', '', 'Premium появится позже');
+      const priceHint = el('div', '', 'PRO ещё в разработке');
       priceHint.style.cssText = 'text-align:center;font-size:12px;color:var(--muted);margin-top:10px;position:relative;z-index:2;';
       prem.appendChild(priceHint);
       pad.appendChild(prem);
@@ -2841,8 +2841,8 @@ tile.onclick = () => openHeroBuild(h);
       addGroupRows(giftWrap, new Array({
         icon: 'gift',
         icoBg: 'rgba(139, 92, 246, 0.18)',
-        title: 'Подарить Premium',
-        sub: 'Месяц, 3 месяца или год другу ссылкой в Telegram',
+        title: 'Подарить PRO',
+        sub: 'Подарки PRO появятся позже. Функция ещё в разработке.',
         onClick: null
       }));
       pad.appendChild(giftWrap);
