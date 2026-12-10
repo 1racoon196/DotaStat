@@ -582,6 +582,29 @@
     @keyframes yearRuneFloat { 0%,100% { transform:translate3d(0,0,0) rotate(0); opacity:.25; } 50% { transform:translate3d(12px,-22px,0) rotate(25deg); opacity:.9; } }
     @media (max-height:720px) { .year-story-hero { min-height:130px; } .year-story-hero img { max-height:150px; } .year-story-content { padding-top:8px; } .year-story-statgrid { margin-top:8px; } }
     @media (prefers-reduced-motion:reduce) { .year-story-rune,.year-story-overlay * { animation:none !important; transition:none !important; } }
+
+
+    /* Compact Steam auth + public Dota profile lookup */
+    .home-auth-actions { display:flex; align-items:center; justify-content:flex-end; gap:6px; min-width:0; flex-shrink:0; }
+    .home-auth-actions .steam-login-pill { min-height:34px; height:34px; padding:0 10px; gap:6px; border-radius:18px; font-size:11px; line-height:1; white-space:nowrap; }
+    .home-auth-actions .steam-login-pill svg { width:14px !important; height:14px !important; }
+    .home-auth-actions .player-id-search-btn { height:34px; min-height:34px; padding:0 10px; border-radius:18px; border:1px solid rgba(111,164,236,.3); background:rgba(62,111,177,.16); color:#dceaff; font-size:11px; font-weight:800; white-space:nowrap; }
+    .player-id-search-bg { position:fixed; inset:0; z-index:10010; background:rgba(0,0,0,.78); display:flex; align-items:flex-end; justify-content:center; }
+    .player-id-search-sheet { width:100%; max-width:560px; max-height:min(86dvh,760px); overflow-y:auto; overscroll-behavior:contain; box-sizing:border-box; padding:14px 18px calc(22px + env(safe-area-inset-bottom,0px)); border-radius:26px 26px 0 0; background:linear-gradient(160deg,#202b40,#121824 65%); border:1px solid rgba(255,255,255,.12); box-shadow:0 -16px 50px rgba(0,0,0,.45); }
+    .player-id-search-input { width:100%; box-sizing:border-box; min-height:48px; padding:0 14px; border-radius:14px; border:1px solid rgba(142,174,220,.28); background:rgba(4,10,20,.65); color:#fff; font-size:16px; outline:none; }
+    .player-id-search-input:focus { border-color:#5ca8ff; box-shadow:0 0 0 3px rgba(92,168,255,.13); }
+    .player-id-search-submit { width:100%; min-height:46px; margin-top:10px; border:0; border-radius:14px; background:linear-gradient(110deg,#398de9,#4aa9ed); color:#fff; font-weight:900; font-size:14px; }
+    .player-id-profile { margin-top:14px; padding:14px; border-radius:18px; background:rgba(255,255,255,.055); border:1px solid rgba(255,255,255,.1); }
+    .player-id-profile-head { display:flex; align-items:center; gap:12px; min-width:0; }
+    .player-id-profile-head img { width:58px; height:58px; border-radius:15px; object-fit:cover; }
+    .player-id-profile-name { font-size:17px; font-weight:900; overflow-wrap:anywhere; }
+    .player-id-profile-stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:12px; }
+    .player-id-profile-stat { padding:10px; border-radius:12px; background:rgba(0,0,0,.2); min-width:0; }
+    .player-id-profile-stat b { display:block; font-size:19px; font-weight:900; }
+    .player-id-profile-stat small { color:var(--muted); font-size:10px; }
+    .player-id-profile-links { display:flex; gap:8px; margin-top:12px; }
+    .player-id-profile-links a { flex:1; text-align:center; text-decoration:none; padding:10px 8px; border-radius:12px; color:#c9e3ff; background:rgba(75,145,220,.15); font-size:12px; font-weight:800; }
+    @media(max-width:390px) { .home-auth-actions { gap:4px; } .home-auth-actions .steam-login-pill { padding:0 8px; font-size:10px; } .home-auth-actions .player-id-search-btn { padding:0 8px; font-size:10px; } }
   </style>
 </head>
 <body>
@@ -898,6 +921,79 @@ pickPoolOnly: false,
     /* =========================================================================
        МОДУЛЬ 5: ВЕРХНЯЯ ЧАСТЬ «ГЛАВНОЙ» (Шапка + Баннер + Мои матчи + Герои)
        ========================================================================= */
+
+    function openPlayerIdSearch() {
+      const root=document.getElementById('modalRoot');
+      root.innerHTML='';
+      const bg=el('div','player-id-search-bg');
+      bg.onclick=e=>{if(e.target===bg)root.innerHTML='';};
+      const sheet=el('div','player-id-search-sheet');
+      sheet.appendChild(el('div','sheet-handle'));
+      const head=el('div','flex-between');
+      head.appendChild(el('div','', '🔎 Поиск игрока Dota 2'));
+      const close=el('button','pill','✕');
+      close.type='button';close.onclick=()=>root.innerHTML='';
+      head.appendChild(close);sheet.appendChild(head);
+      sheet.appendChild(el('div','muted-sm','Введи числовой Dota 2 Account ID или SteamID64. Поиск не привязывает аккаунт к DotaStat.'));
+      const input=el('input','player-id-search-input');
+      input.type='text';input.inputMode='numeric';input.autocomplete='off';input.placeholder='Например, 123456789 или SteamID64';
+      input.setAttribute('aria-label','Dota 2 ID или SteamID64');
+      sheet.appendChild(input);
+      const submit=el('button','player-id-search-submit','Найти профиль');
+      submit.type='button';sheet.appendChild(submit);
+      const result=el('div');sheet.appendChild(result);
+      async function search() {
+        const raw=input.value.trim().replace(/[\\s_]/g,'');
+        let accountId=Number(raw);
+        const steam64Base=76561197960265728;
+        if(!/^\\d+$/.test(raw)){result.textContent='Введи только цифры ID.';return;}
+        if(raw.length>=16 && accountId>steam64Base) accountId-=steam64Base;
+        if(!Number.isSafeInteger(accountId)||accountId<=0||accountId>4294967295){result.textContent='Некорректный ID. Нужен Dota 2 Account ID или SteamID64.';return;}
+        submit.disabled=true;submit.textContent='Ищем профиль…';result.innerHTML='';
+        try {
+          const [profileRes,wlRes]=await Promise.all([
+            fetch(API_BASE+'/players/'+accountId,{cache:'no-store'}),
+            fetch(API_BASE+'/players/'+accountId+'/wl',{cache:'no-store'})
+          ]);
+          if(!profileRes.ok) throw new Error(profileRes.status===404?'Профиль не найден. Проверь ID.':'OpenDota временно не отвечает. Попробуй позже.');
+          const data=await profileRes.json(),profile=data&&data.profile;
+          if(!profile) throw new Error('Профиль не найден или скрыт настройками приватности Steam.');
+          let wl=null;try{if(wlRes.ok)wl=await wlRes.json();}catch(_){}
+          const wins=Number(wl?.win)||0,losses=Number(wl?.lose)||0,total=wins+losses;
+          const card=el('div','player-id-profile');
+          const phead=el('div','player-id-profile-head');
+          const avatar=imgEl(profile.avatarfull||profile.avatarmedium||FALLBACK_AVA,'');
+          avatar.onerror=()=>{avatar.src=FALLBACK_AVA;};
+          phead.appendChild(avatar);
+          const info=el('div');
+          info.appendChild(el('div','player-id-profile-name',profile.personaname||('Игрок #'+accountId)));
+          info.appendChild(el('div','muted-sm','Dota 2 Account ID: '+accountId));
+          if(data.rank_tier)info.appendChild(el('div','tag-gold',getRankName(data.rank_tier)));
+          phead.appendChild(info);card.appendChild(phead);
+          const stats=el('div','player-id-profile-stats');
+          const values=[
+            [total?Math.round(wins/total*100)+'%':'—','Винрейт'],
+            [total.toLocaleString('ru-RU'),'Матчи по OpenDota'],
+            [wins.toLocaleString('ru-RU'),'Победы'],
+            [losses.toLocaleString('ru-RU'),'Поражения']
+          ];
+          values.forEach(([v,l])=>{const box=el('div','player-id-profile-stat');box.appendChild(el('b','',v));box.appendChild(el('small','',l));stats.appendChild(box);});
+          card.appendChild(stats);
+          const links=el('div','player-id-profile-links');
+          const steam=el('a','','Steam профиль');steam.href='https://steamcommunity.com/profiles/'+(steam64Base+accountId);steam.target='_blank';steam.rel='noopener noreferrer';
+          const od=el('a','','OpenDota');od.href='https://www.opendota.com/players/'+accountId;od.target='_blank';od.rel='noopener noreferrer';
+          links.appendChild(steam);links.appendChild(od);card.appendChild(links);
+          result.appendChild(card);
+        } catch(error) {
+          result.appendChild(el('div','muted-sm',error.message||'Не удалось найти профиль.'));
+        } finally {submit.disabled=false;submit.textContent='Найти профиль';}
+      }
+      submit.onclick=search;
+      input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search();}});
+      bg.appendChild(sheet);root.appendChild(bg);
+      setTimeout(()=>input.focus(),80);
+    }
+
     function buildHomeTop(zh, pad, total, wins, wr, favHero, favRaw, top3) {
       // 1. Верхняя полоска: Аватар + Ник + Плашка ранга + Кнопка '?'
       const top = el('div', 'home-top');
@@ -906,9 +1002,10 @@ pickPoolOnly: false,
       usr.appendChild(el('span', '', state.name));
       top.appendChild(usr);
 
-      const pills = el('div', 'flex-gap8');
+      const pills = el('div', 'home-auth-actions');
             const rPill = el('div', 'pill rank-pill');
       if (!state.accId) {
+        rPill.classList.add('steam-login-pill');
         rPill.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0"><path d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/></svg><span>Войти через Steam</span>';
         rPill.style.background = '#478be6';
         rPill.style.color = '#fff';
@@ -921,7 +1018,9 @@ pickPoolOnly: false,
         rPill.appendChild(el('span', '', getRankName(state.rankTier)));
       }
       pills.appendChild(rPill);
-
+      const searchPill=el('button','player-id-search-btn','Поиск по ID');
+      searchPill.type='button';searchPill.onclick=openPlayerIdSearch;
+      pills.appendChild(searchPill);
 
       const qPill = el('div', 'pill circle-btn', '?');
       pills.appendChild(qPill);
