@@ -108,10 +108,10 @@
     .home-user { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800; }
     .mini-ava { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--accent); background:#182235; }
     .home-brand { gap:9px; flex-wrap:wrap; max-width:150px; line-height:1; }
-    .home-brand-wordmark { font-size:20px; font-weight:1000; letter-spacing:-.8px; background:linear-gradient(105deg,#f2f6ff 5%,#91c4ff 48%,#e45d76 100%); -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow:0 4px 22px rgba(95,151,255,.16); }
-    .home-brand-sub { flex-basis:100%; margin-left:47px; margin-top:-8px; color:#8293ad; font-size:7px; font-weight:900; letter-spacing:2px; }
+    .home-brand-wordmark { font-size:20px; font-weight:1000; letter-spacing:-.8px; background:linear-gradient(105deg,#f2f6ff 5%,#ff8b95 48%,#e45d76 100%); -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow:0 4px 22px rgba(95,151,255,.16); }
+    .home-brand-sub { flex-basis:100%; margin-left:47px; margin-top:-8px; color:#a6a6a6; font-size:7px; font-weight:900; letter-spacing:2px; }
     .pill {
-      background: rgba(255,255,255,0.1); backdrop-filter: blur(8px); border: 1px solid var(--border); color: #e6ebf5;
+      background: rgba(255,255,255,0.1); backdrop-filter: blur(8px); border: 1px solid var(--border); color: #f2f2f2;
       padding: 7px 14px; border-radius: 20px; font-size: 13px; font-weight: 600;
       display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
     }
@@ -140,7 +140,7 @@
     .hero-tile img.h-pic { width: 100%; height: 74px; border-radius: 12px; object-fit: cover; display: block; margin-bottom: 8px; flex-shrink: 0; }
     .tile-body { padding: 0; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
     .tile-wr { color: var(--green); font-size: 18px; font-weight: 800; line-height: 1.1; }
-    .tile-name { font-size: 13px; font-weight: 600; color: #e6ebf5; margin: 3px 0 8px 0; line-height: 1.25; height: 34px; overflow: hidden; }
+    .tile-name { font-size: 13px; font-weight: 600; color: #f2f2f2; margin: 3px 0 8px 0; line-height: 1.25; height: 34px; overflow: hidden; }
     .items-strip { display: flex; gap: 4px; }
     .it-pic { width: 26px; height: 20px; border-radius: 5px; object-fit: cover; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
@@ -172,7 +172,7 @@
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38);
     }
     .btn-cyan-bright {
-      width: 100%; background: linear-gradient(180deg, #5ab0ff 0%, #4299f5 100%);
+      width: 100%; background: linear-gradient(180deg, #e32636 0%, #b91f2d 100%);
       color: #0b1220; border: none; border-radius: 16px; padding: 15px;
       font-size: 16px; font-weight: 800; cursor: pointer; margin-top: 14px;
       box-shadow: 0 4px 16px rgba(74, 163, 255, 0.3);
@@ -196,7 +196,7 @@
     .tier-search-wrap { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; position: relative; z-index: 2; }
     .tier-search-input { flex: 1; background: rgba(24, 30, 43, 0.9); border: 1px solid var(--border); color: #fff; padding: 11px 14px; border-radius: 20px; font-size: 14px; outline: none; }
     .tier-header { display: flex; justify-content: space-between; align-items: center; margin: 10px 0 10px 0; }
-    .tier-letter { font-size: 26px; font-weight: 900; color: #a855f7; }
+    .tier-letter { font-size: 26px; font-weight: 900; color: #ff8b95; }
     .tile-badge { position: absolute; top: 6px; left: 6px; background: rgba(16, 20, 29, 0.88); color: var(--gold); font-size: 10px; font-weight: 800; padding: 3px 7px; border-radius: 7px; }
     .tile-wr-blue { color: #ff6872; font-size: 16px; font-weight: 800; margin-top: 4px; }
     .tier-list-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 4px 14px; margin-bottom: 12px; }
@@ -318,7 +318,7 @@
       border: 1px solid rgba(255, 255, 255, 0.12);
       box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
     }
-    .item-cell div { font-size: 11px; color: #cfd6e6; line-height: 1.2; max-width: 68px; }
+    .item-cell div { font-size: 11px; color: #d4d4d4; line-height: 1.2; max-width: 68px; }
 
     /* Сетка прокачки способностей (Q, W, E, R по уровням 1–15) */
     .skill-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
@@ -453,7 +453,7 @@
     .hero-pick-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px 8px; margin-top: 12px; }
     .hp-grid-item { text-align: center; cursor: pointer; }
     .hp-grid-item img { width: 100%; aspect-ratio: 1 / 1; border-radius: 12px; object-fit: cover; display: block; margin-bottom: 4px; border: 1px solid rgba(255,255,255,0.08); }
-    .hp-grid-item div { font-size: 11px; font-weight: 700; color: #e6ebf5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hp-grid-item div { font-size: 11px; font-weight: 700; color: #f2f2f2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     /* Карточки контр-пиков «Кого взять» и «Точно не бери» */
     .cp-card { background: rgba(26, 32, 46, 0.92); border: 1px solid var(--border); border-radius: 20px; padding: 14px; margin-bottom: 10px; }
@@ -485,7 +485,7 @@
       font-size: 20px; font-weight: 600; cursor: pointer; position: relative; overflow: hidden;
     }
     .d-slot.enemy { border: 1.5px dashed rgba(255, 77, 79, 0.5); background: rgba(255, 77, 79, 0.07); color: var(--red); }
-    .d-slot.ally { border: 1.5px dashed rgba(56, 189, 248, 0.5); background: rgba(56, 189, 248, 0.07); color: #38bdf8; }
+    .d-slot.ally { border: 1.5px dashed rgba(56, 189, 248, 0.5); background: rgba(56, 189, 248, 0.07); color: #e32636; }
     .d-slot.self { width: 58px; height: 60px; flex-shrink: 0; border: 1.5px dashed rgba(241, 196, 15, 0.55); background: rgba(241, 196, 15, 0.07); color: var(--gold); }
     .d-slot.filled { border-style: solid; }
     .d-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -494,12 +494,12 @@
     .hero-pick-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px 8px; margin-top: 12px; }
     .hp-grid-item { text-align: center; cursor: pointer; }
     .hp-grid-item img { width: 100%; aspect-ratio: 1 / 1; border-radius: 12px; object-fit: cover; display: block; margin-bottom: 4px; border: 1px solid rgba(255,255,255,0.08); }
-    .hp-grid-item div { font-size: 11px; font-weight: 700; color: #e6ebf5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hp-grid-item div { font-size: 11px; font-weight: 700; color: #f2f2f2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .cp-card { background: rgba(26, 32, 46, 0.94); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; padding: 14px; margin-bottom: 10px; }
     .cp-strong-row { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 800; color: var(--muted); margin: 10px 0 12px 0; }
     .cp-strong-row img { width: 22px; height: 22px; border-radius: 6px; object-fit: cover; }
     .cp-actions { display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid var(--border); font-size: 12px; font-weight: 700; }
-    .hide-hero-pill { background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: #cfd6e6; padding: 5px 11px; border-radius: 14px; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+    .hide-hero-pill { background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: #d4d4d4; padding: 5px 11px; border-radius: 14px; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
     .toggle-pill { width: 44px; height: 26px; border-radius: 13px; background: var(--card2); border: 1px solid var(--border); position: relative; cursor: pointer; transition: 0.2s; flex-shrink: 0; }
     .toggle-pill.on { background: var(--blue); }
     .toggle-knob { width: 20px; height: 20px; border-radius: 50%; background: #fff; position: absolute; top: 2px; left: 2px; transition: 0.2s; }
@@ -510,7 +510,7 @@
 
     /* DotaStat Year Stories */
     .year-entry { position:relative; margin:14px 0 16px; padding:17px; border-radius:20px; overflow:hidden; border:1px solid rgba(100,157,230,.32); background:linear-gradient(115deg,rgba(19,47,69,.96),rgba(20,24,36,.96) 58%,rgba(33,24,43,.94)); box-shadow:0 12px 32px rgba(0,0,0,.3); cursor:pointer; }
-    .tile-meta { color:#91a2bd; font-size:9px; font-weight:700; margin-top:3px; letter-spacing:.1px; }
+    .tile-meta { color:#a6a6a6; font-size:9px; font-weight:700; margin-top:3px; letter-spacing:.1px; }
     .year-entry:after { content:''; position:absolute; width:150px; height:150px; right:-35px; top:-40px; border-radius:50%; background:radial-gradient(circle,rgba(229,72,82,.34),transparent 70%); pointer-events:none; }
     .year-entry-inner { position:relative; z-index:1; display:flex; justify-content:space-between; align-items:center; gap:12px; }
     .year-entry-title { font-weight:900; font-size:17px; margin-bottom:5px; }
@@ -589,7 +589,7 @@
     .year-story-rune:nth-child(3) { left:16%; bottom:23%; animation-delay:-5s; }
     .year-story-factions { display:flex; gap:7px; margin:2px 0 7px; }
     .year-story-faction { border-radius:99px; padding:5px 9px; font-size:9px; font-weight:900; letter-spacing:.1em; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12); color:#d7d2dc; }
-    .year-story-faction.radiant { color:#8de7b5; border-color:rgba(80,220,140,.25); }
+    .year-story-faction.radiant { color:#f2f2f2; border-color:rgba(80,220,140,.25); }
     .year-story-faction.dire { color:#ff8991; border-color:rgba(229,72,82,.3); }
     .year-story-overlay.is-paused .year-story-rune,.year-story-overlay.is-paused .year-story-glow,.year-story-overlay.is-paused .year-story-hero img,.year-story-overlay.is-paused .year-story-hero:before,.year-story-overlay.is-paused .year-story-spell,.year-story-overlay.is-paused .year-story-item { animation-play-state:paused !important; }
     @keyframes yearRuneFloat { 0%,100% { transform:translate3d(0,0,0) rotate(0); opacity:.25; } 50% { transform:translate3d(12px,-22px,0) rotate(25deg); opacity:.9; } }
@@ -603,12 +603,12 @@
     @media(max-width:390px){ .home-top{gap:5px}.home-user{gap:6px;font-size:15px}.home-auth-actions{gap:4px;max-width:72%}.home-auth-actions .steam-login-pill{padding:0 7px;font-size:10px}.home-auth-actions .player-id-search-btn{padding:0 7px;font-size:10px}.home-auth-actions .circle-btn{width:28px;min-width:28px;flex-basis:28px;height:28px} }
     .home-auth-actions .steam-login-pill { min-height:34px; height:34px; padding:0 10px; gap:6px; border-radius:18px; font-size:11px; line-height:1; white-space:nowrap; }
     .home-auth-actions .steam-login-pill svg { width:14px !important; height:14px !important; }
-    .home-auth-actions .player-id-search-btn { height:34px; min-height:34px; padding:0 10px; border-radius:18px; border:1px solid rgba(111,164,236,.3); background:rgba(62,111,177,.16); color:#dceaff; font-size:11px; font-weight:800; white-space:nowrap; }
+    .home-auth-actions .player-id-search-btn { height:34px; min-height:34px; padding:0 10px; border-radius:18px; border:1px solid rgba(111,164,236,.3); background:rgba(62,111,177,.16); color:#f2f2f2; font-size:11px; font-weight:800; white-space:nowrap; }
     .player-id-search-bg { position:fixed; inset:0; z-index:10010; background:rgba(0,0,0,.78); display:flex; align-items:flex-end; justify-content:center; }
     .player-id-search-sheet { width:100%; max-width:560px; max-height:min(86dvh,760px); overflow-y:auto; overscroll-behavior:contain; box-sizing:border-box; padding:14px 18px calc(22px + env(safe-area-inset-bottom,0px)); border-radius:26px 26px 0 0; background:linear-gradient(160deg,#202b40,#121824 65%); border:1px solid rgba(255,255,255,.12); box-shadow:0 -16px 50px rgba(0,0,0,.45); }
     .player-id-search-input { width:100%; box-sizing:border-box; min-height:48px; padding:0 14px; border-radius:14px; border:1px solid rgba(142,174,220,.28); background:rgba(4,10,20,.65); color:#fff; font-size:16px; outline:none; }
-    .player-id-search-input:focus { border-color:#5ca8ff; box-shadow:0 0 0 3px rgba(92,168,255,.13); }
-    .player-id-search-submit { width:100%; min-height:46px; margin-top:10px; border:0; border-radius:14px; background:linear-gradient(110deg,#398de9,#4aa9ed); color:#fff; font-weight:900; font-size:14px; }
+    .player-id-search-input:focus { border-color:#e32636; box-shadow:0 0 0 3px rgba(92,168,255,.13); }
+    .player-id-search-submit { width:100%; min-height:46px; margin-top:10px; border:0; border-radius:14px; background:linear-gradient(110deg,#e32636,#b91f2d); color:#fff; font-weight:900; font-size:14px; }
     .player-id-profile { margin-top:14px; padding:14px; border-radius:18px; background:rgba(255,255,255,.055); border:1px solid rgba(255,255,255,.1); }
     .player-id-profile-head { display:flex; align-items:center; gap:12px; min-width:0; }
     .player-id-profile-head img { width:58px; height:58px; border-radius:15px; object-fit:cover; }
@@ -618,7 +618,7 @@
     .player-id-profile-stat b { display:block; font-size:19px; font-weight:900; }
     .player-id-profile-stat small { color:var(--muted); font-size:10px; }
     .player-id-profile-links { display:flex; gap:8px; margin-top:12px; }
-    .player-id-profile-links a { flex:1; text-align:center; text-decoration:none; padding:10px 8px; border-radius:12px; color:#c9e3ff; background:rgba(75,145,220,.15); font-size:12px; font-weight:800; }
+    .player-id-profile-links a { flex:1; text-align:center; text-decoration:none; padding:10px 8px; border-radius:12px; color:#f2f2f2; background:rgba(75,145,220,.15); font-size:12px; font-weight:800; }
     @media(max-width:390px) { .home-auth-actions { gap:4px; } .home-auth-actions .steam-login-pill { padding:0 8px; font-size:10px; } .home-auth-actions .player-id-search-btn { padding:0 8px; font-size:10px; } }
 
 
@@ -649,7 +649,7 @@
     .rank-select-sheet { width:min(100%,460px); padding:18px; border-radius:24px; border:1px solid rgba(113,164,230,.28); background:linear-gradient(145deg,#202b40,#111824 72%); box-shadow:0 22px 70px rgba(0,0,0,.55); color:#f4f7fc; }
     .rank-select-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin-top:16px; }
     .rank-select-option { min-height:44px; border-radius:13px; border:1px solid rgba(151,174,207,.18); background:rgba(255,255,255,.045); color:#e9eff9; font-weight:800; }
-    .rank-select-option.active { border-color:#62a8ff; background:linear-gradient(120deg,rgba(69,145,238,.3),rgba(69,145,238,.1)); box-shadow:inset 0 0 0 1px rgba(98,168,255,.18),0 0 18px rgba(69,145,238,.12); }
+    .rank-select-option.active { border-color:#e32636; background:linear-gradient(120deg,rgba(69,145,238,.3),rgba(69,145,238,.1)); box-shadow:inset 0 0 0 1px rgba(98,168,255,.18),0 0 18px rgba(69,145,238,.12); }
     .rank-select-option:active { transform:scale(.97); }
 
     /* DotaStat responsive polish */
@@ -702,7 +702,7 @@
     .mygame-hero-pic { width:66px; height:52px; object-fit:cover; border-radius:9px; flex:0 0 auto; }
     .mygame-hero-info { min-width:0; flex:1; }
     .mygame-hero-info b { display:block; font-size:14px; }
-    .mygame-hero-wr { margin-top:3px; color:#39d98a; font-size:13px; font-weight:900; }
+    .mygame-hero-wr { margin-top:3px; color:#f2f2f2; font-size:13px; font-weight:900; }
     .mygame-footnote { margin:12px 2px 4px; line-height:1.4; }
     .mygame-match-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 0; border-bottom:1px solid rgba(130,150,180,.16); cursor:pointer; }
     .mygame-match-main { display:flex; align-items:center; gap:9px; min-width:0; flex:1; }
@@ -710,7 +710,7 @@
     .mygame-match-info { min-width:0; }
     .mygame-match-name { display:block; font-size:13px; line-height:1.3; }
     .mygame-match-info .muted-sm { font-size:11px; line-height:1.4; overflow-wrap:anywhere; }
-    .mygame-analyze-btn { flex:0 0 auto; border:1px solid rgba(88,164,240,.32); border-radius:11px; background:rgba(60,133,218,.16); color:#b9dcff; font-size:11px; font-weight:800; padding:8px 9px; }
+    .mygame-analyze-btn { flex:0 0 auto; border:1px solid rgba(88,164,240,.32); border-radius:11px; background:rgba(60,133,218,.16); color:#f2f2f2; font-size:11px; font-weight:800; padding:8px 9px; }
     .mygame-empty,.mygame-placeholder { padding:24px 14px; margin-top:8px; border:1px solid rgba(116,151,201,.2); border-radius:16px; background:rgba(30,40,58,.7); text-align:center; line-height:1.45; }
     .mygame-placeholder { display:flex; flex-direction:column; align-items:center; gap:8px; }
     .mygame-placeholder-icon { font-size:34px; }
@@ -727,9 +727,9 @@
     .ds-vector-icon { display:inline-flex; align-items:center; justify-content:center; width:1em; height:1em; flex:0 0 auto; color:currentColor; }
     .ds-vector-icon svg { display:block; width:100%; height:100%; }
     .ds-nav-icon { width:21px; height:21px; filter:drop-shadow(0 1px 3px rgba(0,0,0,.24)); }
-    .nav-btn.active .ds-nav-icon { color:#8fc7ff; }
-    .ds-profile-icon { width:23px; height:23px; color:#b8d7ff; }
-    .ds-section-icon { width:17px; height:17px; margin-right:8px; vertical-align:-3px; color:#82bfff; }
+    .nav-btn.active .ds-nav-icon { color:#ff8b95; }
+    .ds-profile-icon { width:23px; height:23px; color:#f2f2f2; }
+    .ds-section-icon { width:17px; height:17px; margin-right:8px; vertical-align:-3px; color:#ff8b95; }
     .prof-ico-box { display:flex; align-items:center; justify-content:center; flex:0 0 42px; width:42px; height:42px; border-radius:13px; }
     .prof-sec-title { display:flex; align-items:center; gap:0; }
 
@@ -738,19 +738,19 @@
     .ds-analysis-portrait{width:64px;height:64px;object-fit:cover;border-radius:14px;border:1px solid #ffffff25;}
     .ds-analysis-intro b{font-size:16px}.ds-analysis-loading,.ds-analysis-section{background:rgba(255,255,255,.045);border:1px solid #ffffff14;border-radius:16px;padding:13px;margin:12px 0;}
     .ds-progress-track{height:5px;border-radius:9px;background:#ffffff20;overflow:hidden;margin-bottom:10px}
-    .ds-progress-track i{display:block;width:35%;height:100%;border-radius:9px;background:linear-gradient(90deg,#56b4ff,#72e0c0);animation:dsLoad 1.15s ease-in-out infinite alternate}
+    .ds-progress-track i{display:block;width:35%;height:100%;border-radius:9px;background:linear-gradient(90deg,#e32636,#f2f2f2);animation:dsLoad 1.15s ease-in-out infinite alternate}
     @keyframes dsLoad{from{transform:translateX(-20%)}to{transform:translateX(190%)}}
     .ds-quick-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:12px 0}
     .ds-quick-stat{min-width:0;background:#ffffff0b;border:1px solid #ffffff12;border-radius:12px;padding:9px 7px;display:flex;flex-direction:column;gap:5px}
     .ds-quick-stat b{font-size:15px;overflow-wrap:anywhere}
     .ds-team-columns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
     .ds-team-col{background:#ffffff08;border:1px solid #ffffff14;border-radius:14px;padding:9px;min-width:0}
-    .ds-team-col> b{font-size:11px;letter-spacing:.6px;color:#8fc7ff}
+    .ds-team-col> b{font-size:11px;letter-spacing:.6px;color:#ff8b95}
     .ds-team-player{display:flex;align-items:center;gap:7px;margin-top:9px;min-width:0}
     .ds-team-player img{width:34px;height:34px;object-fit:cover;border-radius:8px;flex:0 0 auto}
     .ds-team-player div{min-width:0;display:flex;flex-direction:column}.ds-team-player b{font-size:11px;overflow-wrap:anywhere}.ds-team-player small{font-size:10px;color:var(--muted)}
     .ds-analysis-tabs{display:flex;gap:7px;margin:15px 0 8px;overflow-x:auto}
-    .ds-analysis-tab.active{background:#287fbe;color:#fff;border-color:#65baff}
+    .ds-analysis-tab.active{background:#b91f2d;color:#fff;border-color:#e32636}
     .ds-analysis-chart-area{background:#ffffff08;border:1px solid #ffffff15;border-radius:15px;padding:12px;margin-bottom:12px}
     .ds-chart-wrap{width:100%;height:110px;margin:10px 0}.ds-chart-wrap svg{width:100%;height:100%}
     .ds-death-map{max-width:320px;margin:10px auto}.ds-death-map svg{width:100%;display:block;border-radius:16px}
@@ -758,26 +758,26 @@
     .ds-death-time{font-size:11px;padding:6px 9px;margin:3px}
     .ds-analysis-section> b{display:block;margin-bottom:9px}
     .ds-tip-card{padding:10px 0;border-top:1px solid #ffffff12}.ds-tip-card b{display:block;margin-bottom:4px;color:#ffca72}
-    .ds-replay-movement{background:#1b263b;border:1px solid #ffffff15;border-radius:16px;padding:12px;margin-top:12px}
+    .ds-replay-movement{background:#1b1b1b;border:1px solid #ffffff15;border-radius:16px;padding:12px;margin-top:12px}
     .ds-replay-map{width:100%;aspect-ratio:1/1;border-radius:14px;overflow:hidden;background-size:cover;background-position:center;border:1px solid #ffffff20}
     .ds-replay-map svg{width:100%;height:100%;display:block;background:rgba(9,17,28,.2)}
     .ds-replay-controls{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin-top:12px}
-    .ds-replay-range{width:100%;accent-color:#36c8e0}
+    .ds-replay-range{width:100%;accent-color:#e32636}
     .ds-replay-clock{font-size:13px;font-variant-numeric:tabular-nums;color:#e8f0fa}
     .ds-analysis-heading{font-size:19px;font-weight:850;margin:22px 0 11px;color:#f1f5fb}
     .ds-topic-list,.ds-fight-list,.ds-coach-list{display:grid;gap:9px}
-    .ds-topic-card,.ds-fight-card,.ds-coach-question{background:#1b263b;border:1px solid #ffffff12;border-radius:15px;padding:13px}
+    .ds-topic-card,.ds-fight-card,.ds-coach-question{background:#1b1b1b;border:1px solid #ffffff12;border-radius:15px;padding:13px}
     .ds-topic-top,.ds-fight-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:5px}
     .ds-topic-top b,.ds-fight-card-head b{font-size:15px}
     .ds-topic-arrow{font-size:23px;color:#8290a8}
     .ds-topic-detail{font-size:12px;color:#9eabc0;margin-top:8px;line-height:1.5}
-    .ds-team-tabs{display:flex;gap:5px;padding:4px;background:#0d1728;border-radius:999px;margin:10px 0}
+    .ds-team-tabs{display:flex;gap:5px;padding:4px;background:#101010;border-radius:999px;margin:10px 0}
     .ds-team-tab{flex:1;border:0;background:transparent;color:#9ca9be}
-    .ds-team-tab.active{background:#26334a;color:#f4f7fc}
-    .ds-team-panel{background:#1b263b;border:1px solid #ffffff12;border-radius:16px;padding:12px}
+    .ds-team-tab.active{background:#333333;color:#f4f7fc}
+    .ds-team-panel{background:#1b1b1b;border:1px solid #ffffff12;border-radius:16px;padding:12px}
     .ds-team-metric-row{display:flex;align-items:center;gap:9px;padding:7px 3px;border-bottom:1px solid #ffffff0d}
     .ds-team-metric-row:last-child{border-bottom:0}
-    .ds-team-metric-row.is-me{background:#18374b;border-radius:11px;outline:1px solid #27c7dc}
+    .ds-team-metric-row.is-me{background:#2a1719;border-radius:11px;outline:1px solid #e32636}
     .ds-team-metric-avatar{width:34px;height:34px;border-radius:50%;object-fit:cover}
     .ds-team-metric-body{flex:1;min-width:0}
     .ds-team-metric-name{font-size:12px;color:#dce5f2;margin-bottom:5px}
@@ -785,10 +785,10 @@
     .ds-team-metric-track i{height:100%;display:block;border-radius:99px}
     .ds-team-metric-value{font-size:13px;min-width:35px;text-align:right}
     .ds-fight-card{padding:12px}
-    .ds-fight-score{font-weight:850;color:#55d5e8;background:#102d40;padding:5px 9px;border-radius:9px}
+    .ds-fight-score{font-weight:850;color:#ff8b95;background:#3a171b;padding:5px 9px;border-radius:9px}
     .ds-fight-mine{font-size:12px;color:#d7e3f2;margin-top:8px}
-    .ds-draft-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#1b263b;border-radius:16px;padding:12px}
-    .ds-draft-col> b{display:block;font-size:11px;color:#55d5e8;margin-bottom:8px}
+    .ds-draft-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#1b1b1b;border-radius:16px;padding:12px}
+    .ds-draft-col> b{display:block;font-size:11px;color:#ff8b95;margin-bottom:8px}
     .ds-draft-col:last-child> b{color:#f18a83}
     .ds-draft-hero{display:flex;align-items:center;gap:7px;margin:6px 0;font-size:11px;color:#dce5f2}
     .ds-draft-hero img{width:29px;height:29px;border-radius:8px;object-fit:cover}
@@ -1536,7 +1536,7 @@ pickPoolOnly: false,
 
       const aHead = el('div', 'draft-sec-lbl');
       const aLeft = el('span', '', '● ТВОЯ КОМАНДА');
-      aLeft.style.color = '#38bdf8';
+      aLeft.style.color = '#e32636';
       aHead.appendChild(aLeft);
       aHead.appendChild(el('span', 'muted-sm', state.pickAllies.length + ' из 4 · нажми, чтобы выбрать'));
       aHead.style.cursor = state.pickAllies.length < 4 ? 'pointer' : 'default';
@@ -1719,14 +1719,14 @@ pickPoolOnly: false,
             stRow.appendChild(el('span', '', 'СИЛЬНЕЕ'));
             stRow.appendChild(imgEl(HERO_IMG + h.bestVictim.raw + '.png'));
             const vNm = el('span', '', h.bestVictim.name);
-            vNm.style.color = '#e6ebf5';
+            vNm.style.color = '#f2f2f2';
             stRow.appendChild(vNm);
             card.appendChild(stRow);
           }
 
           const acts = el('div', 'cp-actions');
           const bLink = el('span', '', 'Билд и матчапы ›');
-          bLink.style.cssText = 'color:#60a5fa;cursor:pointer;';
+          bLink.style.cssText = 'color:#e32636;cursor:pointer;';
           bLink.onclick = () => openHeroBuild(h);
           acts.appendChild(bLink);
 
@@ -1789,7 +1789,7 @@ pickPoolOnly: false,
         const dmTop = el('div', 'flex-between');
         dmTop.style.marginBottom = '14px';
         const dmLbl = el('span', '', '🔬 DEEP MATCH');
-        dmLbl.style.fontSize = '12px'; dmLbl.style.fontWeight = '800'; dmLbl.style.letterSpacing = '0.5px'; dmLbl.style.color = '#e6ebf5';
+        dmLbl.style.fontSize = '12px'; dmLbl.style.fontWeight = '800'; dmLbl.style.letterSpacing = '0.5px'; dmLbl.style.color = '#f2f2f2';
         dmTop.appendChild(dmLbl);
 
         const allM = el('span', '', 'Все матчи ›');
@@ -1812,7 +1812,7 @@ pickPoolOnly: false,
         dmInfo.appendChild(dmTitleRow);
 
         const kdaLine = el('div', '', 'KDA ' + lastM.kills + ' / ' + lastM.deaths + ' / ' + lastM.assists + ' • ' + fmtTime(lastM.duration));
-        kdaLine.style.fontSize = '13px'; kdaLine.style.color = '#cfd6e6'; kdaLine.style.marginTop = '3px';
+        kdaLine.style.fontSize = '13px'; kdaLine.style.color = '#d4d4d4'; kdaLine.style.marginTop = '3px';
         dmInfo.appendChild(kdaLine);
 
         const subLine = el('div', 'muted-sm', 'Разбора ещё нет');
@@ -2103,7 +2103,7 @@ giftCard.appendChild(imgEl(HERO_IMG + 'void_spirit.png', 'card-bg-art'));
       zh.appendChild(seg);
 
       const statHint = el('div', '', '((o)) OpenDota • 3,1 млн игр — статистика матчей');
-      statHint.style.cssText = 'font-size:12px;color:#60a5fa;position:relative;z-index:2;';
+      statHint.style.cssText = 'font-size:12px;color:#e32636;position:relative;z-index:2;';
       zh.appendChild(statHint);
 
       const rBar = el('div', 'roles-bar');
@@ -2237,7 +2237,7 @@ tile.onclick = () => openHeroBuild(h);
       }
 
       const howLink = el('div', '', 'ⓘ Как читать тир-лист');
-      howLink.style.cssText = 'color:#60a5fa;font-size:14px;font-weight:700;padding:6px 4px 14px 4px;cursor:pointer;';
+      howLink.style.cssText = 'color:#e32636;font-size:14px;font-weight:700;padding:6px 4px 14px 4px;cursor:pointer;';
       pad.appendChild(howLink);
     }
   /* =========================================================================
@@ -2337,7 +2337,7 @@ tile.onclick = () => openHeroBuild(h);
 
       const aHead = el('div', 'draft-sec-lbl');
       const aLeft = el('span', '', '● ТВОЯ КОМАНДА');
-      aLeft.style.color = '#38bdf8';
+      aLeft.style.color = '#e32636';
       aHead.appendChild(aLeft);
       aHead.appendChild(el('span', 'muted-sm', state.pickAllies.length + ' из 4 · нажми, чтобы выбрать'));
       aHead.style.cursor = state.pickAllies.length < 4 ? 'pointer' : 'default';
@@ -2520,14 +2520,14 @@ tile.onclick = () => openHeroBuild(h);
             stRow.appendChild(el('span', '', 'СИЛЬНЕЕ'));
             stRow.appendChild(imgEl(HERO_IMG + h.bestVictim.raw + '.png'));
             const vNm = el('span', '', h.bestVictim.name);
-            vNm.style.color = '#e6ebf5';
+            vNm.style.color = '#f2f2f2';
             stRow.appendChild(vNm);
             card.appendChild(stRow);
           }
 
           const acts = el('div', 'cp-actions');
           const bLink = el('span', '', 'Билд и матчапы ›');
-          bLink.style.cssText = 'color:#60a5fa;cursor:pointer;';
+          bLink.style.cssText = 'color:#e32636;cursor:pointer;';
           bLink.onclick = () => openHeroBuild(h);
           acts.appendChild(bLink);
 
@@ -2710,11 +2710,11 @@ tile.onclick = () => openHeroBuild(h);
       uInfo.appendChild(el('div', 'prof-name-lg', state.name || 'DotaStat'));
 
       const stLine = el('div', '');
-      stLine.style.cssText = 'display:flex;align-items:center;gap:6px;margin-top:5px;font-size:13px;color:#cfd6e6;font-weight:600;';
+      stLine.style.cssText = 'display:flex;align-items:center;gap:6px;margin-top:5px;font-size:13px;color:#d4d4d4;font-weight:600;';
       if (state.accId) {
         stLine.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8b95ad" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Steam привязан</span><span style="color:#2ecc71;font-weight:900">✓</span>';
       } else {
-        stLine.innerHTML = '<span style="color:#60a5fa;cursor:pointer">Нажми, чтобы привязать Steam →</span>';
+        stLine.innerHTML = '<span style="color:#e32636;cursor:pointer">Нажми, чтобы привязать Steam →</span>';
         stLine.onclick = () => { window.location.href = 'https://dotastat-bot.onrender.com/steam_login'; };
       }
       uInfo.appendChild(stLine);
@@ -2727,11 +2727,11 @@ tile.onclick = () => openHeroBuild(h);
       rLeft.appendChild(el('div', 'prof-rank-title', getRankName(state.rankTier)));
 
       const rDesc = el('div', 'muted-sm', 'Взят из Steam, менять\nвручную не нужно');
-      rDesc.style.cssText = 'white-space:pre-line;line-height:1.35;color:#cfd6e6;';
+      rDesc.style.cssText = 'white-space:pre-line;line-height:1.35;color:#d4d4d4;';
       rLeft.appendChild(rDesc);
 
       const refBtn = el('button', 'btn-refresh-steam');
-      refBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span id="refTxt">Обновить</span>';
+      refBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e32636" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span id="refTxt">Обновить</span>';
       refBtn.onclick = async () => {
         const lbl = document.getElementById('refTxt');
         if (lbl) lbl.textContent = 'Обновляем...';
@@ -2742,7 +2742,7 @@ tile.onclick = () => openHeroBuild(h);
         const oldT = document.querySelector('.rank-toast');
         if (oldT) oldT.remove();
         const toast = el('div', 'rank-toast');
-        toast.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>Ранг в профиле — ' + getRankName(state.rankTier) + '</span>';
+        toast.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e32636" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>Ранг в профиле — ' + getRankName(state.rankTier) + '</span>';
         document.body.appendChild(toast);
        setTimeout(() => {
           toast.style.opacity = '0';
@@ -2956,7 +2956,7 @@ tile.onclick = () => openHeroBuild(h);
        МОДУЛЬ 7: ВСПЛЫВАЮЩЕЕ ОКНО ДЕТАЛЬНОГО РАЗБОРА МАТЧА
        ========================================================================= */
     function dsFmtMin(sec){const n=Math.max(0,Number(sec)||0);return Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');}
-    function dsSvgChart(values,color='#56b4ff'){
+    function dsSvgChart(values,color='#e32636'){
       const nums=(values||[]).map(Number).filter(Number.isFinite);if(!nums.length)return el('div','muted-sm','Недостаточно данных для графика.');
       const max=Math.max(1,...nums),min=Math.min(0,...nums),w=320,h=104;
       const pts=nums.map((v,i)=>(i/(Math.max(1,nums.length-1))*(w-12)+6)+','+(h-8-(v-min)/(max-min||1)*(h-18))).join(' ');
@@ -3502,7 +3502,7 @@ tile.onclick = () => openHeroBuild(h);
         });
 
         const abLegend = el('div', 'muted-sm');
-        abLegend.style.cssText = 'margin-top:10px;line-height:1.5;color:#cfd6e6;';
+        abLegend.style.cssText = 'margin-top:10px;line-height:1.5;color:#d4d4d4;';
         const prettyAbNames = letters.map((l, idx) => {
           const code = qwerCodes[idx] || '';
           const clean = code.replace(h.raw + '_', '').replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) || ('Способность ' + l);
@@ -3563,7 +3563,7 @@ talNote.setAttribute('style', 'font-size: 8px !important; color: #6b768e !import
 
         // Ссылка Открыть гайд в Steam
         const steamLink = el('div', '', '((o)) Открыть гайд в Steam ↗');
-        steamLink.style.cssText = 'text-align:center;color:#60a5fa;font-size:13px;font-weight:700;padding:8px 0 18px 0;cursor:pointer;';
+        steamLink.style.cssText = 'text-align:center;color:#e32636;font-size:13px;font-weight:700;padding:8px 0 18px 0;cursor:pointer;';
         steamLink.onclick = () => {
           window.open('https://steamcommunity.com', '_blank');
         };
@@ -3619,7 +3619,7 @@ talNote.setAttribute('style', 'font-size: 8px !important; color: #6b768e !import
 
             if (state.pickRank === rk.id) {
               const chk = el('span', '', '✓');
-              chk.style.cssText = 'color:#38bdf8;font-size:18px;font-weight:900;';
+              chk.style.cssText = 'color:#e32636;font-size:18px;font-weight:900;';
               row.appendChild(chk);
             }
             row.onclick = () => { state.pickRank = rk.id; state.pickModal = null; render(); };
@@ -4209,5 +4209,77 @@ button:focus-visible,.btn:focus-visible,.pill:focus-visible{outline:2px solid #e
     .prof-row { color:#f5f5f5; }
     .prof-row + .prof-row { border-top-color:rgba(255,255,255,.08); }
     .global-ringmaster { opacity:.08 !important; filter:grayscale(1) contrast(1.15) !important; }
+
+    /* Complete DotaStat palette pass across legacy modules and overlays */
+    :root{color-scheme:dark;--bg:#080808;--card:#171717;--card2:#242424;--accent:#e32636;--blue:#e32636;--green:#f2f2f2;--red:#ff5968;--gold:#f2f2f2;--text:#fff;--muted:#a6a6a6;--border:rgba(255,255,255,.10)}
+    body{background:#080808!important;background-image:radial-gradient(ellipse 75% 34% at 50% 0%,rgba(190,25,40,.14),transparent 72%),linear-gradient(180deg,#111 0%,#090909 52%,#070707 100%)!important}
+    .zone-header,.hero-zone,.games-zone,.tier-zone,.prof-zone,.profile-zone,.analysis-zone,.rank-zone,
+    .modal-sheet,.modal-card,.bottom-nav,.nav-wrap,.player-id-search-sheet,.rank-select-sheet,
+    .mygame-summary-stat,.mygame-hero-stat,.mygame-empty,.mygame-placeholder,.prof-rank-card,
+    .cp-card,.year-entry,.year-story-overlay,.year-story-bg,.ds-replay-movement,.ds-replay-map,
+    .ds-analysis-loading,.ds-analysis-section,.ds-topic-card,.ds-fight-card,.ds-coach-question,
+    .ds-team-panel,.ds-team-col,.ds-analysis-chart-area,.ds-replay-clock {
+      background-color:#151515!important;border-color:rgba(255,255,255,.10)!important;color:#f5f5f5
+    }
+    .zone-header,.year-entry,.prof-rank-card,.rank-select-sheet,.player-id-search-sheet{
+      background-image:linear-gradient(145deg,rgba(120,18,30,.20),#111 72%)!important
+    }
+    .card,.hero-combo-card,.cp-card,.prof-group-card,.widget-box,.support-card,.ticket-card{
+      background:#171717!important;border-color:rgba(255,255,255,.10)!important
+    }
+    .home-brand-wordmark{background-image:linear-gradient(105deg,#fff 15%,#f2c4c8 55%,#e32636 100%)!important;text-shadow:0 4px 22px rgba(227,38,54,.18)!important}
+    .home-brand-sub,.page-sub,.muted-sm,.tile-meta{color:#aaa!important}
+    .pill,.bottom-nav,.nav-wrap.nav-compact .bottom-nav{background:#171717!important;border-color:#333!important}
+    .nav-btn.active,.nav-wrap:not(.nav-compact) .nav-btn.active,.nav-wrap.nav-compact .nav-btn.active{
+      background:linear-gradient(145deg,rgba(227,38,54,.28),rgba(255,255,255,.05))!important;
+      color:#fff!important;box-shadow:inset 0 0 0 1px rgba(227,38,54,.30)!important
+    }
+    .nav-btn.active .ds-nav-icon,.ds-nav-icon,.ds-profile-icon,.ds-section-icon{color:#ef5967!important;filter:none!important}
+    .seg-control,.roles-bar,.seg-btn,.role-btn,.tab-btn,.filter-chip,.ds-team-tabs{background:#1a1a1a!important;border-color:#333!important;color:#ddd!important}
+    .seg-btn.active,.role-btn.active,.tab-btn.active,.filter-chip.active,.ds-team-tab.active,.ds-analysis-tab.active{
+      background:#b91f2d!important;color:#fff!important;border-color:#e32636!important;box-shadow:0 4px 14px rgba(227,38,54,.16)!important
+    }
+    .ds-team-tab{color:#ccc!important;background:transparent!important}
+    .ds-team-metric-row.is-me{background:rgba(227,38,54,.12)!important;outline:1px solid rgba(227,38,54,.55)!important}
+    .ds-team-col>b,.ds-analysis-heading{color:#fff!important}
+    .ds-fight-score{color:#ffb4bb!important;background:rgba(227,38,54,.16)!important}
+    .ds-topic-arrow,.ds-topic-detail{color:#aaa!important}
+    .ds-progress-track i{background:linear-gradient(90deg,#e32636,#ff8b95)!important}
+    .ds-replay-range,.ds-death-range{accent-color:#e32636!important}
+    .ds-replay-map svg{background:rgba(8,8,8,.35)!important}
+    .player-id-search-btn,.player-id-search-submit,.mygame-analyze-btn,.btn-cyan-bright,
+    .year-story-btn.primary,.btn-primary,.btn-red{
+      background:linear-gradient(135deg,#e32636,#a91524)!important;color:#fff!important;border-color:#e32636!important
+    }
+    .player-id-search-input,.tier-search-input,input,select,textarea{
+      background:#101010!important;color:#fff!important;border-color:#393939!important
+    }
+    .player-id-search-input:focus,input:focus,select:focus,textarea:focus{border-color:#e32636!important;box-shadow:0 0 0 3px rgba(227,38,54,.14)!important}
+    .player-id-profile-stat,.player-id-profile,.year-story-stat,.year-story-item{background:#202020!important;border-color:#393939!important}
+    .player-id-profile-links a{color:#fff!important;background:rgba(227,38,54,.14)!important}
+    .rank-select-option,.hide-hero-pill,.btn-sheet-close,.year-story-btn{
+      background:#202020!important;color:#eee!important;border-color:#393939!important
+    }
+    .rank-select-option.active{background:rgba(227,38,54,.20)!important;border-color:#e32636!important;box-shadow:inset 0 0 0 1px rgba(227,38,54,.22)!important}
+    .prof-ava-lg{border-color:rgba(227,38,54,.65)!important}
+    .year-story-kicker,.year-story-number,.year-story-rune,.year-story-faction.dire{color:#ff8b95!important}
+    .year-story-faction.radiant{color:#eee!important;border-color:#777!important}
+    .year-story-spinner{border-top-color:#e32636!important}
+    .year-story-footer{background:linear-gradient(180deg,rgba(9,9,9,0),rgba(9,9,9,.96) 28%)!important}
+    .tile-letter,.tier-letter{color:#ff8b95!important}
+    .badge-win{background:rgba(255,255,255,.10)!important;color:#fff!important}
+    .badge-lose{background:rgba(227,38,54,.16)!important;color:#ff8b95!important}
+    .tip-box{background:rgba(227,38,54,.10)!important;border-color:rgba(227,38,54,.28)!important;color:#ffc1c6!important}
+    .prof-ico-box,.icon-box,.feature-icon{background:#222!important;border-color:rgba(227,38,54,.22)!important;color:#eee!important}
+    .global-ringmaster{opacity:.07!important;filter:grayscale(1) contrast(1.1)!important}
+    .bg-art,.card-bg-art{filter:grayscale(.72) contrast(1.08)!important}
+    .tag-gold,.tag-live,.tag-top-mini,.rank-pill{background:rgba(227,38,54,.14)!important;color:#ffb4bb!important;border:1px solid rgba(227,38,54,.24)!important}
+    .tile-wr-blue,.badge-wr-blue{color:#ff8b95!important}
+    .progress-fill,.progress-bar>span,.slider-fill,.toggle-pill.on{background:#e32636!important}
+    .year-story-glow{background:rgba(227,38,54,.13)!important}
+    .year-story-spell{border-color:rgba(227,38,54,.35)!important;box-shadow:0 0 35px rgba(227,38,54,.20),inset 0 0 35px rgba(227,38,54,.12)!important}
+    .year-story-spell:after{border-color:rgba(227,38,54,.3)!important}
+    .mygame-hero-wr{color:#f2f2f2!important}
+    button:disabled{opacity:.65}
 </style></body>
 </html>
