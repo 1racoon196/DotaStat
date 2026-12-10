@@ -2894,7 +2894,7 @@ tile.onclick = () => openHeroBuild(h);
         {
           title: 'Поддержка',
           sub: 'Вопросы, ошибки и ответы специалиста',
-          onClick: () => { if (window.DotaStatSupport) window.DotaStatSupport.open('faq'); else document.dispatchEvent(new CustomEvent('dotastat:open-support')); }
+          onClick: () => { window.DotaStatSupport?.open('faq'); }
         }
       ));
 
