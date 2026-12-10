@@ -102,7 +102,9 @@
       mask-image: linear-gradient(180deg, black 40%, transparent 100%);
       -webkit-mask-image: linear-gradient(180deg, black 40%, transparent 100%);
     }
-    .home-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; position: relative; z-index: 2; }
+     .home-top { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:16px; position:relative; z-index:2; min-width:0; }
+    .home-top > .home-user { min-width:0; flex:1 1 auto; }
+    .home-top > .home-auth-actions { flex:0 1 auto; max-width:68%; }
     .home-user { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800; }
     .mini-ava { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--accent); background:#182235; }
     .home-brand { gap:9px; flex-wrap:wrap; max-width:150px; line-height:1; }
@@ -589,7 +591,9 @@
 
 
     /* Compact Steam auth + public Dota profile lookup */
-    .home-auth-actions { display:flex; align-items:center; justify-content:flex-end; gap:6px; min-width:0; flex-shrink:0; }
+    .home-auth-actions { display:flex; align-items:center; justify-content:flex-end; gap:5px; min-width:0; flex:0 1 auto; flex-shrink:1; }
+    .home-auth-actions .circle-btn { width:30px; min-width:30px; height:30px; padding:0; flex:0 0 30px; }
+    @media(max-width:390px){ .home-top{gap:5px}.home-user{gap:6px;font-size:15px}.home-auth-actions{gap:4px;max-width:72%}.home-auth-actions .steam-login-pill{padding:0 7px;font-size:10px}.home-auth-actions .player-id-search-btn{padding:0 7px;font-size:10px}.home-auth-actions .circle-btn{width:28px;min-width:28px;flex-basis:28px;height:28px} }
     .home-auth-actions .steam-login-pill { min-height:34px; height:34px; padding:0 10px; gap:6px; border-radius:18px; font-size:11px; line-height:1; white-space:nowrap; }
     .home-auth-actions .steam-login-pill svg { width:14px !important; height:14px !important; }
     .home-auth-actions .player-id-search-btn { height:34px; min-height:34px; padding:0 10px; border-radius:18px; border:1px solid rgba(111,164,236,.3); background:rgba(62,111,177,.16); color:#dceaff; font-size:11px; font-weight:800; white-space:nowrap; }
@@ -612,22 +616,34 @@
 
 
     /* Animated adaptive bottom navigation */
-    .nav-wrap { transform:translateX(-50%) translateY(0) scale(1); left:50%; right:auto; width:calc(100% - 20px); max-width:520px; transition:width .32s cubic-bezier(.2,.8,.2,1),transform .32s cubic-bezier(.2,.8,.2,1),bottom .32s ease; transform-origin:center bottom; }
+     .nav-wrap { transform:translateX(-50%) translateY(0) scale(1); left:50%; right:auto; width:calc(100% - 20px); max-width:520px; transition:left .32s cubic-bezier(.2,.8,.2,1),width .32s cubic-bezier(.2,.8,.2,1),transform .32s cubic-bezier(.2,.8,.2,1),bottom .32s ease; transform-origin:center bottom; }
     .bottom-nav { transition:padding .28s ease,border-radius .28s ease,background .28s ease,box-shadow .28s ease; }
     .nav-btn { position:relative; overflow:hidden; transition:flex .28s ease,background .28s ease,color .24s ease,transform .28s cubic-bezier(.2,.8,.2,1),padding .28s ease; }
     .nav-btn > span:first-child { transition:font-size .28s ease,transform .28s cubic-bezier(.2,.8,.2,1); }
     .nav-btn > span:last-child { transition:opacity .18s ease,transform .24s ease,max-width .24s ease; }
     .nav-btn.active { animation:navSelectPop .38s cubic-bezier(.18,.85,.3,1.35); }
-    .nav-btn.active > span:first-child { filter:drop-shadow(0 0 8px rgba(119,177,255,.55)); transform:translateY(-1px) scale(1.12); }
+     .nav-btn.active > span:first-child { filter:drop-shadow(0 0 8px rgba(119,177,255,.55)); transform:translateY(-1px) scale(1.12); animation:navRuneFloat 2.2s ease-in-out infinite; }
+    @keyframes navRuneFloat { 0%,100% { transform:translateY(-1px) scale(1.08) rotate(-3deg); } 50% { transform:translateY(-4px) scale(1.16) rotate(3deg); } }
     @keyframes navSelectPop { 0% { transform:scale(.91); } 65% { transform:scale(1.045); } 100% { transform:scale(1); } }
-    .nav-wrap.nav-compact { width:60px; bottom:calc(12px + env(safe-area-inset-bottom,0px)); }
+     .nav-wrap.nav-compact { width:60px; left:12px; transform:translateX(0); bottom:calc(12px + env(safe-area-inset-bottom,0px)); }
     .nav-wrap.nav-compact .bottom-nav { padding:5px; border-radius:22px; background:rgba(19,27,42,.94); box-shadow:0 8px 28px rgba(0,0,0,.48),0 0 20px rgba(82,151,255,.13); }
     .nav-wrap.nav-compact .nav-btn:not(.active) { display:none; }
     .nav-wrap.nav-compact .nav-btn.active { flex:0 0 48px; width:48px; min-height:48px; padding:8px; border-radius:17px; gap:0; }
     .nav-wrap.nav-compact .nav-btn.active > span:first-child { font-size:23px !important; transform:scale(1.12); }
     .nav-wrap.nav-compact .nav-btn.active > span:last-child { display:none; }
+    .nav-wrap.nav-compact .nav-btn.active > span:first-child { animation:navRuneFloat 2.2s ease-in-out infinite; }
     .nav-wrap:not(.nav-compact) .nav-btn.active { background:linear-gradient(145deg,rgba(116,169,255,.22),rgba(255,255,255,.07)); box-shadow:inset 0 0 0 1px rgba(145,190,255,.12); }
     @media(prefers-reduced-motion:reduce) { .nav-wrap,.bottom-nav,.nav-btn,.nav-btn>span { transition:none !important; animation:none !important; } }
+
+
+    .hero-rank-filter { font-size:11px; padding:7px 9px; white-space:nowrap; border-color:rgba(105,164,245,.32); background:rgba(69,126,201,.13); }
+    .tile-wr { font-variant-numeric:tabular-nums; letter-spacing:-.35px; }
+    .rank-select-backdrop { position:fixed; inset:0; z-index:10050; display:flex; align-items:flex-end; justify-content:center; padding:12px 12px calc(14px + env(safe-area-inset-bottom)); background:rgba(3,7,14,.72); backdrop-filter:blur(9px); }
+    .rank-select-sheet { width:min(100%,460px); padding:18px; border-radius:24px; border:1px solid rgba(113,164,230,.28); background:linear-gradient(145deg,#202b40,#111824 72%); box-shadow:0 22px 70px rgba(0,0,0,.55); color:#f4f7fc; }
+    .rank-select-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin-top:16px; }
+    .rank-select-option { min-height:44px; border-radius:13px; border:1px solid rgba(151,174,207,.18); background:rgba(255,255,255,.045); color:#e9eff9; font-weight:800; }
+    .rank-select-option.active { border-color:#62a8ff; background:linear-gradient(120deg,rgba(69,145,238,.3),rgba(69,145,238,.1)); box-shadow:inset 0 0 0 1px rgba(98,168,255,.18),0 0 18px rgba(69,145,238,.12); }
+    .rank-select-option:active { transform:scale(.97); }
   </style>
 </head>
 <body>
@@ -686,6 +702,8 @@
     let state = {
             tab: 'home',
       tierMode: 'wr',
+      homeRank: 0,
+      tierRank: 0,
       roleFilter: 'all',
       tierSearch: '',
       tierExpanded: false,
@@ -753,24 +771,58 @@ pickPoolOnly: false,
       return m + ':' + (s < 10 ? '0' : '') + s;
     }
 
-    function getTopHeroes(count) {
+    const HERO_RANKS = [
+      {id:0,label:'Все ранги'},
+      {id:1,label:'Рекрут'}, {id:2,label:'Страж'}, {id:3,label:'Рыцарь'},
+      {id:4,label:'Герой'}, {id:5,label:'Легенда'}, {id:6,label:'Властелин'},
+      {id:7,label:'Божество'}, {id:8,label:'Титан'}
+    ];
+    function getHeroRankLabel(rank) {
+      return (HERO_RANKS.find(r=>r.id===Number(rank))||HERO_RANKS[0]).label;
+    }
+    function openHeroRankSelector(target) {
+      const root=document.getElementById('modalRoot');
+      root.innerHTML='';
+      const bg=el('div','rank-select-backdrop');
+      bg.onclick=()=>{root.innerHTML='';};
+      const sheet=el('div','rank-select-sheet');
+      sheet.onclick=e=>e.stopPropagation();
+      const head=el('div','flex-between');
+      head.appendChild(el('b','','Выбери ранг'));
+      const close=el('button','pill circle-btn','×');
+      close.onclick=()=>{root.innerHTML='';};
+      head.appendChild(close);sheet.appendChild(head);
+      sheet.appendChild(el('div','muted-sm','Статистика героев будет рассчитана только по выбранному рангу.'));
+      const grid=el('div','rank-select-grid');
+      HERO_RANKS.forEach(rank=>{
+        const active=Number(state[target])===rank.id;
+        const btn=el('button','rank-select-option'+(active?' active':''),rank.label);
+        btn.type='button';
+        btn.onclick=()=>{state[target]=rank.id;root.innerHTML='';render();};
+        grid.appendChild(btn);
+      });
+      sheet.appendChild(grid);bg.appendChild(sheet);root.appendChild(bg);
+    }
+    function getTopHeroes(count, rank) {
+      const selected=Number(rank||0);
       return Object.values(state.heroes)
         .map(h => {
-          const picks = (h['7_pick'] || 0) + (h['8_pick'] || 0);
-          const wins = (h['7_win'] || 0) + (h['8_win'] || 0);
+          const brackets=selected ? [selected] : [1,2,3,4,5,6,7,8];
+          const picks=brackets.reduce((sum,n)=>sum+(Number(h[n+'_pick'])||0),0);
+          const wins=brackets.reduce((sum,n)=>sum+(Number(h[n+'_win'])||0),0);
           return {
-            id: h.id,
-            name: h.localized_name || 'Hero',
-            raw: (h.name || '').replace('npc_dota_hero_', ''),
-            attr: h.primary_attr || 'default',
-                        roles: h.roles || [],
-            picks: picks,
-            wr: picks >= 30 ? (wins / picks) * 100 : 0
+            id:h.id,
+            name:h.localized_name||'Hero',
+            raw:(h.name||'').replace('npc_dota_hero_',''),
+            attr:h.primary_attr||'default',
+            roles:h.roles||[],
+            picks,
+            wr:picks>=30?(wins/picks)*100:0
           };
         })
-        .filter(h => h.picks >= 30)
-        .sort((a, b) => b.wr - a.wr)
-        .slice(0, count);
+        .filter(h=>h.picks>=30)
+        .sort((a,b)=>b.wr-a.wr||b.picks-a.picks)
+        .slice(0,count);
     }
 
     async function refreshHomeHeroStats(force) {
@@ -779,7 +831,7 @@ pickPoolOnly: false,
       state.homeHeroesRefreshing = true;
       if (state.tab === 'home') render();
       try {
-        const response = await fetch(API_BASE + '/heroStats', { cache: 'no-store' });
+        const response = await fetch(API_BASE + '/heroStats?_=' + Date.now(), { cache: 'no-store' });
         if (!response.ok) throw new Error('Не удалось обновить статистику героев');
         const list = await response.json();
         if (!Array.isArray(list) || !list.length) throw new Error('Пустая статистика героев');
@@ -1145,6 +1197,10 @@ pickPoolOnly: false,
       bCardHead.onclick = () => { state.tab = 'tier'; state.inspectHero = null; render(); };
       bCard.appendChild(bCardHead);
 
+      const rankBtn=el('button','pill hero-rank-filter',getHeroRankLabel(state.homeRank)+' ▾');
+      rankBtn.type='button';
+      rankBtn.onclick=e=>{e.stopPropagation();openHeroRankSelector('homeRank');};
+      headActions.insertBefore(rankBtn,refreshBtn);
       const grid3 = el('div', 'grid-3');
       top3.forEach(h => {
         const tile = el('div', 'hero-tile');
@@ -1156,10 +1212,10 @@ pickPoolOnly: false,
         tile.appendChild(heroIcon);
         const body = el('div', 'tile-body');
         const topPart = el('div');
-        topPart.appendChild(el('div', 'tile-wr', Math.round(h.wr) + ' %'));
+        topPart.appendChild(el('div', 'tile-wr', h.wr.toFixed(1).replace('.', ',') + ' %'));
         topPart.appendChild(el('div', 'tile-name', h.name));
         body.appendChild(topPart);
-        body.appendChild(el('div','tile-meta',h.picks.toLocaleString('ru-RU') + ' матчей · ранги Divine–Immortal'));
+        body.appendChild(el('div','tile-meta',h.picks.toLocaleString('ru-RU') + ' матчей · ' + getHeroRankLabel(state.homeRank)));
         const strip = el('div', 'items-strip');
         (META_BUILDS[h.attr] || META_BUILDS.default).forEach(it => {
           strip.appendChild(imgEl(ITEM_IMG + it + '.png', 'it-pic'));
@@ -1169,7 +1225,7 @@ pickPoolOnly: false,
         grid3.appendChild(tile);
       });
       bCard.appendChild(grid3);
-      bCard.appendChild(el('div', 'muted-sm', 'Глобальный винрейт OpenDota · ранги Divine–Immortal. Обновляется при входе и возвращении в приложение. Нажми на портрет для сборки.'));
+      bCard.appendChild(el('div', 'muted-sm', 'Винрейт OpenDota · ' + getHeroRankLabel(state.homeRank) + '. Данные обновляются по запросу. Нажми на портрет для сборки.'));
       pad.appendChild(bCard);
     }
    /* =========================================================================
@@ -1612,6 +1668,10 @@ pickPoolOnly: false,
       const g2 = el('div', 'grid-2');
 
       const wTier = el('div', 'widget-box');
+      wTier.style.cursor='pointer';
+      wTier.setAttribute('role','button');wTier.setAttribute('tabindex','0');
+      wTier.onclick=()=>{state.tab='tier';state.inspectHero=null;render();};
+      wTier.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();wTier.onclick();}};
       const wtH = el('div', 'flex-between');
       wtH.appendChild(el('b', '', '🏆 Тир-лист'));
       wtH.appendChild(el('span', 'muted-sm', '›'));
@@ -1623,10 +1683,14 @@ pickPoolOnly: false,
         wtPics.appendChild(im);
       });
       wTier.appendChild(wtPics);
-      wTier.appendChild(el('div', 'muted-sm', 'S+ мета патча 7.42'));
+      wTier.appendChild(el('div', 'muted-sm', 'S+ мета патча ' + (state.patchName||'7.42a')));
       g2.appendChild(wTier);
 
       const wPick = el('div', 'widget-box');
+      wPick.style.cursor='pointer';
+      wPick.setAttribute('role','button');wPick.setAttribute('tabindex','0');
+      wPick.onclick=()=>{state.tab='pick';state.inspectHero=null;render();};
+      wPick.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();wPick.onclick();}};
       const wpH = el('div', 'flex-between');
       wpH.appendChild(el('b', '', '🔮 Пик'));
       wpH.appendChild(el('span', 'muted-sm', '›'));
@@ -1643,6 +1707,10 @@ pickPoolOnly: false,
       g2.appendChild(wPick);
 
       const wParty = el('div', 'widget-box');
+      wParty.style.cursor='pointer';
+      wParty.setAttribute('role','button');wParty.setAttribute('tabindex','0');
+      wParty.onclick=()=>{state.tab='party';state.inspectHero=null;render();};
+      wParty.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();wParty.onclick();}};
        wParty.style.background = 'linear-gradient(135deg, rgba(24,38,34,0.92), rgba(20,28,36,0.96))';
 wParty.appendChild(imgEl(HERO_IMG + 'earth_spirit.png', 'card-bg-art'));
       const wpaH = el('div', 'flex-between');
@@ -1657,6 +1725,9 @@ wParty.appendChild(imgEl(HERO_IMG + 'earth_spirit.png', 'card-bg-art'));
 
       const gHero = top3[0] || { name: 'Abaddon', raw: 'abaddon' };
       const wGuide = el('div', 'widget-box');
+      wGuide.style.opacity='.88';
+      wGuide.setAttribute('aria-disabled','true');
+      wGuide.title='Гайд дня появится позже';
       wGuide.style.background = 'linear-gradient(135deg, rgba(44,38,26,0.92), rgba(24,28,38,0.96))';
 wGuide.appendChild(imgEl(HERO_IMG + 'monkey_king.png', 'card-bg-art'));
       const wgH = el('div', 'flex-between');
@@ -1837,7 +1908,10 @@ giftCard.appendChild(imgEl(HERO_IMG + 'void_spirit.png', 'card-bg-art'));
       topRow.appendChild(patchPill);
 
       const rightPills = el('div', 'flex-gap8');
-      rightPills.appendChild(el('div', 'pill', 'Все ранги'));
+      const tierRankBtn=el('button','pill',getHeroRankLabel(state.tierRank)+' ▾');
+      tierRankBtn.type='button';
+      tierRankBtn.onclick=()=>openHeroRankSelector('tierRank');
+      rightPills.appendChild(tierRankBtn);
       rightPills.appendChild(el('div', 'pill circle-btn', '?'));
       topRow.appendChild(rightPills);
 
@@ -1846,7 +1920,7 @@ giftCard.appendChild(imgEl(HERO_IMG + 'void_spirit.png', 'card-bg-art'));
       const title = el('div', '', '🏆 Тир-лист');
       title.style.cssText = 'font-size:30px;font-weight:900;margin-bottom:4px;position:relative;z-index:2;';
       zh.appendChild(title);
-      const sub = el('p', 'page-sub', 'Винрейт за 7 дней • все ранги');
+      const sub = el('p', 'page-sub', 'Винрейт OpenDota • ' + getHeroRankLabel(state.tierRank));
       sub.style.marginBottom = '12px';
       zh.appendChild(sub);
 
@@ -1897,7 +1971,7 @@ giftCard.appendChild(imgEl(HERO_IMG + 'void_spirit.png', 'card-bg-art'));
 
       const qRaw = (state.tierSearch || '').trim().toLowerCase();
       const qMapped = RU_HERO_SEARCH[qRaw] || qRaw;
-      const filtered = getTopHeroes(140)
+      const filtered = getTopHeroes(140,state.tierRank)
         .filter(h => {
           if (state.roleFilter === 'all') return true;
           const posStr = getCleanPositions(h.name).join(', ');
@@ -3175,10 +3249,15 @@ let ITEM_ID_MAP = null;
         state.heroes = {};
         if (Array.isArray(hList)) hList.forEach(h => { state.heroes[h.id] = h; });
         try {
-  const patchRes = await fetch(API_BASE + '/constants/patch');
+  const patchRes = await fetch(API_BASE + '/constants/patch?_=' + Date.now(),{cache:'no-store'});
   const patches = await patchRes.json();
   if (Array.isArray(patches) && patches.length) {
-    state.patchName = patches[patches.length - 1].name;
+    const parsed=patches.filter(p=>p&&p.name).sort((a,b)=>{
+      const pa=String(a.name).match(/^(\d+)\.(\d+)([a-z]?)$/i)||[];
+      const pb=String(b.name).match(/^(\d+)\.(\d+)([a-z]?)$/i)||[];
+      return (Number(pa[1]||0)-Number(pb[1]||0))||(Number(pa[2]||0)-Number(pb[2]||0))||String(pa[3]||'').localeCompare(String(pb[3]||''));
+    });
+    if(parsed.length) state.patchName=parsed[parsed.length-1].name;
   }
 } catch (e) {}
 
