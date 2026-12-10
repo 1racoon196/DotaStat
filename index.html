@@ -1268,7 +1268,14 @@ pickPoolOnly: false,
       const userAvatar=imgEl(state.avatar || FALLBACK_AVA, 'mini-ava');
       userAvatar.onerror=()=>{userAvatar.onerror=null;userAvatar.src=FALLBACK_AVA;};
       usr.appendChild(userAvatar);
-      const userName=el('span', !state.accId ? 'home-brand-wordmark' : 'home-player-name', state.accId ? state.name : 'DotaStat');
+      let userName;
+      if (state.accId) {
+        userName = el('span', 'home-player-name', state.name);
+      } else {
+        userName = el('span', 'home-brand-wordmark');
+        userName.appendChild(el('span', 'home-brand-dota', 'Dota'));
+        userName.appendChild(el('span', 'home-brand-stat', 'Stat'));
+      }
       usr.appendChild(userName);
       if(!state.accId) usr.appendChild(el('span','home-brand-sub','DOTA 2 ANALYTICS'));
       top.appendChild(usr);
@@ -4295,5 +4302,30 @@ button:focus-visible,.btn:focus-visible,.pill:focus-visible{outline:2px solid #e
     .prof-rank-card .rank-progress,.mygame-summary-stat .progress{background:#292929!important}
     .prof-rank-card .rank-progress>span,.mygame-summary-stat .progress>span{background:#e32636!important}
     .zone-header:before,.hero-zone:before,.games-zone:before{background:radial-gradient(ellipse at top,rgba(227,38,54,.12),transparent 70%)!important}
+
+    /* Refined DotaStat wordmark */
+    .home-brand { gap:9px; flex-wrap:wrap; max-width:190px; }
+    .home-brand-wordmark {
+      display:inline-flex; align-items:baseline; gap:0;
+      font-family:inherit; font-size:23px; line-height:.98;
+      font-weight:1000; letter-spacing:-1.15px;
+      color:#fff!important; -webkit-text-fill-color:initial;
+      text-shadow:0 2px 0 rgba(0,0,0,.35),0 5px 22px rgba(227,38,54,.18);
+      white-space:nowrap;
+    }
+    .home-brand-dota { color:#f5f5f5!important; }
+    .home-brand-stat {
+      color:#ed3445!important;
+      background:linear-gradient(180deg,#ff6572 0%,#e32636 58%,#a91524 100%);
+      -webkit-background-clip:text; background-clip:text;
+      -webkit-text-fill-color:transparent;
+      filter:drop-shadow(0 3px 9px rgba(227,38,54,.25));
+      margin-left:1px;
+    }
+    .home-brand-sub {
+      flex-basis:100%; margin-left:47px; margin-top:-7px;
+      color:#888!important; font-size:7px; font-weight:850;
+      letter-spacing:2.1px; text-transform:uppercase;
+    }
 </style></body>
 </html>
