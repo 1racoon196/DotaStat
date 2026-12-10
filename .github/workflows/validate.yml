@@ -1,7 +1,7 @@
 name: Validate DotaStat frontend
 on:
   push:
-    branches: [main, audit-checks]
+    branches: [main, audit-checks, feature/replay-analysis]
   pull_request:
     branches: [main]
 jobs:
