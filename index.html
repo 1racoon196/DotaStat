@@ -3951,13 +3951,7 @@ let ITEM_ID_MAP = null;
 
     render();
     completeSteamLogin().then(loadAllData);
-  </script>
-
-<style>
-#ds-support-fab{position:fixed;right:16px;top:calc(16px + env(safe-area-inset-top));z-index:9998;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(48,61,85,.88);color:#f4f7fc;box-shadow:0 5px 18px #0005;display:flex;align-items:center;justify-content:center;font:700 20px/1 system-ui;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-#ds-support-fab:active{transform:scale(.96)}
-</style>
-<script>
+  
 (function(){
   function mountDotaStatSupport(){
     if(document.getElementById('ds-support-fab')) return;
@@ -3975,7 +3969,18 @@ let ITEM_ID_MAP = null;
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',mountDotaStatSupport);
   else mountDotaStatSupport();
 })();
+
 </script>
 
+<style>
+#ds-support-fab{position:fixed;right:16px;top:calc(16px + env(safe-area-inset-top));z-index:9998;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(48,61,85,.88);color:#f4f7fc;box-shadow:0 5px 18px #0005;display:flex;align-items:center;justify-content:center;font:700 20px/1 system-ui;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#ds-support-fab:active{transform:scale(.96)}
+</style>
+
+
+<style>
+#ds-support-fab{position:fixed;right:16px;top:calc(16px + env(safe-area-inset-top));z-index:9998;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(48,61,85,.88);color:#f4f7fc;box-shadow:0 5px 18px #0005;display:flex;align-items:center;justify-content:center;font:700 20px/1 system-ui;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#ds-support-fab:active{transform:scale(.96)}
+</style>
 </body>
 </html>
