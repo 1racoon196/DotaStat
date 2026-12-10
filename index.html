@@ -886,7 +886,7 @@ pickPoolOnly: false,
       myGamePanel: null,
      inspectMatch: null,
       inspectHero: null,
-      heroBuildTab: 'svit',
+      heroBuildTab: 'stat',
       heroItemsCache: {},
       homeHeroesRefreshing: false,
       homeHeroesUpdatedAt: 0,
@@ -3401,9 +3401,8 @@ tile.onclick = () => openHeroBuild(h);
         const seg = el('div', 'seg-control');
         const b1 = el('button', 'seg-btn' + (state.heroBuildTab === 'stat' ? ' active' : ''), 'По статистике');
         b1.onclick = () => { state.heroBuildTab = 'stat'; renderModal(); };
-        const b2 = el('button', 'seg-btn' + (state.heroBuildTab === 'svit' ? ' active' : ''), 'Сборка DotaStat');
-        b2.onclick = () => { state.heroBuildTab = 'svit'; renderModal(); };
-        seg.appendChild(b1); seg.appendChild(b2);
+        // Пока доступна только сборка по статистике; второй режим появится позже.
+        seg.appendChild(b1);
         banner.appendChild(seg);
 
         const goldNote = el('div', '', '★ Предметы, прокачка и таланты — из актуальной меты патча ' + (state.patchName || '7.42a'));
@@ -3798,6 +3797,7 @@ talNote.setAttribute('style', 'font-size: 8px !important; color: #6b768e !import
     }
 let ITEM_ID_MAP = null;
     async function openHeroBuild(h) {
+      state.heroBuildTab = 'stat';
       state.inspectHero = h;
       render();
       if (state.heroItemsCache[h.id]) return;
@@ -3869,6 +3869,7 @@ let ITEM_ID_MAP = null;
        state.inspectMatch = null;
        state.pickModal = null;
        render();
+       window.scrollTo({top:0,left:0,behavior:'instant'});
        const newWrap=document.querySelector('.nav-wrap');
        if(newWrap){newWrap.classList.remove('nav-compact');const active=newWrap.querySelector('.nav-btn.active');if(active){active.classList.remove('active');void active.offsetWidth;active.classList.add('active');}}
        navLastScrollY=window.scrollY||0;
