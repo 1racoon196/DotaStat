@@ -2683,7 +2683,7 @@ tile.onclick = () => openHeroBuild(h);
       const supBtn = el('div', 'pill');
       supBtn.style.cssText = 'padding:8px 14px;font-size:13px;font-weight:700;gap:6px;';
       supBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Поддержка</span>';
-      supBtn.onclick = () => { window.open('https://t.me/dotastatick_bot?start=support', '_blank', 'noopener'); };
+      supBtn.onclick = () => { if (window.DotaStatSupport) window.DotaStatSupport.open('faq'); };
       topRow.appendChild(supBtn);
       zh.appendChild(topRow);
 
@@ -3952,35 +3952,73 @@ let ITEM_ID_MAP = null;
     render();
     completeSteamLogin().then(loadAllData);
   
+
+
+
 (function(){
-  function mountDotaStatSupport(){
-    if(document.getElementById('ds-support-fab')) return;
-    var button=document.createElement('button');
-    button.id='ds-support-fab';
-    button.type='button';
-    button.setAttribute('aria-label','Поддержка DotaStat');
-    button.title='Поддержка';
-    button.textContent='?';
-    button.addEventListener('click',function(){
-      window.open('https://t.me/dotastatick_bot?start=support','_blank','noopener');
-    });
-    document.body.appendChild(button);
-  }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',mountDotaStatSupport);
-  else mountDotaStatSupport();
+const API='https://dotastat-bot.onrender.com', OWNER_ID=883461578;
+const faq=[
+['✨','Что такое DotaStat?','DotaStat — помощник для статистики и разбора матчей Dota 2. В приложении можно посмотреть профиль, историю игр и доступную аналитику по матчам.'],
+['🔐','Как подключить Steam?','Открой профиль в приложении и выбери вход через Steam. После подтверждения вернись в DotaStat — профиль загрузится автоматически.'],
+['🎮','Где найти свои матчи?','Перейди на главный экран и открой историю матчей. Если игры не появились, проверь, что история матчей Dota 2 открыта для просмотра и выбран правильный аккаунт.'],
+['📊','Что показывает разбор игры?','Разбор помогает изучить показатели героев, экономику, ключевые события, перемещения и другие доступные данные. Детализация зависит от наличия и качества данных матча и реплея.'],
+['🧪','Почему приложение в бета-версии?','DotaStat активно развивается. Некоторые функции могут работать нестабильно, отдельные матчи или показатели могут быть недоступны. Об ошибках можно сообщить через поддержку — это помогает улучшать проект.']
+];
+let overlay=null, selectedTicket=null, adminData=null;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const initData=()=>window.Telegram?.WebApp?.initData||'';
+const api=async(path,opts={})=>{const r=await fetch(API+path,{...opts,headers:{'Content-Type':'application/json','X-Telegram-Init-Data':initData(),...(opts.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.message||d.error||'Не удалось выполнить запрос');return d;};
+function ensure(){
+if(overlay)return;
+overlay=document.createElement('div');overlay.className='ds-help-overlay';
+overlay.innerHTML='<section class="ds-help-window" role="dialog" aria-modal="true" aria-label="Поддержка DotaStat"><header class="ds-help-head"><div><div class="ds-help-eyebrow">DOTASTAT • BETA</div><h2>Центр помощи</h2><p>Ответы, обратная связь и связь со специалистом</p></div><button class="ds-help-close" aria-label="Закрыть">×</button></header><nav class="ds-help-tabs"><button data-tab="faq" class="active">Частые вопросы</button><button data-tab="support">Поддержка</button><button data-tab="admin" class="ds-help-admin" hidden>Админ-панель</button></nav><main class="ds-help-body"></main><footer class="ds-help-foot">🧪 DotaStat находится в бета-версии. Спасибо, что помогаете нам становиться лучше.</footer></section>';
+document.body.appendChild(overlay);overlay.querySelector('.ds-help-close').onclick=close;overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
+overlay.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>open(b.dataset.tab));
+if(Number(window.Telegram?.WebApp?.initDataUnsafe?.user?.id||0)===OWNER_ID)overlay.querySelector('.ds-help-admin').hidden=false;
+}
+function close(){if(overlay){overlay.remove();overlay=null;}}
+function setTab(tab){overlay.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));}
+function open(tab='faq'){ensure();overlay.classList.add('visible');setTab(tab);if(tab==='faq')renderFaq();else if(tab==='support')renderSupport();else renderAdmin();if(window.Telegram?.WebApp?.HapticFeedback)window.Telegram.WebApp.HapticFeedback.impactOccurred('light');}
+function renderFaq(){
+const body=overlay.querySelector('.ds-help-body');
+body.innerHTML='<div class="ds-help-intro"><span class="ds-help-icon">📚</span><div><h3>Чем можем помочь?</h3><p>Выбери вопрос, чтобы открыть подробный ответ.</p></div></div><div class="ds-help-faq">'+faq.map(f=>'<details class="ds-help-faq-item"><summary><span>'+f[0]+'</span>'+esc(f[1])+'<b>＋</b></summary><p>'+esc(f[2])+'</p></details>').join('')+'</div><div class="ds-help-callout"><span>Не нашёл ответ?</span><button class="ds-help-primary" id="ds-faq-to-support">Написать специалисту →</button></div>';
+body.querySelector('#ds-faq-to-support').onclick=()=>open('support');
+}
+function renderSupport(){
+const body=overlay.querySelector('.ds-help-body');
+body.innerHTML='<div class="ds-help-intro"><span class="ds-help-icon">🛟</span><div><h3>Техническая поддержка</h3><p>Опиши проблему — мы передадим обращение специалисту.</p></div></div><div class="ds-help-beta">🧪 <div><b>Помни: приложение в бета-версии</b><p>Если возникла ошибка, напиши, что ты делал перед её появлением и что произошло.</p></div></div><label class="ds-help-label" for="ds-help-question">Твоё обращение</label><textarea id="ds-help-question" class="ds-help-textarea" maxlength="3500" placeholder="Например: при открытии разбора матча приложение зависает…"></textarea><div class="ds-help-form-row"><span id="ds-help-counter">0 / 3500</span><button class="ds-help-primary" id="ds-help-send">Отправить обращение →</button></div><div id="ds-help-status" class="ds-help-status"></div>';
+const area=body.querySelector('#ds-help-question');area.oninput=()=>body.querySelector('#ds-help-counter').textContent=area.value.length+' / 3500';
+body.querySelector('#ds-help-send').onclick=async()=>{const q=area.value.trim(),status=body.querySelector('#ds-help-status'),btn=body.querySelector('#ds-help-send');if(!q){status.textContent='Сначала опиши проблему.';return;}if(!initData()){status.textContent='Отправка обращений доступна при открытии приложения через Telegram.';return;}btn.disabled=true;btn.textContent='Отправляем…';try{const d=await api('/support/ticket',{method:'POST',body:JSON.stringify({question:q})});area.value='';body.querySelector('#ds-help-counter').textContent='0 / 3500';status.textContent='✓ Обращение #'+d.ticket_id+' принято. Перенаправляем специалисту — ответ придёт в Telegram.';status.className='ds-help-status success';}catch(e){status.textContent=e.message;status.className='ds-help-status error';}finally{btn.disabled=false;btn.textContent='Отправить обращение →';}};
+}
+async function renderAdmin(){
+const body=overlay.querySelector('.ds-help-body');body.innerHTML='<div class="ds-help-loading">Загружаем обращения…</div>';
+try{adminData=await api('/support/admin');const c=adminData.counts;
+body.innerHTML='<div class="ds-admin-title"><div><div class="ds-help-eyebrow">PRIVATE WORKSPACE</div><h3>Панель поддержки</h3><p>Обращения пользователей DotaStat</p></div><button class="ds-admin-refresh" id="ds-admin-refresh">↻</button></div><div class="ds-admin-stats"><div><span>Открытые</span><b>'+c.open+'</b></div><div><span>Отвечено</span><b>'+c.answered+'</b></div><div><span>Всего</span><b>'+c.total+'</b></div></div><div class="ds-admin-grid"><aside class="ds-admin-list">'+(adminData.tickets.length?adminData.tickets.map(t=>'<button class="ds-admin-ticket '+(t.status==='open'?'is-open ':'')+(selectedTicket===t.id?'selected':'')+'" data-ticket="'+t.id+'"><span>#'+t.id+' · '+esc(t.display_name||'Пользователь')+'</span><small>'+esc(t.question.slice(0,95))+'</small><em>'+(t.status==='open'?'Ожидает ответа':'Отвечено')+' · '+esc(t.created_at)+'</em></button>').join(''):'<p class="ds-admin-empty">Обращений пока нет.</p>')+'</aside><section class="ds-admin-detail" id="ds-admin-detail"><div class="ds-admin-empty">Выбери обращение слева, чтобы прочитать его и ответить.</div></section></div>';
+body.querySelector('#ds-admin-refresh').onclick=()=>renderAdmin();body.querySelectorAll('[data-ticket]').forEach(b=>b.onclick=()=>{selectedTicket=Number(b.dataset.ticket);renderAdminDetail();body.querySelectorAll('[data-ticket]').forEach(x=>x.classList.toggle('selected',Number(x.dataset.ticket)===selectedTicket));});if(selectedTicket&&adminData.tickets.some(t=>t.id===selectedTicket))renderAdminDetail();
+}catch(e){body.innerHTML='<div class="ds-help-status error">'+esc(e.message)+'<p>Панель доступна только владельцу и открывается внутри Telegram Mini App.</p></div>';}
+}
+function renderAdminDetail(){
+const t=adminData?.tickets?.find(x=>x.id===selectedTicket),box=overlay?.querySelector('#ds-admin-detail');if(!t||!box)return;
+box.innerHTML='<div class="ds-admin-ticket-meta"><b>Обращение #'+t.id+'</b><span class="'+(t.status==='open'?'pending':'done')+'">'+(t.status==='open'?'Ожидает ответа':'Отвечено')+'</span></div><p class="ds-admin-user">'+esc(t.display_name||'Пользователь')+(t.username?' · @'+esc(t.username):'')+'<br><small>Telegram ID: '+t.user_id+' · '+esc(t.created_at)+'</small></p><div class="ds-admin-message">'+esc(t.question)+'</div>'+(t.answer?'<div class="ds-admin-answer"><b>Твой ответ</b><p>'+esc(t.answer)+'</p></div>':'')+(t.status==='open'?'<label class="ds-help-label" for="ds-admin-answer">Ответ пользователю</label><textarea id="ds-admin-answer" class="ds-help-textarea" maxlength="3500" placeholder="Напиши ответ…"></textarea><button class="ds-help-primary ds-admin-send" id="ds-admin-send">Отправить ответ →</button><div id="ds-admin-status" class="ds-help-status"></div>':'');
+const send=box.querySelector('#ds-admin-send');if(send)send.onclick=async()=>{const area=box.querySelector('#ds-admin-answer'),status=box.querySelector('#ds-admin-status'),answer=area.value.trim();if(!answer){status.textContent='Напиши ответ.';return;}send.disabled=true;send.textContent='Отправляем…';try{await api('/support/admin/'+t.id+'/reply',{method:'POST',body:JSON.stringify({answer})});status.textContent='✓ Ответ отправлен пользователю.';status.className='ds-help-status success';await renderAdmin();}catch(e){status.textContent=e.message;status.className='ds-help-status error';send.disabled=false;send.textContent='Отправить ответ →';}};
+}
+window.DotaStatSupport={open,close};
 })();
 
 </script>
 
-<style>
-#ds-support-fab{position:fixed;right:16px;top:calc(16px + env(safe-area-inset-top));z-index:9998;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(48,61,85,.88);color:#f4f7fc;box-shadow:0 5px 18px #0005;display:flex;align-items:center;justify-content:center;font:700 20px/1 system-ui;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-#ds-support-fab:active{transform:scale(.96)}
-</style>
-
 
 <style>
-#ds-support-fab{position:fixed;right:16px;top:calc(16px + env(safe-area-inset-top));z-index:9998;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(48,61,85,.88);color:#f4f7fc;box-shadow:0 5px 18px #0005;display:flex;align-items:center;justify-content:center;font:700 20px/1 system-ui;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-#ds-support-fab:active{transform:scale(.96)}
+.ds-help-overlay{position:fixed;inset:0;z-index:10020;background:rgba(5,10,19,.78);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:18px;box-sizing:border-box}.ds-help-overlay.visible{display:flex}
+.ds-help-window{width:min(760px,100%);max-height:min(850px,92dvh);overflow:hidden;display:flex;flex-direction:column;background:#111d2a;border:1px solid rgba(151,183,205,.18);border-radius:22px;box-shadow:0 24px 80px #0009;color:#edf4fa;font-family:inherit}
+.ds-help-head{display:flex;justify-content:space-between;align-items:flex-start;padding:24px 25px 18px;background:radial-gradient(ellipse at 10% 0%,rgba(39,180,167,.18),transparent 55%),#152536}.ds-help-eyebrow{font-size:10px;font-weight:800;letter-spacing:1.6px;color:#62c8bc}.ds-help-head h2{margin:5px 0;font-size:25px;line-height:1.2}.ds-help-head p,.ds-help-intro p,.ds-admin-title p{margin:5px 0 0;color:#9cafc0;font-size:13px}.ds-help-close{border:0;border-radius:12px;width:36px;height:36px;background:#ffffff12;color:#dce7f1;font-size:26px;cursor:pointer}
+.ds-help-tabs{display:flex;gap:7px;padding:12px 20px;border-bottom:1px solid #ffffff12;background:#132333}.ds-help-tabs button{border:1px solid transparent;border-radius:10px;padding:10px 13px;background:transparent;color:#a8bac9;font-weight:700;font-size:12px;cursor:pointer}.ds-help-tabs button.active{background:#1b3c48;border-color:#2c766f;color:#83e0d1}
+.ds-help-body{padding:22px 24px;overflow:auto;min-height:180px}.ds-help-foot{padding:12px 22px;border-top:1px solid #ffffff12;color:#8397a8;font-size:11px;background:#101b27}.ds-help-intro{display:flex;align-items:center;gap:13px;margin-bottom:18px}.ds-help-icon{width:48px;height:48px;display:grid;place-items:center;background:#1a3b46;border:1px solid #2c6e69;border-radius:15px;font-size:23px}.ds-help-intro h3,.ds-admin-title h3{margin:0;font-size:18px}
+.ds-help-faq{display:grid;gap:9px}.ds-help-faq-item{background:#182838;border:1px solid #ffffff12;border-radius:13px;overflow:hidden}.ds-help-faq-item summary{list-style:none;display:flex;align-items:center;gap:11px;padding:14px;cursor:pointer;font-size:13px;font-weight:700}.ds-help-faq-item summary::-webkit-details-marker{display:none}.ds-help-faq-item summary b{margin-left:auto;color:#67c9bd;font-size:17px}.ds-help-faq-item[open] summary b{transform:rotate(45deg)}.ds-help-faq-item p{margin:0;padding:0 16px 16px 46px;color:#b1c0cc;font-size:13px;line-height:1.6}
+.ds-help-callout{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;padding:14px;border:1px solid #ffffff12;border-radius:14px;color:#b9c8d3;font-size:13px}.ds-help-primary{border:0;border-radius:11px;padding:12px 16px;background:linear-gradient(135deg,#239e91,#287c83);color:white;font-weight:800;font-size:12px;cursor:pointer;box-shadow:0 5px 16px #0b817044}.ds-help-primary:disabled{opacity:.55;cursor:wait}
+.ds-help-beta{display:flex;gap:12px;padding:14px;background:#2c2a20;border:1px solid #6b5930;border-radius:13px;color:#f1d58a;font-size:13px;line-height:1.5;margin-bottom:18px}.ds-help-beta p{margin:4px 0 0;color:#c9b98e}.ds-help-label{display:block;margin:12px 0 8px;color:#d7e3ed;font-size:12px;font-weight:800}.ds-help-textarea{box-sizing:border-box;width:100%;min-height:116px;resize:vertical;border:1px solid #31495b;border-radius:12px;background:#0d1925;color:#edf4fa;padding:13px;font:inherit;font-size:13px;outline:none}.ds-help-textarea:focus{border-color:#45b6a8;box-shadow:0 0 0 3px #45b6a822}.ds-help-form-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;color:#7f95a7;font-size:11px}.ds-help-status{margin-top:12px;font-size:12px;color:#c0ccd6;line-height:1.5}.ds-help-status.success{color:#7fe0b0}.ds-help-status.error{color:#ff9b9b}
+.ds-admin-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.ds-admin-refresh{width:35px;height:35px;border-radius:10px;border:1px solid #ffffff20;background:#1a2c3b;color:#b8d5dc;font-size:21px;cursor:pointer}.ds-admin-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}.ds-admin-stats div{padding:13px;background:#182b3a;border:1px solid #ffffff12;border-radius:13px}.ds-admin-stats span{display:block;color:#9db0bf;font-size:11px}.ds-admin-stats b{display:block;margin-top:4px;font-size:24px;color:#eaf5fa}.ds-admin-grid{display:grid;grid-template-columns:minmax(210px,.85fr) minmax(0,1.3fr);gap:13px;min-height:250px}.ds-admin-list{display:flex;flex-direction:column;gap:7px;max-height:380px;overflow:auto}.ds-admin-ticket{padding:11px;text-align:left;background:#172838;border:1px solid #ffffff12;border-radius:11px;color:#eaf2f8;cursor:pointer}.ds-admin-ticket.selected{border-color:#49b6a8;background:#1c3942}.ds-admin-ticket span,.ds-admin-ticket small,.ds-admin-ticket em{display:block}.ds-admin-ticket span{font-size:12px;font-weight:800}.ds-admin-ticket small{margin-top:5px;color:#9db0bf;font-size:11px;line-height:1.4}.ds-admin-ticket em{margin-top:7px;color:#69cdb9;font-size:10px;font-style:normal}.ds-admin-ticket.is-open em{color:#f0c66f}.ds-admin-detail{padding:14px;background:#152536;border:1px solid #ffffff12;border-radius:13px;min-width:0}.ds-admin-ticket-meta{display:flex;justify-content:space-between;gap:8px;font-size:13px}.ds-admin-ticket-meta span{font-size:10px;padding:4px 8px;border-radius:8px}.ds-admin-ticket-meta .pending{background:#4b3b20;color:#f3d28a}.ds-admin-ticket-meta .done{background:#1b493b;color:#8ce0b1}.ds-admin-user{color:#b6c7d3;font-size:12px;line-height:1.7}.ds-admin-user small{color:#8198a9}.ds-admin-message,.ds-admin-answer{padding:12px;border-radius:10px;background:#0e1b28;color:#dce7ef;font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}.ds-admin-answer{border:1px solid #27624e}.ds-admin-answer p{margin:6px 0 0}.ds-admin-send{margin-top:10px;width:100%}.ds-admin-empty,.ds-help-loading{padding:28px 12px;text-align:center;color:#8ea3b3;font-size:12px}
+@media(max-width:600px){.ds-help-overlay{padding:0;align-items:flex-end}.ds-help-window{width:100%;max-height:94dvh;border-radius:20px 20px 0 0}.ds-help-head{padding:20px 18px 14px}.ds-help-body{padding:17px 16px}.ds-help-tabs{padding:10px 12px}.ds-help-tabs button{padding:9px 10px;font-size:11px}.ds-help-callout{align-items:flex-start;flex-direction:column}.ds-admin-grid{grid-template-columns:1fr}.ds-admin-list{max-height:180px}.ds-admin-stats div{padding:10px}.ds-admin-stats b{font-size:21px}}
 </style>
 </body>
 </html>
