@@ -944,11 +944,13 @@ pickPoolOnly: false,
       const result=el('div');sheet.appendChild(result);
       async function search() {
         const raw=input.value.trim().replace(/[\\s_]/g,'');
-        let accountId=Number(raw);
-        const steam64Base=76561197960265728;
         if(!/^\\d+$/.test(raw)){result.textContent='Введи только цифры ID.';return;}
-        if(raw.length>=16 && accountId>steam64Base) accountId-=steam64Base;
-        if(!Number.isSafeInteger(accountId)||accountId<=0||accountId>4294967295){result.textContent='Некорректный ID. Нужен Dota 2 Account ID или SteamID64.';return;}
+        const steam64Base=76561197960265728n;
+        let accountIdBig;
+        try { accountIdBig=BigInt(raw); } catch(_) { result.textContent='Некорректный ID.';return; }
+        if(accountIdBig>=steam64Base) accountIdBig-=steam64Base;
+        if(accountIdBig<=0n||accountIdBig>4294967295n){result.textContent='Некорректный ID. Нужен Dota 2 Account ID или SteamID64.';return;}
+        const accountId=accountIdBig.toString();
         submit.disabled=true;submit.textContent='Ищем профиль…';result.innerHTML='';
         try {
           const [profileRes,wlRes]=await Promise.all([
@@ -980,7 +982,7 @@ pickPoolOnly: false,
           values.forEach(([v,l])=>{const box=el('div','player-id-profile-stat');box.appendChild(el('b','',v));box.appendChild(el('small','',l));stats.appendChild(box);});
           card.appendChild(stats);
           const links=el('div','player-id-profile-links');
-          const steam=el('a','','Steam профиль');steam.href='https://steamcommunity.com/profiles/'+(steam64Base+accountId);steam.target='_blank';steam.rel='noopener noreferrer';
+          const steam=el('a','','Steam профиль');steam.href='https://steamcommunity.com/profiles/'+(76561197960265728n+accountIdBig).toString();steam.target='_blank';steam.rel='noopener noreferrer';
           const od=el('a','','OpenDota');od.href='https://www.opendota.com/players/'+accountId;od.target='_blank';od.rel='noopener noreferrer';
           links.appendChild(steam);links.appendChild(od);card.appendChild(links);
           result.appendChild(card);
