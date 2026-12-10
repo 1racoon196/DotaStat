@@ -2997,6 +2997,39 @@ tile.onclick = () => openHeroBuild(h);
         if(Number(m.assists)+Number(m.kills)<8&&mins>=25)tips.push(['Мало участия в драках','Сверяй тайминги ключевых предметов и подключайся к дракам вокруг Рошана и объектов.']);
         if(!tips.length)tips.push(['Проверь ключевые решения','Сравни моменты смертей с картой и преимуществом по золоту: не отдавай серии смертей перед важными объектами.']);
         tips.forEach(([a,b])=>{const c=el('div','ds-tip-card');c.appendChild(el('b','',a));c.appendChild(el('div','muted-sm',b));advice.appendChild(c);});sheet.appendChild(advice);
+        // Настоящий replay-файл Valve доступен, если OpenDota вернула cluster и replay_salt.
+        const replayBox=el('div','ds-analysis-section');
+        replayBox.appendChild(el('b','','Реплей Dota 2'));
+        const replayCluster=Number(d.cluster), replaySalt=Number(d.replay_salt);
+        if(Number.isInteger(replayCluster)&&replayCluster>0&&Number.isInteger(replaySalt)&&replaySalt>0){
+          const replayUrl='https://replay'+replayCluster+'.valve.net/570/'+encodeURIComponent(m.match_id)+'_'+encodeURIComponent(replaySalt)+'.dem.bz2';
+          replayBox.appendChild(el('div','muted-sm','Valve вернула данные для настоящего реплея этого матча.'));
+          const download=el('a','btn-cyan-bright','Скачать реплей (.dem.bz2)');
+          download.href=replayUrl;download.target='_blank';download.rel='noopener noreferrer';
+          download.style.cssText='display:block;text-align:center;text-decoration:none;';
+          replayBox.appendChild(download);
+          replayBox.appendChild(el('div','muted-sm','Браузер не воспроизводит .dem.bz2. Для просмотра распакуй архив, затем открой .dem-файл в Dota 2 через консоль командой playdemo <имя_файла>.'));
+        }else{
+          replayBox.appendChild(el('div','muted-sm','Ссылка на реплей пока не опубликована Valve или данные replay_salt/cluster отсутствуют. Это бывает у старых матчей или пока реплей недоступен.'));
+        }
+        const parseStatus=el('div','muted-sm','OpenDota может повторно запросить обработку матча и обновить расширенную статистику.');
+        replayBox.appendChild(parseStatus);
+        const parseButton=el('button','pill','Запросить обновление разбора');
+        parseButton.style.cssText='margin-top:10px;';
+        parseButton.onclick=async()=>{
+          parseButton.disabled=true;parseButton.textContent='Отправляем запрос…';
+          try{
+            const response=await fetch(API_BASE+'/request/'+encodeURIComponent(m.match_id),{method:'POST'});
+            if(!response.ok)throw new Error('Сервис ответил '+response.status);
+            parseStatus.textContent='Запрос принят OpenDota. Подожди обработки, затем открой разбор снова.';
+            parseButton.textContent='Запрос отправлен';
+          }catch(error){
+            parseStatus.textContent='Не удалось отправить запрос: '+String(error.message||error);
+            parseButton.disabled=false;parseButton.textContent='Повторить запрос';
+          }
+        };
+        replayBox.appendChild(parseButton);
+        sheet.appendChild(replayBox);
         const clip=el('div','ds-analysis-section');clip.appendChild(el('b','','Ключевые моменты матча'));
         clip.appendChild(el('div','muted-sm','Пока доступна временная лента событий по таймкодам. Настоящий видеоролик драки требует replay-файла Dota 2 и отдельной обработки — OpenDota не отдаёт готовые клипы.'));
         const events=(Array.isArray(me.deaths)?me.deaths:[]).map(x=>typeof x==='number'?x:Number(x.time||0)).filter(Number.isFinite).sort((a,b)=>a-b);
