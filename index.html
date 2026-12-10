@@ -13,16 +13,16 @@
        МОДУЛЬ 1: ЦВЕТА И БАЗОВЫЕ ОТСТУПЫ (меняй цвета всего приложения здесь)
        ========================================================================= */
     :root {
-      --bg: #0b1220;          /* Глубокий почти чёрный фон */
-      --card: #172338;        /* Графитовые карточки */
-      --card2: #22334c;       /* Вложенные элементы */
-      --accent: #28c7c1;      /* Фирменный красный DotaStat */
+      --bg: #090909;          /* Чёрный фирменный фон */
+      --card: #171717;        /* Графитовые карточки */
+      --card2: #242424;       /* Вложенные элементы */
+      --accent: #e32636;      /* Фирменный красный DotaStat */
       --blue: var(--accent);  /* Акцент интерфейса */
-      --green: #43d6a0;       /* Победы и винрейт */
+      --green: #e8e8e8;       /* Светлый акцент */
       --red: #ff657a;         /* Поражения */
-      --gold: #f5bd55;        /* Золотые бейджи */
+      --gold: #d7d7d7;        /* Нейтральный светлый акцент */
       --text: #ffffff;
-      --muted: #8fa4bf;
+      --muted: #a7a7a7;
       --border: rgba(255, 255, 255, 0.085);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -33,7 +33,7 @@
       color: var(--text);
       padding-bottom: 98px;
       min-height: 100vh;
-      background-color: #091321;
+      background-color: #090909;
       background-image:
         radial-gradient(2px 2px at 12% 10%, rgba(255,255,255,0.75) 50%, transparent 100%),
         radial-gradient(1px 1px at 28% 18%, rgba(255,255,255,0.55) 50%, transparent 100%),
@@ -2893,8 +2893,8 @@ tile.onclick = () => openHeroBuild(h);
         },
         {
           title: 'Поддержка',
-          sub: 'Вопросы, ошибки и оплата. Ответ придёт в чат с ботом',
-          onClick: () => { window.open('https://t.me/dotastatick_bot', '_blank'); }
+          sub: 'Вопросы, ошибки и ответы специалиста',
+          onClick: () => { if (window.DotaStatSupport) window.DotaStatSupport.open('faq'); else document.dispatchEvent(new CustomEvent('dotastat:open-support')); }
         }
       ));
 
@@ -4078,5 +4078,34 @@ window.DotaStatSupport={open,close};
 .ds-help-foot{background:#101a25}
 @media(max-width:600px){.ds-help-tabs{overflow-x:auto}.ds-help-tabs button{white-space:nowrap;flex-shrink:0}.ds-help-body{padding:16px}.ds-ticket-card{padding:13px}}
 </style>
-</body>
+
+<style id="dotastat-black-red-theme">
+:root{color-scheme:dark;--bg:#090909!important;--card:#171717!important;--card2:#242424!important;--accent:#e32636!important;--blue:#e32636!important;--green:#ededed!important;--red:#ff3344!important;--gold:#d8d8d8!important;--text:#fff!important;--muted:#a7a7a7!important;--border:rgba(255,255,255,.12)!important}
+body{background:#090909!important;background-image:radial-gradient(ellipse at 50% -10%,rgba(227,38,54,.14),transparent 48%)!important;color:#f5f5f5!important}
+button,.btn,.pill{border-radius:11px}
+button,.btn{min-height:40px}
+.pill{min-height:38px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:8px 14px}
+button:focus-visible,.btn:focus-visible,.pill:focus-visible{outline:2px solid #ef4552;outline-offset:2px}
+.ds-help-overlay{background:rgba(0,0,0,.82)}
+.ds-help-window{background:#111!important;border:1px solid #383838!important;color:#f5f5f5}
+.ds-help-head{background:#171717!important;border-bottom:1px solid #343434}
+.ds-help-eyebrow{color:#ef5964!important}
+.ds-help-mark{background:#1b1b1b!important;border-color:#494949!important;color:#fff!important}
+.ds-help-tabs{background:#121212!important;border-color:#333!important}
+.ds-help-tabs button.active{background:#3a1519!important;border-color:#a92b36!important;color:#fff!important}
+.ds-help-primary{background:#c91f30!important;border:1px solid #e13b49!important;color:#fff!important;border-radius:10px!important;min-height:42px}
+.ds-help-primary:hover{background:#e32636!important}
+.ds-help-faq-item,.ds-ticket-card,.ds-admin-ticket,.ds-admin-detail,.ds-admin-stats div{background:#191919!important;border-color:#363636!important}
+.ds-help-beta{background:#211719!important;border-color:#673039!important;color:#f0d7d9!important}
+.ds-help-beta span,.ds-help-faq-item p,.ds-ticket-question{color:#c9c9c9!important}
+.ds-help-textarea{background:#090909!important;border-color:#444!important;color:#fff!important}
+.ds-ticket-notice.waiting,.ds-ticket-notice.reviewing{background:#292020!important;color:#f2d5d7!important}
+.ds-ticket-notice.answered{background:#242424!important;color:#fff!important}
+.ds-ticket-answer{background:#171717!important;border-color:#a8323e!important}
+.ds-ticket-answer-label{color:#ff737d!important}
+.ds-ticket-state,.ds-ticket-state.reviewing,.ds-ticket-state.answered{background:#292929!important;color:#f1f1f1!important;border:1px solid #454545}
+.ds-admin-ticket.selected{background:#31191c!important;border-color:#b52d39!important}
+.ds-help-foot{background:#101010!important;border-color:#333!important}
+@media(max-width:600px){button,.btn{min-height:42px}.pill{min-height:40px}}
+</style></body>
 </html>
