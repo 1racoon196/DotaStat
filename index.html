@@ -644,6 +644,42 @@
     .rank-select-option { min-height:44px; border-radius:13px; border:1px solid rgba(151,174,207,.18); background:rgba(255,255,255,.045); color:#e9eff9; font-weight:800; }
     .rank-select-option.active { border-color:#62a8ff; background:linear-gradient(120deg,rgba(69,145,238,.3),rgba(69,145,238,.1)); box-shadow:inset 0 0 0 1px rgba(98,168,255,.18),0 0 18px rgba(69,145,238,.12); }
     .rank-select-option:active { transform:scale(.97); }
+
+    /* DotaStat responsive polish */
+    .home-top { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px; width:100%; }
+    .home-top > .home-user { min-width:0; width:100%; flex:initial; gap:8px; }
+    .home-top > .home-auth-actions { min-width:0; max-width:none; flex:initial; display:flex; align-items:center; justify-content:flex-end; gap:6px; }
+    .home-player-name { display:block; min-width:0; max-width:clamp(76px,30vw,190px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:clamp(14px,4vw,18px); }
+    .home-rank-pill { max-width:116px; min-width:0; padding:5px 8px; gap:5px; font-size:11px; line-height:1.1; white-space:normal; overflow:hidden; }
+    .home-rank-pill .mini-medal { width:21px; height:21px; flex:0 0 21px; }
+    .home-rank-pill span { min-width:0; overflow-wrap:anywhere; }
+    .home-pills .circle-btn { width:34px; height:34px; flex:0 0 34px; }
+    .prof-pad { padding:0 14px 24px !important; overflow-x:clip; }
+    .prof-user-row { min-width:0; align-items:center; gap:12px; }
+    .prof-user-info { min-width:0; flex:1; }
+    .prof-name-lg { font-size:clamp(21px,6vw,28px); overflow-wrap:anywhere; }
+    .prof-rank-card { box-sizing:border-box; width:100%; min-width:0; gap:12px; padding:14px; border-radius:20px; border:1px solid rgba(104,153,220,.22); background:linear-gradient(135deg,rgba(30,42,62,.94),rgba(17,22,33,.96)); box-shadow:0 12px 28px rgba(0,0,0,.2); }
+    .prof-rank-info { min-width:0; flex:1 1 auto; }
+    .prof-rank-title { font-size:clamp(22px,6vw,30px); line-height:1.12; overflow-wrap:anywhere; }
+    .prof-medal-wrap { width:clamp(82px,27vw,116px); height:clamp(82px,27vw,116px); margin:0; flex:0 0 auto; }
+    .prof-rank-card .btn-refresh-steam { max-width:100%; padding:9px 13px; font-size:13px; }
+    .prof-banner-bg { max-width:100%; }
+    .modal-bg { overflow:hidden; }
+    .modal-sheet { width:100%; max-width:760px; min-width:0; margin:0 auto; overflow-x:hidden; overscroll-behavior:contain; }
+    .hero-pick-grid { width:100%; max-width:100%; min-width:0; grid-template-columns:repeat(auto-fill,minmax(68px,1fr)); gap:12px 9px; }
+    .hp-grid-item { min-width:0; width:100%; }
+    .hp-grid-item img { width:100%; height:auto; aspect-ratio:1/1; object-fit:cover; object-position:center; }
+    .hp-grid-item div { width:100%; padding:0 2px; }
+    @media(max-width:390px) {
+      .home-top { gap:5px; }
+      .home-top > .home-auth-actions { gap:4px; }
+      .home-rank-pill { max-width:98px; font-size:10px; }
+      .home-player-name { max-width:27vw; }
+      .home-top .mini-ava { width:34px; height:34px; }
+      .prof-rank-card { padding:11px; }
+      .prof-rank-card .prof-rank-title { font-size:22px; }
+      .prof-medal-wrap { width:82px; height:82px; }
+    }
   </style>
 </head>
 <body>
@@ -771,11 +807,13 @@ pickPoolOnly: false,
       return m + ':' + (s < 10 ? '0' : '') + s;
     }
 
+    // OpenDota предоставляет публичную статистику по 8 медальным группам.
     const HERO_RANKS = [
-      {id:0,label:'Все ранги'},
-      {id:1,label:'Рекрут'}, {id:2,label:'Страж'}, {id:3,label:'Рыцарь'},
-      {id:4,label:'Герой'}, {id:5,label:'Легенда'}, {id:6,label:'Властелин'},
-      {id:7,label:'Божество'}, {id:8,label:'Титан'}
+      {id:0,label:'Все ранги',brackets:[1,2,3,4,5,6,7,8]},
+      {id:1,label:'Рекрут — Рыцарь',brackets:[1,2,3]},
+      {id:2,label:'Герой — Легенда',brackets:[4,5]},
+      {id:3,label:'Властелин — Божество',brackets:[6,7]},
+      {id:4,label:'Титан',brackets:[8]}
     ];
     function getHeroRankLabel(rank) {
       return (HERO_RANKS.find(r=>r.id===Number(rank))||HERO_RANKS[0]).label;
@@ -804,10 +842,9 @@ pickPoolOnly: false,
       sheet.appendChild(grid);bg.appendChild(sheet);root.appendChild(bg);
     }
     function getTopHeroes(count, rank) {
-      const selected=Number(rank||0);
+      const brackets=Array.isArray(rank) ? rank : (HERO_RANKS.find(r=>r.id===Number(rank||0))||HERO_RANKS[0]).brackets;
       return Object.values(state.heroes)
         .map(h => {
-          const brackets=selected ? [selected] : [1,2,3,4,5,6,7,8];
           const picks=brackets.reduce((sum,n)=>sum+(Number(h[n+'_pick'])||0),0);
           const wins=brackets.reduce((sum,n)=>sum+(Number(h[n+'_win'])||0),0);
           return {
@@ -1074,17 +1111,17 @@ pickPoolOnly: false,
     function buildHomeTop(zh, pad, total, wins, wr, favHero, favRaw, top3) {
       // 1. Верхняя полоска: Аватар + Ник + Плашка ранга + Кнопка '?'
       const top = el('div', 'home-top');
-      const usr = el('div', 'home-user' + (!state.accId ? ' home-brand' : ''));
+      const usr = el('div', 'home-user' + (!state.accId ? ' home-brand' : ' home-player-user'));
       const userAvatar=imgEl(state.avatar || FALLBACK_AVA, 'mini-ava');
       userAvatar.onerror=()=>{userAvatar.onerror=null;userAvatar.src=FALLBACK_AVA;};
       usr.appendChild(userAvatar);
-      const userName=el('span', !state.accId ? 'home-brand-wordmark' : '', state.accId ? state.name : 'DotaStat');
+      const userName=el('span', !state.accId ? 'home-brand-wordmark' : 'home-player-name', state.accId ? state.name : 'DotaStat');
       usr.appendChild(userName);
       if(!state.accId) usr.appendChild(el('span','home-brand-sub','DOTA 2 ANALYTICS'));
       top.appendChild(usr);
 
       const pills = el('div', 'home-auth-actions');
-            const rPill = el('div', 'pill rank-pill');
+      const rPill = el('div', 'pill rank-pill' + (state.accId ? ' home-rank-pill' : ''));
       if (!state.accId) {
         rPill.classList.add('steam-login-pill');
         rPill.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0"><path d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/></svg><span>Войти через Steam</span>';
@@ -1099,12 +1136,9 @@ pickPoolOnly: false,
         rPill.appendChild(el('span', '', getRankName(state.rankTier)));
       }
       pills.appendChild(rPill);
-      const searchPill=el('button','player-id-search-btn','Поиск по ID');
-      searchPill.type='button';searchPill.onclick=openPlayerIdSearch;
-      pills.appendChild(searchPill);
-
       const qPill = el('div', 'pill circle-btn', '?');
       pills.appendChild(qPill);
+      pills.classList.add('home-pills');
       top.appendChild(pills);
       zh.appendChild(top);
 
@@ -1260,10 +1294,10 @@ pickPoolOnly: false,
        МОДУЛЬ 6.6: ВКЛАДКА «ПИК» (Драфт-помощник и контр-пики)
        ========================================================================= */
     const PICK_RANKS = [
-      { id: 'low', short: 'Рекрут+', title: 'Рекрут–Рыцарь', medal: 2 },
-      { id: 'mid', short: 'Герой+', title: 'Герой–Легенда', medal: 4 },
-      { id: 'high', short: 'Властелин', title: 'Властелин', medal: 6 },
-      { id: 'top', short: 'Божество+', title: 'Божество+', medal: 7 }
+      { id: 'low', short: 'Рекрут — Рыцарь', title: 'Рекрут — Рыцарь', medal: 1, brackets:[1,2,3] },
+      { id: 'mid', short: 'Герой — Легенда', title: 'Герой — Легенда', medal: 4, brackets:[4,5] },
+      { id: 'high', short: 'Властелин — Божество', title: 'Властелин — Божество', medal: 6, brackets:[6,7] },
+      { id: 'top', short: 'Титан', title: 'Титан', medal: 8, brackets:[8] }
     ];
 
     const PICK_ROLE_HINTS = {
@@ -1472,7 +1506,8 @@ pickPoolOnly: false,
         const myHeroIds = new Set(personalStats.keys());
         const allyPositions = state.pickAllies.flatMap(a => getCleanPositions(a.name));
 
-        const scored = getTopHeroes(140)
+        const selectedPickRank = PICK_RANKS.find(r=>r.id===state.pickRank) || PICK_RANKS[0];
+        const scored = getTopHeroes(140, selectedPickRank.brackets)
           .filter(h => !takenIds.has(h.id))
           .filter(h => !state.pickPoolOnly || myHeroIds.has(h.id))
           .filter(h => {
@@ -2074,10 +2109,10 @@ tile.onclick = () => openHeroBuild(h);
        МОДУЛЬ 6.6: ВКЛАДКА «ПИК» (Драфт-помощник и контр-пики)
        ========================================================================= */
     const PICK_RANKS = [
-      { id: 'low', short: 'Рекрут+', title: 'Рекрут–Рыцарь', medal: 2 },
-      { id: 'mid', short: 'Герой+', title: 'Герой–Легенда', medal: 4 },
-      { id: 'high', short: 'Властелин', title: 'Властелин', medal: 6 },
-      { id: 'top', short: 'Божество+', title: 'Божество+', medal: 7 }
+      { id: 'low', short: 'Рекрут — Рыцарь', title: 'Рекрут — Рыцарь', medal: 1, brackets:[1,2,3] },
+      { id: 'mid', short: 'Герой — Легенда', title: 'Герой — Легенда', medal: 4, brackets:[4,5] },
+      { id: 'high', short: 'Властелин — Божество', title: 'Властелин — Божество', medal: 6, brackets:[6,7] },
+      { id: 'top', short: 'Титан', title: 'Титан', medal: 8, brackets:[8] }
     ];
 
     const PICK_ROLE_HINTS = {
@@ -2272,7 +2307,8 @@ tile.onclick = () => openHeroBuild(h);
         const myHeroIds = new Set(personalStats.keys());
         const allyPositions = state.pickAllies.flatMap(a => getCleanPositions(a.name));
 
-        const scored = getTopHeroes(140)
+        const selectedPickRank = PICK_RANKS.find(r=>r.id===state.pickRank) || PICK_RANKS[0];
+        const scored = getTopHeroes(140, selectedPickRank.brackets)
           .filter(h => !takenIds.has(h.id))
           .filter(h => !state.pickPoolOnly || myHeroIds.has(h.id))
           .filter(h => {
@@ -2421,12 +2457,14 @@ tile.onclick = () => openHeroBuild(h);
       topRow.appendChild(supBtn);
       zh.appendChild(topRow);
 
-      const userRow = el('div', 'flex-gap12');
+      const userRow = el('div', 'flex-gap12 prof-user-row');
       userRow.style.cssText = 'position:relative;z-index:2;';
-      userRow.appendChild(imgEl(state.avatar, 'prof-ava-lg'));
+      const profileAvatar=imgEl(state.avatar || FALLBACK_AVA, 'prof-ava-lg');
+      profileAvatar.onerror=()=>{profileAvatar.onerror=null;profileAvatar.src=FALLBACK_AVA;};
+      userRow.appendChild(profileAvatar);
 
-      const uInfo = el('div');
-      uInfo.appendChild(el('div', 'prof-name-lg', state.name));
+      const uInfo = el('div','prof-user-info');
+      uInfo.appendChild(el('div', 'prof-name-lg', state.name || 'DotaStat'));
 
       const stLine = el('div', '');
       stLine.style.cssText = 'display:flex;align-items:center;gap:6px;margin-top:5px;font-size:13px;color:#cfd6e6;font-weight:600;';
@@ -2440,8 +2478,8 @@ tile.onclick = () => openHeroBuild(h);
       userRow.appendChild(uInfo);
       zh.appendChild(userRow);
 
-      const rankRow = el('div', 'prof-rank-row');
-      const rLeft = el('div');
+      const rankRow = el('div', 'prof-rank-row prof-rank-card');
+      const rLeft = el('div','prof-rank-info');
       rLeft.appendChild(el('div', 'prof-rank-label', 'РАНГ ИЗ STEAM'));
       rLeft.appendChild(el('div', 'prof-rank-title', getRankName(state.rankTier)));
 
@@ -3201,7 +3239,7 @@ let ITEM_ID_MAP = null;
       const favId = Object.keys(freq).sort((a, b) => freq[b] - freq[a])[0];
       const favHero = state.heroes[favId] || {};
       const favRaw = (favHero.name || '').replace('npc_dota_hero_', '');
-      const top3 = getTopHeroes(3);
+      const top3 = getTopHeroes(3, state.homeRank);
 
       if (state.tab === 'home') {
   app.appendChild(imgEl(HERO_IMG + 'ringmaster.png', 'global-ringmaster'));
