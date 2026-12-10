@@ -1304,7 +1304,7 @@ pickPoolOnly: false,
       const cTop = el('div', 'combo-top');
       const bHead = el('div', 'flex-between');
       bHead.style.marginBottom = '8px';
-      const bTitle = el('div', '', '🔥 Анализ матчей');
+      const bTitle = el('div', '', 'Анализ матчей');
       bTitle.style.fontSize = '19px'; bTitle.style.fontWeight = '800';
       bHead.appendChild(bTitle);
       bHead.appendChild(el('span', 'tag-gold', 'актуально'));
@@ -1314,7 +1314,7 @@ pickPoolOnly: false,
 
       const cBot = el('div', 'combo-bottom');
       const mHead = el('div', 'card-head');
-      mHead.appendChild(el('div', '', '🎮 Мои матчи'));
+      mHead.appendChild(el('div', '', 'Мои матчи'));
       mHead.appendChild(el('span', 'arrow', state.showAllMatches ? '▾' : '›'));
       mHead.onclick = () => { state.showAllMatches = !state.showAllMatches; render(); };
       cBot.appendChild(mHead);
@@ -1365,7 +1365,7 @@ pickPoolOnly: false,
       // 3. Карточка: Герои и сборки (Топ-3 героя + предметы)
       const bCard = el('div', 'card');
       const bCardHead = el('div', 'card-head');
-      bCardHead.appendChild(el('div', '', '📊 Герои и сборки'));
+      bCardHead.appendChild(el('div', '', 'Герои и сборки'));
       const headActions = el('div', 'flex-gap8');
       const refreshBtn = el('button', 'pill', state.homeHeroesRefreshing ? 'Обновляем…' : '↻ Обновить');
       refreshBtn.type = 'button';
@@ -1746,7 +1746,7 @@ pickPoolOnly: false,
         }
 
         const badHead = el('div', 'prof-sec-head');
-        badHead.appendChild(el('div', 'prof-sec-title', '🛡️ Менее удачные варианты'));
+        badHead.appendChild(el('div', 'prof-sec-title', 'Менее удачные варианты'));
         badHead.appendChild(el('span', 'muted-sm', 'в этот драфт'));
         pad.appendChild(badHead);
 
@@ -1843,7 +1843,7 @@ pickPoolOnly: false,
       wTier.onclick=()=>{state.tab='tier';state.inspectHero=null;render();};
       wTier.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();wTier.onclick();}};
       const wtH = el('div', 'flex-between');
-      wtH.appendChild(el('b', '', '🏆 Тир-лист'));
+      wtH.appendChild(el('b', '', 'Тир-лист'));
       wtH.appendChild(el('span', 'muted-sm', '›'));
       wTier.appendChild(wtH);
       const wtPics = el('div', 'flex-gap8');
@@ -1943,7 +1943,7 @@ giftCard.appendChild(imgEl(HERO_IMG + 'void_spirit.png', 'card-bg-art'));
 
       const tourCard = el('div', 'card flex-between');
       const tLeft = el('div', 'flex-gap12');
-      const tIco = el('div', '', '🏆');
+      const tIco = el('div', '', '');
       tIco.style.fontSize = '24px';
       tLeft.appendChild(tIco);
       const tInf = el('div');
@@ -2087,7 +2087,7 @@ giftCard.appendChild(imgEl(HERO_IMG + 'void_spirit.png', 'card-bg-art'));
 
       zh.appendChild(topRow);
 
-      const title = el('div', '', '🏆 Тир-лист');
+      const title = el('div', '', 'Тир-лист');
       title.style.cssText = 'font-size:30px;font-weight:900;margin-bottom:4px;position:relative;z-index:2;';
       zh.appendChild(title);
       const sub = el('p', 'page-sub', 'Винрейт OpenDota • ' + getHeroRankLabel(state.tierRank));
@@ -2097,7 +2097,7 @@ giftCard.appendChild(imgEl(HERO_IMG + 'void_spirit.png', 'card-bg-art'));
       const seg = el('div', 'seg-control');
       const b1 = el('button', 'seg-btn' + (state.tierMode === 'wr' ? ' active' : ''), '● Винрейты');
       b1.onclick = () => { state.tierMode = 'wr'; render(); };
-      const b2 = el('button', 'seg-btn' + (state.tierMode === 'meta' ? ' active' : ''), '⭐ Мета DotaStat');
+      const b2 = el('button', 'seg-btn' + (state.tierMode === 'meta' ? ' active' : ''), 'Мета DotaStat');
       b2.onclick = () => { state.tierMode = 'meta'; render(); };
       seg.appendChild(b1); seg.appendChild(b2);
       zh.appendChild(seg);
@@ -2547,7 +2547,7 @@ tile.onclick = () => openHeroBuild(h);
         }
 
         const badHead = el('div', 'prof-sec-head');
-        badHead.appendChild(el('div', 'prof-sec-title', '🛡️ Менее удачные варианты'));
+        badHead.appendChild(el('div', 'prof-sec-title', 'Менее удачные варианты'));
         badHead.appendChild(el('span', 'muted-sm', 'в этот драфт'));
         pad.appendChild(badHead);
 
@@ -2595,7 +2595,7 @@ tile.onclick = () => openHeroBuild(h);
       const sheet = el('div','modal-sheet mygame-sheet');
       sheet.appendChild(el('div','sheet-handle'));
       const headings = {
-        stats:['📊 Моя статистика','Показатели героев по последним 10 матчам'],
+        stats:['Моя статистика','Показатели героев по последним 10 матчам'],
         history:['⠿ История матчей','Последние 10 игр. Каждую можно открыть для разбора.'],
         analyze:['🔬 Разобрать матч','Выбери одну из последних 10 игр для просмотра разбора.'],
         reviews:['📝 История разборов','История разборов появится здесь, когда мы добавим сохранение результатов.'],
@@ -2820,7 +2820,7 @@ tile.onclick = () => openHeroBuild(h);
           left.appendChild(txt);
           row.appendChild(left);
 
-          const arr = el('span', 'muted-sm', it.arrow || '›');
+          const arr = el('span', 'muted-sm', it.onClick ? (it.arrow || '›') : '');
           arr.style.fontSize = '18px';
           row.appendChild(arr);
           if (it.onClick) row.onclick = it.onClick;
@@ -3275,7 +3275,7 @@ tile.onclick = () => openHeroBuild(h);
         sheet.appendChild(teamTabs);sheet.appendChild(teamPanel);drawTeamPanel();
 
         // Драки — только фактические интервалы и значения из teamfights, без выдуманного видеоплеера.
-        sectionTitle('⚔️','Командные драки');
+        sectionTitle('','Командные драки');
         const fightList=el('div','ds-fight-list');
         if(fights.length){
           fights.forEach((fight,index)=>{
@@ -3298,7 +3298,7 @@ tile.onclick = () => openHeroBuild(h);
         sheet.appendChild(fightList);
 
         // Драфт обеих сторон.
-        sectionTitle('🎮','Драфт');
+        sectionTitle('','Драфт');
         const draft=el('div','ds-draft-grid');
         [[radiant,'ТВОЯ КОМАНДА'],[dire,'ИХ КОМАНДА']].forEach(([arr,label])=>{
           const col=el('div','ds-draft-col');col.appendChild(el('b','',label));
@@ -3392,7 +3392,7 @@ tile.onclick = () => openHeroBuild(h);
 
         // Переключатель Сборка DotaStat / По статистике
         const seg = el('div', 'seg-control');
-        const b1 = el('button', 'seg-btn' + (state.heroBuildTab === 'svit' ? ' active' : ''), '⭐ Сборка DotaStat');
+        const b1 = el('button', 'seg-btn' + (state.heroBuildTab === 'svit' ? ' active' : ''), 'Сборка DotaStat');
         b1.onclick = () => { state.heroBuildTab = 'svit'; renderModal(); };
         const b2 = el('button', 'seg-btn' + (state.heroBuildTab === 'stat' ? ' active' : ''), '● По статистике');
         b2.onclick = () => { state.heroBuildTab = 'stat'; renderModal(); };
@@ -4195,5 +4195,19 @@ button:focus-visible,.btn:focus-visible,.pill:focus-visible{outline:2px solid #e
     .prem-card { border:1px solid rgba(227,38,54,.22) !important; }
     .prem-card * { cursor:default; }
     .prem-card button:disabled { opacity:.82; }
+
+    /* Final pass: remove leftover cool-blue treatments in secondary modules */
+    .rank-row,.rank-card,.tier-card,.hero-build-card,.match-card,.fight-card,
+    .analysis-card,.coach-card,.profile-section,.settings-card,.support-panel {
+      background-color:#151515 !important; border-color:rgba(255,255,255,.09) !important;
+    }
+    .text-blue,.blue,.cyan,.accent-blue { color:#ff6975 !important; }
+    .bg-blue,.blue-bg,.cyan-bg { background:rgba(227,38,54,.14) !important; }
+    .progress-fill,.progress-bar > span,.slider-fill { background:#e32636 !important; }
+    .seg-btn,.tab-btn,.filter-chip { color:#d5d5d5; background:#1b1b1b !important; }
+    .seg-btn.active,.tab-btn.active,.filter-chip.active { color:#fff !important; background:#b91f2d !important; }
+    .prof-row { color:#f5f5f5; }
+    .prof-row + .prof-row { border-top-color:rgba(255,255,255,.08); }
+    .global-ringmaster { opacity:.08 !important; filter:grayscale(1) contrast(1.15) !important; }
 </style></body>
 </html>
