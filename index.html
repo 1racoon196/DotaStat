@@ -605,6 +605,25 @@
     .player-id-profile-links { display:flex; gap:8px; margin-top:12px; }
     .player-id-profile-links a { flex:1; text-align:center; text-decoration:none; padding:10px 8px; border-radius:12px; color:#c9e3ff; background:rgba(75,145,220,.15); font-size:12px; font-weight:800; }
     @media(max-width:390px) { .home-auth-actions { gap:4px; } .home-auth-actions .steam-login-pill { padding:0 8px; font-size:10px; } .home-auth-actions .player-id-search-btn { padding:0 8px; font-size:10px; } }
+
+
+    /* Animated adaptive bottom navigation */
+    .nav-wrap { transform:translateX(-50%) translateY(0) scale(1); left:50%; right:auto; width:calc(100% - 20px); max-width:520px; transition:width .32s cubic-bezier(.2,.8,.2,1),transform .32s cubic-bezier(.2,.8,.2,1),bottom .32s ease; transform-origin:center bottom; }
+    .bottom-nav { transition:padding .28s ease,border-radius .28s ease,background .28s ease,box-shadow .28s ease; }
+    .nav-btn { position:relative; overflow:hidden; transition:flex .28s ease,background .28s ease,color .24s ease,transform .28s cubic-bezier(.2,.8,.2,1),padding .28s ease; }
+    .nav-btn > span:first-child { transition:font-size .28s ease,transform .28s cubic-bezier(.2,.8,.2,1); }
+    .nav-btn > span:last-child { transition:opacity .18s ease,transform .24s ease,max-width .24s ease; }
+    .nav-btn.active { animation:navSelectPop .38s cubic-bezier(.18,.85,.3,1.35); }
+    .nav-btn.active > span:first-child { filter:drop-shadow(0 0 8px rgba(119,177,255,.55)); transform:translateY(-1px) scale(1.12); }
+    @keyframes navSelectPop { 0% { transform:scale(.91); } 65% { transform:scale(1.045); } 100% { transform:scale(1); } }
+    .nav-wrap.nav-compact { width:60px; bottom:calc(12px + env(safe-area-inset-bottom,0px)); }
+    .nav-wrap.nav-compact .bottom-nav { padding:5px; border-radius:22px; background:rgba(19,27,42,.94); box-shadow:0 8px 28px rgba(0,0,0,.48),0 0 20px rgba(82,151,255,.13); }
+    .nav-wrap.nav-compact .nav-btn:not(.active) { display:none; }
+    .nav-wrap.nav-compact .nav-btn.active { flex:0 0 48px; width:48px; min-height:48px; padding:8px; border-radius:17px; gap:0; }
+    .nav-wrap.nav-compact .nav-btn.active > span:first-child { font-size:23px !important; transform:scale(1.12); }
+    .nav-wrap.nav-compact .nav-btn.active > span:last-child { display:none; }
+    .nav-wrap:not(.nav-compact) .nav-btn.active { background:linear-gradient(145deg,rgba(116,169,255,.22),rgba(255,255,255,.07)); box-shadow:inset 0 0 0 1px rgba(145,190,255,.12); }
+    @media(prefers-reduced-motion:reduce) { .nav-wrap,.bottom-nav,.nav-btn,.nav-btn>span { transition:none !important; animation:none !important; } }
   </style>
 </head>
 <body>
@@ -3030,10 +3049,27 @@ let ITEM_ID_MAP = null;
     /* =========================================================================
        МОДУЛЬ 8: НИЖНЕЕ МЕНЮ, РЕНДЕР И ЗАГРУЗКА ДАННЫХ ИЗ OPENDOTA
        ========================================================================= */
+    let navLastScrollY = window.scrollY || 0;
+    let navScrollTicking = false;
+    function updateAdaptiveNav() {
+      const wrap=document.querySelector('.nav-wrap');
+      if(!wrap)return;
+      const current=window.scrollY||document.documentElement.scrollTop||0;
+      const delta=current-navLastScrollY;
+      if(current<48){wrap.classList.remove('nav-compact');}
+      else if(delta>3){wrap.classList.add('nav-compact');}
+      else if(delta< -3){wrap.classList.remove('nav-compact');}
+      navLastScrollY=current;
+      navScrollTicking=false;
+    }
+    window.addEventListener('scroll',()=>{
+      if(!navScrollTicking){navScrollTicking=true;requestAnimationFrame(updateAdaptiveNav);}
+    },{passive:true});
     function renderNav() {
       const nRoot = document.getElementById('navRoot');
       nRoot.innerHTML = '';
       const wrap = el('div', 'nav-wrap');
+      if((window.scrollY||0)>48) wrap.classList.add('nav-compact');
       const nav = el('nav', 'bottom-nav');
       TABS.forEach(t => {
              const b = el('button', 'nav-btn' + (t.id === state.tab ? ' active' : ''));
@@ -3044,6 +3080,9 @@ let ITEM_ID_MAP = null;
        state.inspectMatch = null;
        state.pickModal = null;
        render();
+       const newWrap=document.querySelector('.nav-wrap');
+       if(newWrap){newWrap.classList.remove('nav-compact');const active=newWrap.querySelector('.nav-btn.active');if(active){active.classList.remove('active');void active.offsetWidth;active.classList.add('active');}}
+       navLastScrollY=window.scrollY||0;
        if (t.id === 'home') refreshHomeHeroStats(false);
      };
 
