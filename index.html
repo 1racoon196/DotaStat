@@ -962,8 +962,8 @@ pickPoolOnly: false,
       submit.type='button';sheet.appendChild(submit);
       const result=el('div');sheet.appendChild(result);
       async function search() {
-        const raw=input.value.trim().replace(/[\\s_]/g,'');
-        if(!/^\\d+$/.test(raw)){result.textContent='Введи только цифры ID.';return;}
+        const raw=input.value.trim().replace(/[\s_]/g,'');
+        if(!/^\d+$/.test(raw)){result.textContent='Введи только цифры ID.';return;}
         const steam64Base=76561197960265728n;
         let accountIdBig;
         try { accountIdBig=BigInt(raw); } catch(_) { result.textContent='Некорректный ID.';return; }
