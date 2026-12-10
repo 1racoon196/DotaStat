@@ -2683,7 +2683,7 @@ tile.onclick = () => openHeroBuild(h);
       const supBtn = el('div', 'pill');
       supBtn.style.cssText = 'padding:8px 14px;font-size:13px;font-weight:700;gap:6px;';
       supBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Поддержка</span>';
-      supBtn.onclick = () => { window.open('https://t.me', '_blank'); };
+      supBtn.onclick = () => { window.open('https://t.me/dotastatick_bot?start=support', '_blank', 'noopener'); };
       topRow.appendChild(supBtn);
       zh.appendChild(topRow);
 
@@ -3952,5 +3952,30 @@ let ITEM_ID_MAP = null;
     render();
     completeSteamLogin().then(loadAllData);
   </script>
+
+<style>
+#ds-support-fab{position:fixed;right:16px;top:calc(16px + env(safe-area-inset-top));z-index:9998;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(48,61,85,.88);color:#f4f7fc;box-shadow:0 5px 18px #0005;display:flex;align-items:center;justify-content:center;font:700 20px/1 system-ui;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#ds-support-fab:active{transform:scale(.96)}
+</style>
+<script>
+(function(){
+  function mountDotaStatSupport(){
+    if(document.getElementById('ds-support-fab')) return;
+    var button=document.createElement('button');
+    button.id='ds-support-fab';
+    button.type='button';
+    button.setAttribute('aria-label','Поддержка DotaStat');
+    button.title='Поддержка';
+    button.textContent='?';
+    button.addEventListener('click',function(){
+      window.open('https://t.me/dotastatick_bot?start=support','_blank','noopener');
+    });
+    document.body.appendChild(button);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',mountDotaStatSupport);
+  else mountDotaStatSupport();
+})();
+</script>
+
 </body>
 </html>
