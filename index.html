@@ -3094,7 +3094,7 @@ tile.onclick = () => openHeroBuild(h);
                 poly.setAttribute('fill','none');poly.setAttribute('stroke',Number(id)<5?'#22d3e8':'#fb8b83');poly.setAttribute('stroke-width','2.3');poly.setAttribute('stroke-linecap','round');poly.setAttribute('stroke-linejoin','round');poly.setAttribute('opacity','.8');trails.appendChild(poly);
               }
               const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');dot.setAttribute('cx',String(px));dot.setAttribute('cy',String(py));dot.setAttribute('r','7');dot.setAttribute('fill',Number(id)<5?'#22d3e8':'#fb8b83');dot.setAttribute('stroke','#fff');dot.setAttribute('stroke-width','1.8');markers.appendChild(dot);
-              const label=document.createElementNS('http://www.w3.org/2000/svg','text');label.setAttribute('x',String(px));label.setAttribute('y',String(py-11));label.setAttribute('text-anchor','middle');label.setAttribute('font-size','9');label.setAttribute('font-weight','800');label.setAttribute('fill','#fff');label.textContent=String(Number(id)+1);markers.appendChild(label);
+              const label=document.createElementNS('http://www.w3.org/2000/svg','text');label.setAttribute('x',String(px));label.setAttribute('y',String(py-11));label.setAttribute('text-anchor','middle');label.setAttribute('font-size','9');label.setAttribute('font-weight','800');label.setAttribute('fill','#fff');label.textContent=String(Number(id)>=128?Number(id)-127:Number(id)>=5?Number(id)-4:Number(id)+1);markers.appendChild(label);
             });
             clock.textContent=timeLabel(idx);
           };
@@ -3110,7 +3110,7 @@ tile.onclick = () => openHeroBuild(h);
               const next=Number(range.value)+1;
               if(next>=times.length){stop();return;}
               range.value=String(next);renderFrame();
-            },Math.max(90,Math.min(700,Math.round(dur*1000/Math.max(1,times.length-1))));
+            },Math.max(90,Math.min(700,Math.round(dur*1000/Math.max(1,times.length-1)))));
           };
           renderFrame();replayBox.appendChild(movement);
           replayParserStatus.textContent='Полный разбор готов: '+rows.length.toLocaleString('ru-RU')+' точек позиций. Можно двигать шкалу и воспроизводить перемещения.';
