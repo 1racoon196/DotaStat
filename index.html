@@ -1267,6 +1267,13 @@ pickPoolOnly: false,
       const usr = el('div', 'home-user' + (!state.accId ? ' home-brand' : ' home-player-user'));
       const userAvatar=imgEl(state.avatar || FALLBACK_AVA, 'mini-ava');
       userAvatar.onerror=()=>{userAvatar.onerror=null;userAvatar.src=FALLBACK_AVA;};
+      userAvatar.style.cursor='pointer';
+      userAvatar.setAttribute('role','button');
+      userAvatar.setAttribute('tabindex','0');
+      userAvatar.setAttribute('aria-label','Открыть профиль');
+      const openOwnProfile=()=>{state.tab='profile';state.inspectHero=null;state.inspectMatch=null;state.pickModal=null;render();window.scrollTo({top:0,left:0,behavior:'instant'});};
+      userAvatar.addEventListener('click',openOwnProfile);
+      userAvatar.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openOwnProfile();}});
       usr.appendChild(userAvatar);
       let userName;
       if (state.accId) {
