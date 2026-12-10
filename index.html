@@ -3343,15 +3343,23 @@ talNote.setAttribute('style', 'font-size: 8px !important; color: #6b768e !import
               cell.appendChild(imgEl(HERO_IMG + h.raw + '.png'));
               cell.appendChild(el('div', '', h.name));
               cell.onclick = () => {
-                if (target === 'enemy') {
+                // Защита от устаревшего состояния модального окна и пустых массивов.
+                const activeTarget = state.pickModal && state.pickModal.type === 'hero'
+                  ? state.pickModal.target : target;
+                if (!Array.isArray(state.pickEnemies)) state.pickEnemies = [];
+                if (!Array.isArray(state.pickAllies)) state.pickAllies = [];
+                if (!state.pickMatchupsCache || typeof state.pickMatchupsCache !== 'object') state.pickMatchupsCache = {};
+                if (activeTarget === 'enemy') {
+                  if (state.pickEnemies.length >= 5) return;
                   state.pickEnemies.push(h);
                   if (!state.pickMatchupsCache[h.id]) {
-                    fetch(API_BASE + '/heroes/' + h.id + '/matchups')
-                      .then(r => r.json())
-                      .then(d => { state.pickMatchupsCache[h.id] = d; render(); })
-                      .catch(() => {});
+                    fetch(API_BASE + '/heroes/' + encodeURIComponent(h.id) + '/matchups')
+                      .then(r => { if (!r.ok) throw new Error('Matchups unavailable'); return r.json(); })
+                      .then(d => { state.pickMatchupsCache[h.id] = Array.isArray(d) ? d : []; render(); })
+                      .catch(() => { state.pickMatchupsCache[h.id] = []; });
                   }
-                } else if (target === 'ally') {
+                } else if (activeTarget === 'ally') {
+                  if (state.pickAllies.length >= 4) return;
                   state.pickAllies.push(h);
                 } else {
                   state.pickSelf = h;
