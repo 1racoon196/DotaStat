@@ -3232,8 +3232,8 @@ let ITEM_ID_MAP = null;
   const patches = await patchRes.json();
   if (Array.isArray(patches) && patches.length) {
     const parsed=patches.filter(p=>p&&p.name).sort((a,b)=>{
-      const pa=String(a.name).match(/^(\\d+)\\.(\\d+)([a-z]?)$/i)||[];
-      const pb=String(b.name).match(/^(\\d+)\\.(\\d+)([a-z]?)$/i)||[];
+      const pa=String(a.name).match(/^(\d+)\.(\d+)([a-z]?)$/i)||[];
+      const pb=String(b.name).match(/^(\d+)\.(\d+)([a-z]?)$/i)||[];
       return (Number(pa[1]||0)-Number(pb[1]||0))||(Number(pa[2]||0)-Number(pb[2]||0))||String(pa[3]||'').localeCompare(String(pb[3]||''));
     });
     if(parsed.length) state.patchName=parsed[parsed.length-1].name;
