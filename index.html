@@ -3399,10 +3399,10 @@ tile.onclick = () => openHeroBuild(h);
 
         // Переключатель Сборка DotaStat / По статистике
         const seg = el('div', 'seg-control');
-        const b1 = el('button', 'seg-btn' + (state.heroBuildTab === 'svit' ? ' active' : ''), 'Сборка DotaStat');
-        b1.onclick = () => { state.heroBuildTab = 'svit'; renderModal(); };
-        const b2 = el('button', 'seg-btn' + (state.heroBuildTab === 'stat' ? ' active' : ''), '● По статистике');
-        b2.onclick = () => { state.heroBuildTab = 'stat'; renderModal(); };
+        const b1 = el('button', 'seg-btn' + (state.heroBuildTab === 'stat' ? ' active' : ''), 'По статистике');
+        b1.onclick = () => { state.heroBuildTab = 'stat'; renderModal(); };
+        const b2 = el('button', 'seg-btn' + (state.heroBuildTab === 'svit' ? ' active' : ''), 'Сборка DotaStat');
+        b2.onclick = () => { state.heroBuildTab = 'svit'; renderModal(); };
         seg.appendChild(b1); seg.appendChild(b2);
         banner.appendChild(seg);
 
