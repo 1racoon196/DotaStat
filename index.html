@@ -1036,7 +1036,7 @@ pickPoolOnly: false,
           if (!response.ok) throw new Error('Не удалось обновить сборку героя');
           const data = await response.json();
           const parsed = {};
-          ['start_game_items','early_game_items','mid_game_items','late_game_items'].forEach(stage => {
+          ['start_game_items','early_game_items','mid_game_items','late_game_items','neutral_items'].forEach(stage => {
             const source = data && data[stage];
             if (!source) return;
             parsed[stage] = Object.entries(source)
@@ -3570,11 +3570,11 @@ tile.onclick = () => openHeroBuild(h);
         const itemsCard = el('div', 'card');
         const pop = state.heroItemsCache[h.id];
         const stages = [
-          { title: 'НАЧАЛЬНЫЕ ПРЕДМЕТЫ', key: 'start_game_items', fallback: ['tango', 'circlet', 'branches', 'quelling_blade'] },
-          { title: 'РАННЯЯ ИГРА', key: 'early_game_items', fallback: ['phase_boots', 'magic_wand', 'bracer', 'null_talisman'] },
-          { title: 'ОСНОВНЫЕ ПРЕДМЕТЫ', key: 'mid_game_items', fallback: META_BUILDS[h.attr] || META_BUILDS.default },
-          { title: 'ПО СИТУАЦИИ', key: 'late_game_items', fallback: ['black_king_bar', 'shivas_guard', 'aghanims_scepter', 'octarine_core'] },
-          { title: 'НЕЙТРАЛКИ', key: 'neutral', fallback: ['chipped_vest', 'tumblers_toy', 'imp_claw', 'defiant_shell'] }
+          { title: 'НАЧАЛЬНЫЕ ПРЕДМЕТЫ', key: 'start_game_items' },
+          { title: 'РАННЯЯ ИГРА', key: 'early_game_items' },
+          { title: 'ОСНОВНЫЕ ПРЕДМЕТЫ', key: 'mid_game_items' },
+          { title: 'ПО СИТУАЦИИ', key: 'late_game_items' },
+          { title: 'НЕЙТРАЛЬНЫЕ ПРЕДМЕТЫ', key: 'neutral_items' }
         ];
 
         stages.forEach(st => {
@@ -3584,7 +3584,7 @@ tile.onclick = () => openHeroBuild(h);
           itemsCard.appendChild(lbl);
 
           const grid = el('div', 'items-grid-4');
-          const arr = (pop && pop[st.key] && pop[st.key].length) ? pop[st.key].slice(0, 8) : st.fallback;
+          const arr = pop && Array.isArray(pop[st.key]) ? pop[st.key].slice(0, 8) : [];
           arr.forEach(itCode => {
             const cell = el('div', 'item-cell');
             cell.appendChild(imgEl(ITEM_IMG + itCode + '.png'));
@@ -3592,6 +3592,7 @@ tile.onclick = () => openHeroBuild(h);
             cell.appendChild(el('div', '', prettyName));
             grid.appendChild(cell);
           });
+          if (!arr.length) grid.appendChild(el('div','muted-sm','Пока нет достаточной статистики OpenDota'));
           itemsCard.appendChild(grid);
         });
         pad.appendChild(itemsCard);
@@ -3901,8 +3902,18 @@ talNote.setAttribute('style', 'font-size: 8px !important; color: #6b768e !import
       navScrollTicking=false;
     }
     document.addEventListener('visibilitychange',()=>{
-      if(document.visibilityState==='visible') refreshHomeHeroStats(false);
+      if(document.visibilityState==='visible') {
+        refreshHomeHeroStats(false);
+        refreshTopHeroBuilds(false);
+      }
     });
+    // Автоматическая проверка актуальности раз в 30 минут, пока приложение открыто.
+    setInterval(()=>{
+      if(document.visibilityState==='visible') {
+        refreshHomeHeroStats(false);
+        refreshTopHeroBuilds(false);
+      }
+    }, HERO_BUILD_TTL);
     window.addEventListener('scroll',()=>{
       if(!navScrollTicking){navScrollTicking=true;requestAnimationFrame(updateAdaptiveNav);}
     },{passive:true});
