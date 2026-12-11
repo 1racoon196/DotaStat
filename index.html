@@ -888,6 +888,8 @@ pickPoolOnly: false,
       inspectHero: null,
       heroBuildTab: 'stat',
       heroItemsCache: {},
+      heroItemsUpdatedAt: {},
+      heroItemsLoading: {},
       homeHeroesRefreshing: false,
       homeHeroesUpdatedAt: 0,
       yearStoryOpen: false,
@@ -1015,9 +1017,56 @@ pickPoolOnly: false,
         .slice(0,count);
     }
 
+    // Сборки берутся из актуальной статистики OpenDota, а не из захардкоженных предметов.
+    let ITEM_ID_MAP = null;
+    const HERO_BUILD_TTL = 30 * 60 * 1000;
+    async function refreshHeroBuildData(hero, force) {
+      if (!hero || hero.id == null) return null;
+      const id = String(hero.id);
+      if (state.heroItemsLoading[id]) return state.heroItemsLoading[id];
+      if (!force && state.heroItemsCache[id] && Date.now() - (state.heroItemsUpdatedAt[id] || 0) < HERO_BUILD_TTL) return state.heroItemsCache[id];
+      state.heroItemsLoading[id] = (async () => {
+        try {
+          if (!ITEM_ID_MAP) {
+            const mapResponse = await fetch(API_BASE + '/constants/item_ids', {cache:'no-store'});
+            if (!mapResponse.ok) throw new Error('Не удалось загрузить список предметов');
+            ITEM_ID_MAP = await mapResponse.json();
+          }
+          const response = await fetch(API_BASE + '/heroes/' + encodeURIComponent(id) + '/itemPopularity?_=' + Date.now(), {cache:'no-store'});
+          if (!response.ok) throw new Error('Не удалось обновить сборку героя');
+          const data = await response.json();
+          const parsed = {};
+          ['start_game_items','early_game_items','mid_game_items','late_game_items'].forEach(stage => {
+            const source = data && data[stage];
+            if (!source) return;
+            parsed[stage] = Object.entries(source)
+              .sort((a,b)=>Number(b[1])-Number(a[1]))
+              .map(([itemId])=>ITEM_ID_MAP[String(itemId)])
+              .filter(name=>name && !name.startsWith('recipe_') && name !== 'tpscroll');
+          });
+          if (!Object.keys(parsed).length) throw new Error('OpenDota пока не вернул сборку');
+          state.heroItemsCache[id] = parsed;
+          state.heroItemsUpdatedAt[id] = Date.now();
+          return parsed;
+        } catch (error) {
+          console.warn('Hero build refresh failed:', id, error);
+          return state.heroItemsCache[id] || null;
+        } finally {
+          delete state.heroItemsLoading[id];
+        }
+      })();
+      return state.heroItemsLoading[id];
+    }
+
+    async function refreshTopHeroBuilds(force) {
+      const top = getTopHeroes(3, state.homeRank);
+      await Promise.all(top.map(hero => refreshHeroBuildData(hero, !!force)));
+      if (state.tab === 'home') render();
+    }
+
     async function refreshHomeHeroStats(force) {
       if (state.homeHeroesRefreshing) return;
-      if (!force && Date.now() - (state.homeHeroesUpdatedAt || 0) < 60000) return;
+      if (!force && Date.now() - (state.homeHeroesUpdatedAt || 0) < HERO_BUILD_TTL) return;
       state.homeHeroesRefreshing = true;
       if (state.tab === 'home') render();
       try {
@@ -1029,6 +1078,7 @@ pickPoolOnly: false,
         list.forEach(hero => { if (hero && hero.id != null) updated[hero.id] = hero; });
         state.heroes = updated;
         state.homeHeroesUpdatedAt = Date.now();
+        await refreshTopHeroBuilds(!!force);
       } catch (error) {
         console.warn('Home hero stats refresh failed:', error);
       } finally {
@@ -1421,15 +1471,15 @@ pickPoolOnly: false,
         body.appendChild(topPart);
         body.appendChild(el('div','tile-meta',h.picks.toLocaleString('ru-RU') + ' матчей · ' + getHeroRankLabel(state.homeRank)));
         const strip = el('div', 'items-strip');
-        (META_BUILDS[h.attr] || META_BUILDS.default).forEach(it => {
-          strip.appendChild(imgEl(ITEM_IMG + it + '.png', 'it-pic'));
-        });
-        body.appendChild(strip);
+        const currentBuild = state.heroItemsCache[h.id] && state.heroItemsCache[h.id].mid_game_items || [];
+        currentBuild.slice(0,3).forEach(it => strip.appendChild(imgEl(ITEM_IMG + it + '.png', 'it-pic')));
+        if (!currentBuild.length) body.appendChild(el('div','tile-meta','Сборка обновляется…'));
+        else body.appendChild(strip);
         tile.appendChild(body);
         grid3.appendChild(tile);
       });
       bCard.appendChild(grid3);
-      bCard.appendChild(el('div', 'muted-sm', 'Винрейт OpenDota · ' + getHeroRankLabel(state.homeRank) + '. Данные обновляются по запросу. Нажми на портрет для сборки.'));
+      bCard.appendChild(el('div', 'muted-sm', 'Герои и популярные предметы из актуальной статистики OpenDota. Обновление автоматически при запуске и возвращении в приложение. Нажми на портрет для полной сборки.'));
       pad.appendChild(bCard);
     }
    /* =========================================================================
@@ -3820,42 +3870,19 @@ talNote.setAttribute('style', 'font-size: 8px !important; color: #6b768e !import
       }
 
     }
-let ITEM_ID_MAP = null;
     async function openHeroBuild(h) {
       state.heroBuildTab = 'stat';
       state.inspectHero = h;
       render();
-      if (state.heroItemsCache[h.id]) return;
       try {
-        if (!ITEM_ID_MAP) {
-          const iRes = await fetch(API_BASE + '/constants/item_ids');
-          ITEM_ID_MAP = await iRes.json();
-        }
-        if (!state.heroAbilitiesCache) {
-       const aRes = await fetch(API_BASE + '/constants/hero_abilities');
-       state.heroAbilitiesCache = await aRes.json();
-     }
-         if (!state.abilitiesMap) {
-          const abMapRes = await fetch(API_BASE + '/constants/abilities');
-          state.abilitiesMap = await abMapRes.json();
-        }
-        const res = await fetch(API_BASE + '/heroes/' + h.id + '/itemPopularity');
-        const data = await res.json();
-        if (data && ITEM_ID_MAP) {
-          const parsed = {};
-          ['start_game_items', 'early_game_items', 'mid_game_items', 'late_game_items'].forEach(stage => {
-            if (data[stage]) {
-              parsed[stage] = Object.entries(data[stage])
-                .sort((a, b) => b[1] - a[1])
-                .map(([id]) => ITEM_ID_MAP[id])
-                .filter(name => name && !name.startsWith('recipe_'));
-            }
-          });
-          state.heroItemsCache[h.id] = parsed;
-          if (state.inspectHero && state.inspectHero.id === h.id) renderModal();
-        }
-      } catch (e) {}
-
+        const tasks = [refreshHeroBuildData(h, false)];
+        if (!state.heroAbilitiesCache) tasks.push(fetch(API_BASE + '/constants/hero_abilities').then(r=>r.ok?r.json():null).then(v=>{state.heroAbilitiesCache=v;}));
+        if (!state.abilitiesMap) tasks.push(fetch(API_BASE + '/constants/abilities').then(r=>r.ok?r.json():null).then(v=>{state.abilitiesMap=v;}));
+        await Promise.all(tasks);
+        if (state.inspectHero && String(state.inspectHero.id) === String(h.id)) renderModal();
+      } catch (e) {
+        console.warn('Hero detail refresh failed:', e);
+      }
     }
     /* =========================================================================
        МОДУЛЬ 8: НИЖНЕЕ МЕНЮ, РЕНДЕР И ЗАГРУЗКА ДАННЫХ ИЗ OPENDOTA
@@ -3874,7 +3901,7 @@ let ITEM_ID_MAP = null;
       navScrollTicking=false;
     }
     document.addEventListener('visibilitychange',()=>{
-      if(document.visibilityState==='visible') refreshHomeHeroStats(true);
+      if(document.visibilityState==='visible') refreshHomeHeroStats(false);
     });
     window.addEventListener('scroll',()=>{
       if(!navScrollTicking){navScrollTicking=true;requestAnimationFrame(updateAdaptiveNav);}
@@ -4015,6 +4042,8 @@ let ITEM_ID_MAP = null;
         }
       } catch (e) {}
       render();
+      // После первичной загрузки данных обновляем популярные сборки трёх героев на главной.
+      refreshTopHeroBuilds(false);
     }
 
         const tgScript = document.createElement('script');
