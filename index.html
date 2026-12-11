@@ -860,7 +860,7 @@
       roleFilter: 'all',
       tierSearch: '',
       tierExpanded: false,
-      patchName: '7.42a',
+      patchName: null,
       heroAbilitiesCache: null,
       abilitiesMap: null,
 heroAbilityIds: null,
@@ -1917,7 +1917,7 @@ pickPoolOnly: false,
         wtPics.appendChild(im);
       });
       wTier.appendChild(wtPics);
-      wTier.appendChild(el('div', 'muted-sm', 'S+ мета патча ' + (state.patchName||'7.42a')));
+      wTier.appendChild(el('div', 'muted-sm', 'S+ мета патча ' + (state.patchName || 'Загрузка…')));
       g2.appendChild(wTier);
 
       const wPick = el('div', 'widget-box');
@@ -2138,7 +2138,7 @@ giftCard.appendChild(imgEl(HERO_IMG + 'void_spirit.png', 'card-bg-art'));
 
       const patchPill = el('div', 'pill patch-pill-glow');
       patchPill.appendChild(el('span', 'patch-dot'));
-      patchPill.appendChild(el('span', '', 'Патч ' + (state.patchName || '7.42a')));
+      patchPill.appendChild(el('span', '', 'Патч ' + (state.patchName || 'Загрузка…')));
       topRow.appendChild(patchPill);
 
       const rightPills = el('div', 'flex-gap8');
@@ -3450,7 +3450,7 @@ tile.onclick = () => openHeroBuild(h);
         badges.appendChild(el('span', 'badge-wr-blue', h.wr.toFixed(1).replace('.', ',') + ' % побед'));
         banner.appendChild(badges);
 
-        const sub = el('div', 'muted-sm', 'OpenDota • за 7 дней • тир DotaStat • патч ' + (state.patchName || '7.42a'));
+        const sub = el('div', 'muted-sm', 'OpenDota • за 7 дней • тир DotaStat • патч ' + (state.patchName || 'Загрузка…'));
         sub.style.cssText = 'position:relative;z-index:2;';
         banner.appendChild(sub);
 
@@ -3470,7 +3470,7 @@ tile.onclick = () => openHeroBuild(h);
         seg.appendChild(b2);
         banner.appendChild(seg);
 
-        const goldNote = el('div', '', '★ Предметы, прокачка и таланты — из актуальной меты патча ' + (state.patchName || '7.42a'));
+        const goldNote = el('div', '', '★ Предметы, прокачка и таланты — из актуальной меты патча ' + (state.patchName || 'Загрузка…'));
         goldNote.style.cssText = 'font-size:12px;color:var(--gold);position:relative;z-index:2;margin-top:4px;';
         banner.appendChild(goldNote);
 
@@ -3999,6 +3999,47 @@ talNote.setAttribute('style', 'font-size: 8px !important; color: #6b768e !import
       renderNav();
     }
 
+    function comparePatchVersions(a, b) {
+      const parse = value => {
+        const m = String(value || '').trim().match(/^(\d+)\.(\d+)([a-z]?)$/i);
+        return m ? { major: Number(m[1]), minor: Number(m[2]), suffix: (m[3] || '').toLowerCase() } : null;
+      };
+      const pa = parse(a), pb = parse(b);
+      if (!pa || !pb) return 0;
+      return (pa.major - pb.major) || (pa.minor - pb.minor) || pa.suffix.localeCompare(pb.suffix);
+    }
+
+    async function refreshCurrentPatch() {
+      const valid = value => /^(\d+)\.(\d+)[a-z]?$/i.test(String(value || '').trim());
+      const fromOfficial = async () => {
+        const response = await fetch('https://www.dota2.com/datafeed/patchnoteslist?language=english', { cache: 'no-store' });
+        if (!response.ok) throw new Error('Valve patch list unavailable');
+        const data = await response.json();
+        const entries = Array.isArray(data.patches) ? data.patches : [];
+        const versions = entries.map(p => p && (p.patch_number || p.patch_name || p.version || p.name)).filter(valid);
+        versions.sort(comparePatchVersions);
+        return versions.length ? versions[versions.length - 1] : null;
+      };
+      const fromOpenDota = async () => {
+        const response = await fetch(API_BASE + '/constants/patch?_=' + Date.now(), { cache: 'no-store' });
+        if (!response.ok) throw new Error('OpenDota patch list unavailable');
+        const data = await response.json();
+        const entries = Array.isArray(data) ? data : Object.values(data || {});
+        const versions = entries.map(p => typeof p === 'string' ? p : p && (p.name || p.patch_name || p.version)).filter(valid);
+        versions.sort(comparePatchVersions);
+        return versions.length ? versions[versions.length - 1] : null;
+      };
+      try {
+        const version = await fromOfficial();
+        if (version) { state.patchName = String(version).trim(); return state.patchName; }
+      } catch (e) {}
+      try {
+        const version = await fromOpenDota();
+        if (version) { state.patchName = String(version).trim(); return state.patchName; }
+      } catch (e) {}
+      return null;
+    }
+
     async function loadAllData() {
       try {
         const cacheMode={cache:'no-store'};
@@ -4022,19 +4063,7 @@ talNote.setAttribute('style', 'font-size: 8px !important; color: #6b768e !import
         const hList = await hRes.json();
         state.heroes = {};
         if (Array.isArray(hList)) hList.forEach(h => { state.heroes[h.id] = h; });
-        try {
-  const patchRes = await fetch(API_BASE + '/constants/patch?_=' + Date.now(),{cache:'no-store'});
-  const patches = await patchRes.json();
-  if (Array.isArray(patches) && patches.length) {
-    const parsed=patches.filter(p=>p&&p.name).sort((a,b)=>{
-      const pa=String(a.name).match(/^(\d+)\.(\d+)([a-z]?)$/i)||[];
-      const pb=String(b.name).match(/^(\d+)\.(\d+)([a-z]?)$/i)||[];
-      return (Number(pa[1]||0)-Number(pb[1]||0))||(Number(pa[2]||0)-Number(pb[2]||0))||String(pa[3]||'').localeCompare(String(pb[3]||''));
-    });
-    if(parsed.length) state.patchName=parsed[parsed.length-1].name;
-  }
-} catch (e) {}
-
+        await refreshCurrentPatch();
 
         const mList = mRes && mRes.ok ? await mRes.json() : [];
         state.matches = Array.isArray(mList) ? mList : [];
