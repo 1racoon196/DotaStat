@@ -3152,36 +3152,81 @@ tile.onclick = () => openHeroBuild(h);
           const report=payload&&payload.coach_report;
           if(report){
             const reportBox=el('div','ds-analysis-section');
-            reportBox.appendChild(el('b','','DotaStat Replay Coach — разбор по событиям реплея'));
+            const header=el('div','ds-analysis-heading','DotaStat Replay Coach');
+            reportBox.appendChild(header);
             const evidence=report.evidence||{};
-            reportBox.appendChild(el('div','muted-sm','Подтверждённые данные: '+(evidence.players||0)+' игроков · '+(evidence.fights||0)+' драк · '+(evidence.objectives||0)+' объектов · '+(evidence.economy_samples||0)+' точек экономики.'));
-            (report.players||[]).forEach(player=>{
+            const duration=Number(report.duration_minutes);
+            reportBox.appendChild(el('div','muted-sm',
+              'Разбор по данным .dem'+(Number.isFinite(duration)&&duration>0?' · '+Math.floor(duration)+':'+String(Math.round((duration%1)*60)).padStart(2,'0'):'')+
+              ' · '+(evidence.fights||0)+' драк · '+(evidence.objectives||0)+' объектов · '+(evidence.economy_samples||0)+' точек экономики.'));
+            const players=Array.isArray(report.players)?report.players:[];
+            const myHero=Number(me&&me.hero_id||m&&m.hero_id||0);
+            const mySlot=Number(me&&me.player_slot);
+            let own=players.find(p=>myHero&&Number(p.hero_id)===myHero);
+            if(!own&&Number.isFinite(mySlot))own=players.find(p=>Number(p.player_id)===mySlot);
+            const makePlayerCard=(player,isOwn)=>{
               const card=el('div','ds-tip-card');
               const stats=player.stats||{};
-              card.appendChild(el('b','',String(player.hero||'Герой')+' · '+String(stats.kills||0)+'/'+String(stats.deaths||0)+'/'+String(stats.assists||0)));
-              const meta=[];
-              if(stats.gpm!=null)meta.push('GPM '+Math.round(Number(stats.gpm)));
-              if(stats.xpm!=null)meta.push('XPM '+Math.round(Number(stats.xpm)));
-              if(stats.last_hits!=null)meta.push('CS '+Math.round(Number(stats.last_hits)));
-              if(stats.net_worth!=null)meta.push('NW '+Math.round(Number(stats.net_worth)).toLocaleString('ru-RU'));
-              card.appendChild(el('div','muted-sm',meta.join(' · ')||'Часть итоговых показателей отсутствует в реплее.'));
-              (player.insights||[]).forEach(insight=>{
-                const item=el('div','muted-sm');
-                item.style.cssText='margin-top:9px;padding-top:8px;border-top:1px solid rgba(255,255,255,.1);';
-                const title=el('b','',String(insight.title||'Наблюдение'));
-                const explanation=el('div','muted-sm',String(insight.explanation||''));
-                const recommendation=el('div','muted-sm',String(insight.recommendation||''));
-                item.appendChild(title);item.appendChild(explanation);item.appendChild(recommendation);card.appendChild(item);
-              });
-              reportBox.appendChild(card);
-            });
+              const name=String(player.hero||'Герой');
+              card.appendChild(el('b','',name+(isOwn?' · ТВОЙ РЕЗУЛЬТАТ':'')));
+              card.appendChild(el('div','muted-sm',String(stats.kills||0)+' / '+String(stats.deaths||0)+' / '+String(stats.assists||0)+
+                ' · GPM '+(stats.gpm==null?'—':Math.round(Number(stats.gpm)))+
+                ' · XPM '+(stats.xpm==null?'—':Math.round(Number(stats.xpm)))+
+                ' · CS '+(stats.last_hits==null?'—':Math.round(Number(stats.last_hits)))+
+                ' · NW '+(stats.net_worth==null?'—':Math.round(Number(stats.net_worth)).toLocaleString('ru-RU'))));
+              const insights=Array.isArray(player.insights)?player.insights:[];
+              if(insights.length){
+                card.appendChild(el('b','','Что стоит проверить'));
+                insights.forEach(insight=>{
+                  const item=el('div','muted-sm');
+                  item.style.cssText='margin-top:9px;padding:10px 0;border-top:1px solid rgba(255,255,255,.1);';
+                  item.appendChild(el('b','',String(insight.title||'Наблюдение')));
+                  item.appendChild(el('div','muted-sm',String(insight.explanation||'')));
+                  const ev=insight.evidence||{};
+                  const facts=Object.entries(ev).filter(([,v])=>v!==null&&v!==undefined).map(([k,v])=>k.replaceAll('_',' ')+': '+v).join(' · ');
+                  if(facts)item.appendChild(el('div','muted-sm',facts));
+                  item.appendChild(el('div','muted-sm','Рекомендация: '+String(insight.recommendation||'')));
+                });
+              }else card.appendChild(el('div','muted-sm','По доступным данным нет автоматических замечаний. Это не означает, что ошибок не было.'));
+              const checkpoints=player.economy&&player.economy.checkpoints||[];
+              if(checkpoints.length){
+                card.appendChild(el('b','','Экономика по ходу матча'));
+                card.appendChild(el('div','muted-sm',checkpoints.map(x=>Math.round(x.minute)+' мин: '+Number(x.net_worth).toLocaleString('ru-RU')+' NW').join('  →  ')));
+              }
+              const items=Array.isArray(player.items)?player.items:[];
+              if(items.length){
+                card.appendChild(el('b','','Покупки по таймлайну'));
+                card.appendChild(el('div','muted-sm',items.slice(0,14).map(x=>(x.minute==null?'время неизвестно':dsFmtMin(Math.round(x.minute*60)))+' — '+x.item).join(' · ')));
+              }
+              const fights=Array.isArray(player.fights)?player.fights.filter(x=>x.start_minute!=null):[];
+              if(fights.length){
+                card.appendChild(el('b','','Участие в драках'));
+                card.appendChild(el('div','muted-sm',fights.slice(0,8).map(x=>dsFmtMin(Math.round(x.start_minute*60))+
+                  (x.deaths!=null?' · смертей '+x.deaths:'')+(x.damage!=null?' · урон '+Math.round(x.damage):'')).join('  |  ')));
+              }
+              return card;
+            };
+            if(own){
+              reportBox.appendChild(makePlayerCard(own,true));
+              const others=players.filter(p=>p!==own);
+              if(others.length){
+                const details=document.createElement('details');details.className='ds-tip-card';
+                const summary=document.createElement('summary');summary.textContent='Показать разбор остальных 9 игроков';details.appendChild(summary);
+                others.forEach(p=>details.appendChild(makePlayerCard(p,false)));
+                reportBox.appendChild(details);
+              }
+            }else{
+              reportBox.appendChild(el('div','muted-sm','Не удалось однозначно сопоставить Steam-игрока с таблицей реплея. Выбери своего героя в списке ниже.'));
+              players.forEach(p=>reportBox.appendChild(makePlayerCard(p,false)));
+            }
             const timeline=report.timeline||{};
-            if((timeline.fights||[]).length){
-              reportBox.appendChild(el('b','','Командные драки'));
-              (timeline.fights||[]).slice(0,12).forEach(fight=>{
-                const time=Number(fight.start_time??fight.startTime??0);
-                reportBox.appendChild(el('div','muted-sm','Драка '+(fight.fight_index??'')+' · '+(Number.isFinite(time)?dsFmtMin(Math.round(time/60)):'время неизвестно')));
-              });
+            const events=[];
+            (timeline.fights||[]).forEach(f=>{const t=Number(f.start_time??f.startTime);if(Number.isFinite(t))events.push({t,label:'Драка'+(f.fight_index!=null?' #'+f.fight_index:'')});});
+            (timeline.objectives||[]).forEach(o=>{const t=Number(o.time??o.game_time);if(Number.isFinite(t))events.push({t,label:'Объект: '+String(o.type||o.key||'цель')});});
+            events.sort((a,b)=>a.t-b.t);
+            if(events.length){
+              reportBox.appendChild(el('b','','Хронология ключевых событий'));
+              events.slice(0,18).forEach(x=>reportBox.appendChild(el('div','muted-sm',dsFmtMin(Math.round(x.t))+' · '+x.label)));
             }
             if((report.limitations||[]).length)reportBox.appendChild(el('div','muted-sm',(report.limitations||[]).join(' ')));
             sheet.appendChild(reportBox);
