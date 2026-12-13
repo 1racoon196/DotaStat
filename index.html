@@ -3249,7 +3249,9 @@ tile.onclick = () => openHeroBuild(h);
           const range=el('input','ds-replay-range');range.type='range';range.min='0';range.max=String(times.length-1);range.value='0';
           const clock=el('b','ds-replay-clock','00:00');controls.appendChild(play);controls.appendChild(range);controls.appendChild(clock);movement.appendChild(controls);
           const maxTime=Number(times[times.length-1])||1;
-          const timeLabel=i=>dsFmtMin(Math.round((i/Math.max(1,times.length-1))*dur));
+          const timeLabel=i=>payload.source==='STRATZ Playback API'
+            ?dsFmtMin(Math.round(Number(times[i])||0))
+            :dsFmtMin(Math.round((i/Math.max(1,times.length-1))*dur));
           const project=(v,flip)=>{const n=Number(v);const scaled=10+(n+8000)/16000*300;return Math.max(10,Math.min(310,flip?320-scaled:scaled));};
           const renderFrame=()=>{
             const idx=Number(range.value),current=times[idx],trailStart=times[Math.max(0,idx-44)];
@@ -3271,6 +3273,32 @@ tile.onclick = () => openHeroBuild(h);
             clock.textContent=timeLabel(idx);
           };
           range.oninput=renderFrame;
+          const replayEvents=Array.isArray(payload.events)?payload.events:[];
+          if(replayEvents.length){
+            const eventBox=el('div','ds-replay-event-list');
+            eventBox.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;';
+            const eventLabel=e=>{
+              const kind=e.event_type||'event';
+              if(kind==='killEvents')return '⚔ Убийство';
+              if(kind==='deathEvents')return '☠ Смерть';
+              if(kind==='purchaseEvents')return '🛒 Покупка';
+              if(kind==='abilityUsedEvents')return '✦ Способность';
+              if(kind==='wardEvents')return '◉ Варды';
+              return 'Событие';
+            };
+            replayEvents.filter(e=>Number.isFinite(Number(e.time))).slice(0,120).forEach(ev=>{
+              const t=Number(ev.time);
+              const chip=el('button','pill',dsFmtMin(Math.round(t))+' · '+eventLabel(ev));
+              chip.type='button';chip.style.cssText='font-size:11px;padding:6px 9px;';
+              chip.onclick=()=>{
+                let best=0,dist=Infinity;
+                times.forEach((value,index)=>{const d=Math.abs(Number(value)-t);if(d<dist){dist=d;best=index;}});
+                range.value=String(best);renderFrame();
+              };
+              eventBox.appendChild(chip);
+            });
+            movement.appendChild(eventBox);
+          }
           let playback=null;
           const stop=()=>{if(playback!==null){clearInterval(playback);playback=null;}play.textContent='▶ Воспроизвести';};
           play.onclick=()=>{
