@@ -3348,7 +3348,9 @@ tile.onclick = () => openHeroBuild(h);
             if(playbackResponse.ok&&playbackData.status==='ready'&&playbackData.tables&&playbackData.tables.positions&&playbackData.tables.positions.length){
               playbackData.coach_report=null;
               drawParsedMovement(playbackData);
-              replayParserStatus.textContent='STRATZ Playback загружен автоматически: '+playbackData.tables.positions.length.toLocaleString('ru-RU')+' точек перемещения · '+(playbackData.events||[]).length+' событий.';
+              replayParserStatus.textContent='STRATZ Playback загружен автоматически: '+playbackData.tables.positions.length.toLocaleString('ru-RU')+' точек перемещения · '+(playbackData.events||[]).length+' событий.'+
+                (playbackData.positions_sampled?' Координаты прорежены для стабильной работы.':'')+
+                (playbackData.events_truncated?' Часть событий скрыта из-за лимита объёма.':'');
               return;
             }
             replayParserStatus.textContent=(playbackData.message||'STRATZ Playback пока недоступен для этого матча.')+' Краткая статистика матча остаётся доступна выше.';
