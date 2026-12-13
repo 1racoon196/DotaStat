@@ -4047,8 +4047,14 @@ talNote.setAttribute('style', 'font-size: 8px !important; color: #6b768e !import
       try {
         let versions = [];
         try {
-          const official = await trySource('https://www.dota2.com/datafeed/patchnoteslist?language=english');
-          versions = extractPatchVersions(official && (official.patches || official));
+          const official = await trySource('https://www.dota2.com/datafeed/patchnoteslist?language=english&_=' + Date.now());
+          const officialPatches = Array.isArray(official && official.patches) ? official.patches : [];
+          const datedPatches = officialPatches
+            .map(p => ({ name: String(p.patch_number || p.patch_name || '').trim(), timestamp: Number(p.patch_timestamp) || 0 }))
+            .filter(p => /^\\d+\\.\\d+[a-z]?$/i.test(p.name))
+            .sort((a, b) => (a.timestamp - b.timestamp) || comparePatchVersions(a.name, b.name));
+          if (datedPatches.length) versions = [datedPatches[datedPatches.length - 1].name];
+          else versions = extractPatchVersions(official && (official.patches || official));
         } catch (e) { console.warn('DotaStat: official patch feed unavailable', e); }
         if (!versions.length) {
           try {
