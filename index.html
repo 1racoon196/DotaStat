@@ -4051,7 +4051,7 @@ talNote.setAttribute('style', 'font-size: 8px !important; color: #6b768e !import
           const officialPatches = Array.isArray(official && official.patches) ? official.patches : [];
           const datedPatches = officialPatches
             .map(p => ({ name: String(p.patch_number || p.patch_name || '').trim(), timestamp: Number(p.patch_timestamp) || 0 }))
-            .filter(p => /^\\d+\\.\\d+[a-z]?$/i.test(p.name))
+            .filter(p => /^\d+\.\d+[a-z]?$/i.test(p.name))
             .sort((a, b) => (a.timestamp - b.timestamp) || comparePatchVersions(a.name, b.name));
           if (datedPatches.length) versions = [datedPatches[datedPatches.length - 1].name];
           else versions = extractPatchVersions(official && (official.patches || official));
