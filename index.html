@@ -830,6 +830,7 @@
     ];
     const ITEM_IMG = 'https://cdn.cloudflare.' + 'steamstatic' + '.com/apps/dota2/images/dota_react/items/';
     const MEDAL_BASE = './assets/ranks/rank_';
+    const rankMedalPath = (medal) => { const n = Number(medal); return n >= 1 && n <= 8 ? MEDAL_BASE + n + '.png' : ''; };
     const FALLBACK_AVA = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#26374e"/><stop offset="1" stop-color="#111722"/></linearGradient></defs><rect width="128" height="128" rx="64" fill="url(#g)"/><circle cx="64" cy="48" r="23" fill="#aab7ca"/><path d="M22 112c4-23 20-36 42-36s38 13 42 36" fill="#aab7ca"/><path d="M38 47h52" stroke="#202b3c" stroke-width="8" stroke-linecap="round"/><path d="M48 33h32" stroke="#202b3c" stroke-width="7" stroke-linecap="round"/></svg>');
 
     const RANKS = { 1: 'Рекрут', 2: 'Страж', 3: 'Рыцарь', 4: 'Герой', 5: 'Легенда', 6: 'Властелин', 7: 'Божество', 8: 'Титан' };
@@ -1361,7 +1362,7 @@ pickPoolOnly: false,
         };
       } else {
         const maj = state.rankTier ? Math.floor(state.rankTier / 10) : 0;
-        rPill.appendChild(imgEl(MEDAL_BASE + 'rank_icon_' + maj + '.png', 'mini-medal'));
+        rPill.appendChild(imgEl(rankMedalPath(maj), 'mini-medal'));
         rPill.appendChild(el('span', '', getRankName(state.rankTier)));
       }
       pills.appendChild(rPill);
@@ -1535,7 +1536,7 @@ pickPoolOnly: false,
       const topRow = el('div', 'flex-between');
       topRow.style.cssText = 'margin-bottom:14px;position:relative;z-index:2;';
       const rBtn = el('div', 'pill rank-pill');
-      rBtn.appendChild(imgEl(MEDAL_BASE + 'rank_icon_' + curRank.medal + '.png', 'mini-medal'));
+      rBtn.appendChild(imgEl(rankMedalPath(curRank.medal), 'mini-medal'));
       rBtn.appendChild(el('span', '', curRank.short + ' ⌄'));
       rBtn.onclick = () => { state.pickModal = { type: 'rank' }; render(); };
       topRow.appendChild(rBtn);
@@ -2350,7 +2351,7 @@ tile.onclick = () => openHeroBuild(h);
       const topRow = el('div', '');
       topRow.style.cssText = 'margin-bottom:14px;position:relative;z-index:2;';
       const rBtn = el('div', 'pill rank-pill');
-      rBtn.appendChild(imgEl(MEDAL_BASE + 'rank_icon_' + curRank.medal + '.png', 'mini-medal'));
+      rBtn.appendChild(imgEl(rankMedalPath(curRank.medal), 'mini-medal'));
       rBtn.appendChild(el('span', '', curRank.short + ' ⌄'));
       rBtn.onclick = () => { state.pickModal = { type: 'rank' }; render(); };
       topRow.appendChild(rBtn);
@@ -2833,12 +2834,7 @@ tile.onclick = () => openHeroBuild(h);
       const medalBox = el('div', 'prof-medal-wrap');
       const maj = state.rankTier ? Math.floor(state.rankTier / 10) : 0;
       const stars = state.rankTier ? (state.rankTier % 10) : 0;
-      medalBox.appendChild(imgEl(MEDAL_BASE + 'rank_icon_' + maj + '.png'));
-      if (stars >= 1 && stars <= 5 && maj < 8) {
-        const starImg = imgEl(MEDAL_BASE + 'rank_star_' + stars + '.png');
-        starImg.onerror = () => { starImg.style.display = 'none'; };
-        medalBox.appendChild(starImg);
-      }
+      if (rankMedalPath(maj)) medalBox.appendChild(imgEl(rankMedalPath(maj), 'profile-rank-medal'));
       rankRow.appendChild(medalBox);
       zh.appendChild(rankRow);
 
@@ -3765,7 +3761,7 @@ talNote.setAttribute('style', 'font-size: 8px !important; color: #6b768e !import
           PICK_RANKS.forEach(rk => {
             const row = el('div', 'rank-opt-row');
             const left = el('div', 'flex-gap12');
-            const med = imgEl(MEDAL_BASE + 'rank_icon_' + rk.medal + '.png');
+            const med = imgEl(rankMedalPath(rk.medal));
             med.style.cssText = 'width:40px;height:40px;object-fit:contain;';
             left.appendChild(med);
             const nm = el('b', '', rk.title);
