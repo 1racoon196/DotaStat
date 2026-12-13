@@ -4049,7 +4049,9 @@ talNote.setAttribute('style', 'font-size: 8px !important; color: #6b768e !import
         const payload = await response.json();
         const version = String(payload && payload.patch || '').trim();
         if (!/^\d+\.\d+[a-z]?$/i.test(version)) throw new Error('Backend returned invalid patch version');
-        state.patchName = version;
+        if (!state.patchName || comparePatchVersions(version, state.patchName) >= 0) {
+          state.patchName = version;
+        }
         return state.patchName;
       } catch (error) {
         console.warn('DotaStat: server-side patch feed unavailable', error);
@@ -4058,8 +4060,13 @@ talNote.setAttribute('style', 'font-size: 8px !important; color: #6b768e !import
           const fallback = await fetch(API_BASE + '/constants/patch?_=' + Date.now(), { cache: 'no-store' });
           if (!fallback.ok) throw new Error('OpenDota HTTP ' + fallback.status);
           const versions = extractPatchVersions(await fallback.json());
-          if (versions.length) state.patchName = versions[versions.length - 1];
-          else if (!state.patchName) state.patchName = 'Не удалось загрузить';
+          if (versions.length) {
+            const fallbackVersion = versions[versions.length - 1];
+            // OpenDota can omit the letter suffix; never downgrade 7.42a to 7.42.
+            if (!state.patchName || comparePatchVersions(fallbackVersion, state.patchName) >= 0) {
+              state.patchName = fallbackVersion;
+            }
+          } else if (!state.patchName) state.patchName = 'Не удалось загрузить';
         } catch (fallbackError) {
           console.warn('DotaStat: fallback patch source unavailable', fallbackError);
           if (!state.patchName) state.patchName = 'Не удалось загрузить';
