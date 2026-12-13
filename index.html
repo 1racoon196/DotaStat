@@ -986,11 +986,23 @@ pickPoolOnly: false,
       close.onclick=()=>{root.innerHTML='';};
       head.appendChild(close);sheet.appendChild(head);
       sheet.appendChild(el('div','muted-sm','Статистика героев будет рассчитана только по выбранному рангу.'));
-      const grid=el('div','rank-select-grid');
+      const grid=el('div','rank-select-grid rank-select-image-grid');
       HERO_RANKS.forEach(rank=>{
         const active=Number(state[target])===rank.id;
-        const btn=el('button','rank-select-option'+(active?' active':''),rank.label);
+        const btn=el('button','rank-select-option rank-select-image-option'+(active?' active':''));
         btn.type='button';
+        btn.setAttribute('aria-label',rank.label);
+        const medals=el('div','rank-select-medals');
+        const medalIds=rank.id===0?[1,2,3,4,5,6,7,8]:rank.brackets;
+        medalIds.forEach(id=>{
+          const medal=imgEl(MEDAL_BASE+'rank_icon_'+id+'.png','rank-select-medal');
+          medal.alt=({1:'Рекрут',2:'Страж',3:'Рыцарь',4:'Герой',5:'Легенда',6:'Властелин',7:'Божество',8:'Титан'})[id];
+          medal.loading='lazy';
+          medal.onerror=()=>{medal.style.display='none';};
+          medals.appendChild(medal);
+        });
+        btn.appendChild(medals);
+        btn.appendChild(el('span','rank-select-label',rank.label));
         btn.onclick=()=>{state[target]=rank.id;root.innerHTML='';render();};
         grid.appendChild(btn);
       });
@@ -4540,5 +4552,16 @@ button:focus-visible,.btn:focus-visible,.pill:focus-visible{outline:2px solid #e
     .hero-patch-version{font-size:12px;font-weight:900;color:#ff8b95;margin:12px 0 7px}
     .hero-patch-line{font-size:13px;line-height:1.5;color:#e5e5e5;padding:8px 0;border-top:1px solid rgba(255,255,255,.07)}
     .hero-patch-source{display:inline-block;margin-top:12px;color:#ff8b95;font-size:12px;font-weight:800;text-decoration:none}
-</style></body>
+</style>
+<style id="rank-selector-medal-images">
+.rank-select-image-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rank-select-image-option{min-height:104px;padding:10px 7px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;background:#1c1c1c!important;border:1px solid #383838!important;color:#fff!important}
+.rank-select-image-option.active{background:linear-gradient(145deg,rgba(227,38,54,.25),#1c1c1c 78%)!important;border-color:#e32636!important;box-shadow:inset 0 0 0 1px rgba(227,38,54,.22),0 5px 16px rgba(227,38,54,.12)!important}
+.rank-select-medals{height:49px;max-width:100%;display:flex;align-items:center;justify-content:center;gap:1px}
+.rank-select-medal{width:37px;height:43px;object-fit:contain;flex:0 1 37px;min-width:0;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45))}
+.rank-select-image-option:first-child .rank-select-medal{width:25px;height:34px;flex-basis:25px}
+.rank-select-label{font-size:12px;line-height:1.2;font-weight:800;text-align:center}
+@media(max-width:360px){.rank-select-image-option{min-height:98px}.rank-select-medal{width:32px;height:39px;flex-basis:32px}.rank-select-image-option:first-child .rank-select-medal{width:21px;flex-basis:21px}}
+</style>
+</body>
 </html>
