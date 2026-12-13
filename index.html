@@ -1182,7 +1182,7 @@ pickPoolOnly: false,
       return slides;
     }
     function animateYearCount(node, rawValue) {
-      const raw=String(rawValue),match=raw.match(/^(-?\\d+(?:\\.\\d+)?)(.*)$/);
+      const raw=String(rawValue),match=raw.match(/^(-?\d+(?:\.\d+)?)(.*)$/);
       if(!match || window.matchMedia('(prefers-reduced-motion: reduce)').matches){node.textContent=raw;return;}
       const target=Number(match[1]),suffix=match[2],decimals=(match[1].split('.')[1]||'').length,duration=1050,start=performance.now();
       if(!Number.isFinite(target)){node.textContent=raw;return;}
@@ -4048,7 +4048,7 @@ talNote.setAttribute('style', 'font-size: 8px !important; color: #6b768e !import
         }
         const payload = await response.json();
         const version = String(payload && payload.patch || '').trim();
-        if (!/^\\d+\\.\\d+[a-z]?$/i.test(version)) throw new Error('Backend returned invalid patch version');
+        if (!/^\d+\.\d+[a-z]?$/i.test(version)) throw new Error('Backend returned invalid patch version');
         state.patchName = version;
         return state.patchName;
       } catch (error) {
