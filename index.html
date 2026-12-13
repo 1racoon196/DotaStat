@@ -3120,13 +3120,96 @@ tile.onclick = () => openHeroBuild(h);
         const warnings=el('div','ds-analysis-section');warnings.appendChild(el('b','','Проверка подозрительных сигналов'));
         warnings.appendChild(el('div','muted-sm','Автоматически доказать смурфинг или намеренный слив по одному матчу нельзя. Можно оценить необычные сигналы после анализа нескольких игр аккаунта; этот матч сам по себе не даёт надёжного вердикта.'));
         sheet.appendChild(warnings);
-        const advice=el('div','ds-analysis-section');advice.appendChild(el('b','','Что улучшить в этой игре'));
-        const tips=[];
-        if(Number(m.deaths)/mins>=.25)tips.push(['Слишком частые смерти','Смертей много относительно длительности матча. Перед выходом на опасную линию проверь мини-карту, вижен и позиции соперников.']);
-        if(Number(m.last_hits)/mins<5&&mins>=20)tips.push(['Низкий темп добиваний','Планируй безопасные волны и лагеря между драками; не стой без дела после пуша.']);
-        if(Number(m.assists)+Number(m.kills)<8&&mins>=25)tips.push(['Мало участия в драках','Сверяй тайминги ключевых предметов и подключайся к дракам вокруг Рошана и объектов.']);
-        if(!tips.length)tips.push(['Проверь ключевые решения','Сравни моменты смертей с картой и преимуществом по золоту: не отдавай серии смертей перед важными объектами.']);
-        tips.forEach(([a,b])=>{const c=el('div','ds-tip-card');c.appendChild(el('b','',a));c.appendChild(el('div','muted-sm',b));advice.appendChild(c);});sheet.appendChild(advice);
+        const advice=el('div','ds-analysis-section');
+        advice.appendChild(el('b','','Тренерский вывод'));
+        const n=v=>{const x=Number(v);return Number.isFinite(x)?x:0;};
+        const fmt=v=>Math.round(n(v)).toLocaleString('ru-RU');
+        const laneRole=n(me.lane_role);
+        const coreLane=laneRole===1||laneRole===2;
+        const csPerMin=n(m.last_hits)/Math.max(1,mins);
+        const deathsPer10=deathCount/Math.max(1,mins)*10;
+        const participation=fights.length?myFights.length/fights.length:null;
+        const ownFightDeaths=myFights.reduce((sum,f)=>{
+          const p=(f.players||[]).find(x=>n(x.player_slot)===n(me.player_slot));
+          return sum+n(p&&p.deaths);
+        },0);
+        const ownTeamDeaths=myFights.reduce((sum,f)=>{
+          const ps=Array.isArray(f.players)?f.players:[];
+          return sum+ps.filter(p=>(n(p.player_slot)<128)===(n(me.player_slot)<128)).reduce((a,p)=>a+n(p.deaths),0);
+        },0);
+        const enemyFightDeaths=myFights.reduce((sum,f)=>{
+          const ps=Array.isArray(f.players)?f.players:[];
+          return sum+ps.filter(p=>(n(p.player_slot)<128)!==(n(me.player_slot)<128)).reduce((a,p)=>a+n(p.deaths),0);
+        },0);
+        const teammates=team.filter(p=>n(p.player_slot)!==n(me.player_slot));
+        const teamRank=(field)=>[...team].sort((a,b)=>n(b[field])-n(a[field])).findIndex(p=>n(p.player_slot)===n(me.player_slot))+1;
+        const networthRank=teamRank('net_worth');
+        const damageRank=teamRank('hero_damage');
+        const towerRank=teamRank('tower_damage');
+        const focus=[];
+        if(deathsPer10>=2.2){
+          focus.push({priority:1,title:'Снизить число смертей',evidence:deathCount+' смертей за '+Math.round(mins)+' мин · '+deathsPer10.toFixed(1)+' за 10 минут.',action:'Перед опасным фармом проверь, кто пропал с карты, где видны соперники и есть ли рядом союзник. После первой смерти не возвращайся на ту же линию без новой информации.'});
+        }else if(deathsPer10>=1.7){
+          focus.push({priority:2,title:'Проверять риск перед выходом на карту',evidence:deathCount+' смертей за матч · '+deathsPer10.toFixed(1)+' за 10 минут.',action:'Перед заходом в тёмную часть карты дождись информации о ключевых героях соперника или двигайся вместе с командой.'});
+        }
+        if(coreLane&&mins>=20&&csPerMin<4.2){
+          focus.push({priority:2,title:'Улучшить темп фарма на линии',evidence:fmt(m.last_hits)+' добиваний · '+csPerMin.toFixed(1)+' CS/мин.',action:'После ухода с линии заранее выбирай следующую безопасную волну и ближайший лагерь. Старайся не терять время между перемещениями.'});
+        }
+        if(participation!==null&&fights.length>=5&&participation<0.4){
+          focus.push({priority:3,title:'Сверять фарм с таймингами командных драк',evidence:'Ты отмечен в '+myFights.length+' из '+fights.length+' драк ('+Math.round(participation*100)+'%).',action:'Проверь, совпадали ли твои перемещения с готовностью ключевых способностей и предметов. Низкое участие не всегда ошибка — важно, что команда получила взамен.'});
+        }
+        if(ownFightDeaths>0&&ownTeamDeaths>enemyFightDeaths){
+          focus.push({priority:3,title:'Лучше выбирать момент входа в драку',evidence:'В отмеченных тобой драках команда потеряла '+ownTeamDeaths+' героев, соперник — '+enemyFightDeaths+'. Твои смерти в этих драках: '+ownFightDeaths+'.',action:'Перед началом драки дождись, пока соперник потратит важные способности, и не начинай бой без союзников, способных продолжить атаку.'});
+        }
+        if(networthRank>=4&&mins>=25&&coreLane){
+          focus.push({priority:3,title:'Не отставать по экономике от своей команды',evidence:'Твоё место по net worth среди союзников: '+networthRank+' из '+team.length+'.',action:'Сравни время, потраченное на перемещения и драки, с полученным фармом. Выбирай волны и лагеря, которые можно забрать без риска для важных объектов.'});
+        }
+        focus.sort((a,b)=>a.priority-b.priority);
+        if(focus.length){
+          const lead=focus[0];
+          const leadCard=el('div','ds-tip-card');
+          leadCard.appendChild(el('b','','Главная точка роста · '+lead.title));
+          leadCard.appendChild(el('div','muted-sm',lead.evidence));
+          leadCard.appendChild(el('div','muted-sm','Что попробовать: '+lead.action));
+          advice.appendChild(leadCard);
+          focus.slice(1,3).forEach(item=>{
+            const card=el('div','ds-tip-card');
+            card.appendChild(el('b','',item.title));
+            card.appendChild(el('div','muted-sm',item.evidence));
+            card.appendChild(el('div','muted-sm','Следующий шаг: '+item.action));
+            advice.appendChild(card);
+          });
+        }else{
+          advice.appendChild(el('div','muted-sm','По доступным данным не видно выраженной проблемы по смертям, фарму или участию в драках. Это не означает, что матч сыгран идеально: для оценки решений нужны конкретные эпизоды реплея.'));
+        }
+        if(deathTimes.length&&advantage.length){
+          const deathContext=el('div','ds-tip-card');
+          deathContext.appendChild(el('b','','Контекст смертей по преимуществу'));
+          const examples=deathTimes.slice(0,4).map(x=>{
+            const seconds=n(typeof x==='number'?x:x.time);
+            const minute=Math.min(advantage.length-1,Math.max(0,Math.floor(seconds/60)));
+            const raw=n(advantage[minute]);
+            const teamLead=n(m.player_slot)<128?raw:-raw;
+            const state=teamLead>1000?'твоя команда вела примерно на '+fmt(teamLead)+' золота':teamLead< -1000?'твоя команда отставала примерно на '+fmt(Math.abs(teamLead))+' золота':'золотой перевес был небольшим';
+            return dsFmtMin(seconds)+' — '+state;
+          });
+          deathContext.appendChild(el('div','muted-sm',examples.join(' · ')));
+          deathContext.appendChild(el('div','muted-sm','Это контекст матча на момент смерти, а не оценка точной стоимости ошибки.'));
+          advice.appendChild(deathContext);
+        }
+        sheet.appendChild(advice);
+
+        const strengths=el('div','ds-analysis-section');
+        strengths.appendChild(el('b','','Что получилось хорошо'));
+        const wins=[];
+        if(damageRank>0&&damageRank<=2)wins.push('Ты в топ-2 своей команды по урону героям.');
+        if(networthRank>0&&networthRank<=2)wins.push('У тебя один из двух лучших показателей net worth в команде.');
+        if(towerRank>0&&towerRank<=2&&n(me.tower_damage)>0)wins.push('Ты в топ-2 команды по урону строениям.');
+        if(participation!==null&&participation>=0.65)wins.push('Ты участвовал в '+myFights.length+' из '+fights.length+' командных драк ('+Math.round(participation*100)+'%).');
+        if(n(m.assists)>=10)wins.push('Ты активно помогал команде: '+fmt(m.assists)+' ассистов.');
+        if(wins.length)wins.forEach(w=>strengths.appendChild(el('div','ds-tip-card',w)));
+        else strengths.appendChild(el('div','muted-sm','В доступной статистике пока недостаточно подтверждённых сильных сторон. Это не оценка игрока — нужны дополнительные данные и сравнение с другими матчами на этом герое.'));
+        sheet.appendChild(strengths);
         // Настоящий replay-файл Valve доступен, если OpenDota вернула cluster и replay_salt.
         const replayBox=el('div','ds-analysis-section');
         replayBox.appendChild(el('b','','Реплей Dota 2'));
