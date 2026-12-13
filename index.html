@@ -3120,13 +3120,7 @@ tile.onclick = () => openHeroBuild(h);
         const warnings=el('div','ds-analysis-section');warnings.appendChild(el('b','','Проверка подозрительных сигналов'));
         warnings.appendChild(el('div','muted-sm','Автоматически доказать смурфинг или намеренный слив по одному матчу нельзя. Можно оценить необычные сигналы после анализа нескольких игр аккаунта; этот матч сам по себе не даёт надёжного вердикта.'));
         sheet.appendChild(warnings);
-        const advice=el('div','ds-analysis-section');advice.appendChild(el('b','','Что улучшить в этой игре'));
-        const tips=[];
-        if(Number(m.deaths)/mins>=.25)tips.push(['Слишком частые смерти','Смертей много относительно длительности матча. Перед выходом на опасную линию проверь мини-карту, вижен и позиции соперников.']);
-        if(Number(m.last_hits)/mins<5&&mins>=20)tips.push(['Низкий темп добиваний','Планируй безопасные волны и лагеря между драками; не стой без дела после пуша.']);
-        if(Number(m.assists)+Number(m.kills)<8&&mins>=25)tips.push(['Мало участия в драках','Сверяй тайминги ключевых предметов и подключайся к дракам вокруг Рошана и объектов.']);
-        if(!tips.length)tips.push(['Проверь ключевые решения','Сравни моменты смертей с картой и преимуществом по золоту: не отдавай серии смертей перед важными объектами.']);
-        tips.forEach(([a,b])=>{const c=el('div','ds-tip-card');c.appendChild(el('b','',a));c.appendChild(el('div','muted-sm',b));advice.appendChild(c);});sheet.appendChild(advice);
+        // Старые общие советы по KDA/CS удалены. Персональные выводы строятся только из разобранного .dem.
         // Настоящий replay-файл Valve доступен, если OpenDota вернула cluster и replay_salt.
         const replayBox=el('div','ds-analysis-section');
         replayBox.appendChild(el('b','','Реплей Dota 2'));
@@ -3155,8 +3149,45 @@ tile.onclick = () => openHeroBuild(h);
         replayBox.appendChild(replayUploadButton);replayBox.appendChild(replayUploadInput);
         replayUploadButton.onclick=()=>replayUploadInput.click();
         const drawParsedMovement=(payload)=>{
+          const report=payload&&payload.coach_report;
+          if(report){
+            const reportBox=el('div','ds-analysis-section');
+            reportBox.appendChild(el('b','','DotaStat Replay Coach — разбор по событиям реплея'));
+            const evidence=report.evidence||{};
+            reportBox.appendChild(el('div','muted-sm','Подтверждённые данные: '+(evidence.players||0)+' игроков · '+(evidence.fights||0)+' драк · '+(evidence.objectives||0)+' объектов · '+(evidence.economy_samples||0)+' точек экономики.'));
+            (report.players||[]).forEach(player=>{
+              const card=el('div','ds-tip-card');
+              const stats=player.stats||{};
+              card.appendChild(el('b','',String(player.hero||'Герой')+' · '+String(stats.kills||0)+'/'+String(stats.deaths||0)+'/'+String(stats.assists||0)));
+              const meta=[];
+              if(stats.gpm!=null)meta.push('GPM '+Math.round(Number(stats.gpm)));
+              if(stats.xpm!=null)meta.push('XPM '+Math.round(Number(stats.xpm)));
+              if(stats.last_hits!=null)meta.push('CS '+Math.round(Number(stats.last_hits)));
+              if(stats.net_worth!=null)meta.push('NW '+Math.round(Number(stats.net_worth)).toLocaleString('ru-RU'));
+              card.appendChild(el('div','muted-sm',meta.join(' · ')||'Часть итоговых показателей отсутствует в реплее.'));
+              (player.insights||[]).forEach(insight=>{
+                const item=el('div','muted-sm');
+                item.style.cssText='margin-top:9px;padding-top:8px;border-top:1px solid rgba(255,255,255,.1);';
+                const title=el('b','',String(insight.title||'Наблюдение'));
+                const explanation=el('div','muted-sm',String(insight.explanation||''));
+                const recommendation=el('div','muted-sm',String(insight.recommendation||''));
+                item.appendChild(title);item.appendChild(explanation);item.appendChild(recommendation);card.appendChild(item);
+              });
+              reportBox.appendChild(card);
+            });
+            const timeline=report.timeline||{};
+            if((timeline.fights||[]).length){
+              reportBox.appendChild(el('b','','Командные драки'));
+              (timeline.fights||[]).slice(0,12).forEach(fight=>{
+                const time=Number(fight.start_time??fight.startTime??0);
+                reportBox.appendChild(el('div','muted-sm','Драка '+(fight.fight_index??'')+' · '+(Number.isFinite(time)?dsFmtMin(Math.round(time/60)):'время неизвестно')));
+              });
+            }
+            if((report.limitations||[]).length)reportBox.appendChild(el('div','muted-sm',(report.limitations||[]).join(' ')));
+            sheet.appendChild(reportBox);
+          }
           const rows=payload&&payload.tables&&Array.isArray(payload.tables.positions)?payload.tables.positions:[];
-          if(!rows.length){replayParserStatus.textContent='Реплей обработан, но таблица позиций героев отсутствует.';return;}
+          if(!rows.length){replayParserStatus.textContent=report?'Реплей разобран. Отчёт построен; таблица позиций для анимации отсутствует.':'В реплее нет данных позиций и отчёта тренера.';return;}
           const sample=rows[0],keys=Object.keys(sample);
           const pickKey=tests=>keys.find(k=>tests.some(t=>k.toLowerCase()===t||k.toLowerCase().includes(t)));
           const xKey=pickKey(['x','pos_x','position_x']),yKey=pickKey(['y','pos_y','position_y']);
