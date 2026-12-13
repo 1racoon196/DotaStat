@@ -2677,7 +2677,7 @@ tile.onclick = () => openHeroBuild(h);
         stats:['Моя статистика','Показатели героев по последним 10 матчам'],
         history:['⠿ История матчей','Последние 10 игр. Каждую можно открыть для разбора.'],
         analyze:['🔬 Разобрать матч','Выбери одну из последних 10 игр для просмотра разбора.'],
-        reviews:['📝 История разборов','История разборов появится здесь, когда мы добавим сохранение результатов.'],
+        reviews:['📝 История разборов','Автоматические отчёты по твоим матчам, сохранённые ботом.'],
         coach:['🎓 Твой тренер','Раздел пока готовится. Позже добавим цели, динамику и персональные рекомендации.']
       };
       const [title,subtitle]=headings[type]||headings.stats;
@@ -2748,11 +2748,56 @@ tile.onclick = () => openHeroBuild(h);
           sheet.appendChild(el('div','muted-sm mygame-footnote','Статистика рассчитана по последним '+matches.length+' матчам, которые доступны в OpenDota.'));
         }
       } else if(type==='reviews'){
-        const empty=el('div','mygame-placeholder');
-        empty.appendChild(el('div','mygame-placeholder-icon','📝'));
-        empty.appendChild(el('b','','Пока нет сохранённых разборов'));
-        empty.appendChild(el('div','muted-sm','Позже здесь появится история всех твоих разборов и их результаты.'));
-        sheet.appendChild(empty);
+        const historyBox=el('div','mygame-history-list');
+        historyBox.appendChild(el('div','muted-sm','Загружаем сохранённые автоматические разборы…'));
+        sheet.appendChild(historyBox);
+        const initData=window.Telegram?.WebApp?.initData||'';
+        if(!initData){
+          historyBox.replaceChildren(el('div','mygame-empty','Открой Mini App из Telegram, чтобы загрузить личную историю разборов.'));
+        } else {
+          fetch('https://dotastat-bot.onrender.com/coach/history?limit=30',{
+            cache:'no-store',
+            headers:{'X-Telegram-Init-Data':initData}
+          }).then(async response=>{
+            const data=await response.json().catch(()=>({}));
+            if(!response.ok)throw new Error(data.message||data.error||'Не удалось загрузить историю.');
+            if(state.myGamePanel!=='reviews'||!historyBox.isConnected)return;
+            historyBox.replaceChildren();
+            const reports=Array.isArray(data.reports)?data.reports:[];
+            if(!reports.length){
+              historyBox.appendChild(el('div','mygame-placeholder-icon','📝'));
+              historyBox.appendChild(el('b','','Пока нет автоматических разборов'));
+              historyBox.appendChild(el('div','muted-sm','Когда бот обработает новый матч, отчёт появится здесь и останется доступен после перезапуска сервера.'));
+              return;
+            }
+            reports.forEach(report=>{
+              const player=report.player||{},stats=player.stats||{};
+              const card=el('div','mygame-hero-stat');
+              card.style.cssText='display:block;padding:14px;margin-bottom:10px;border:1px solid var(--border);border-radius:14px;';
+              const top=el('div','flex-between');
+              const hero=el('b','',String(player.hero||'Матч Dota 2'));
+              top.appendChild(hero);
+              top.appendChild(el('span','muted-sm','#'+String(report.match_id)));
+              card.appendChild(top);
+              const date=report.created_at?new Date(report.created_at).toLocaleString('ru-RU',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'Дата неизвестна';
+              card.appendChild(el('div','muted-sm',date+' · K/D/A '+[stats.kills??0,stats.deaths??0,stats.assists??0].join('/')));
+              const metrics=[];
+              [['GPM',stats.gpm],['XPM',stats.xpm],['Добивания',stats.last_hits],['Net worth',stats.net_worth]].forEach(([label,value])=>{if(value!==null&&value!==undefined)metrics.push(label+' '+Math.round(Number(value)));});
+              if(metrics.length)card.appendChild(el('div','muted-sm',metrics.join(' · ')));
+              (Array.isArray(player.insights)?player.insights:[]).slice(0,4).forEach(insight=>{
+                const item=el('div','',String(insight.title||'Наблюдение'));
+                item.style.cssText='font-size:13px;font-weight:700;margin-top:12px;';
+                card.appendChild(item);
+                if(insight.explanation)card.appendChild(el('div','muted-sm',String(insight.explanation)));
+                if(insight.recommendation)card.appendChild(el('div','muted-sm','Совет: '+String(insight.recommendation)));
+              });
+              historyBox.appendChild(card);
+            });
+          }).catch(error=>{
+            if(state.myGamePanel!=='reviews'||!historyBox.isConnected)return;
+            historyBox.replaceChildren(el('div','mygame-empty',error.message||'Не удалось загрузить историю разборов.'));
+          });
+        }
       } else if(type==='coach'){
         const empty=el('div','mygame-placeholder');
         empty.appendChild(el('div','mygame-placeholder-icon','🎓'));
