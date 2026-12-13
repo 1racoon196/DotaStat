@@ -4143,6 +4143,25 @@ talNote.setAttribute('style', 'font-size: 8px !important; color: #6b768e !import
         const tg = window.Telegram.WebApp;
         tg.ready();
         tg.expand();
+
+        // Register the verified Telegram user in the persistent backend database.
+        // Telegram initData is validated server-side; never trust initDataUnsafe for auth.
+        if (tg.initData) {
+          fetch('https://dotastat-bot.onrender.com/account/me', {
+            method: 'GET',
+            headers: { 'X-Telegram-Init-Data': tg.initData }
+          }).then(async response => {
+            if (!response.ok) {
+              const payload = await response.json().catch(() => ({}));
+              throw new Error(payload.error || 'Account registration failed: ' + response.status);
+            }
+            const payload = await response.json();
+            window.DotaStatAccount = payload.user || null;
+            console.info('DotaStat account synchronized with database.');
+          }).catch(error => {
+            console.warn('DotaStat account sync is not available:', error.message);
+          });
+        }
         if (tg.BackButton) {
           tg.BackButton.onClick(() => {
             if (state.inspectHero) {
