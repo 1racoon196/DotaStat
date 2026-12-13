@@ -3288,9 +3288,21 @@ tile.onclick = () => openHeroBuild(h);
           replayParserStatus.textContent='Полный разбор готов: '+rows.length.toLocaleString('ru-RU')+' точек позиций. Можно двигать шкалу и воспроизводить перемещения.';
         };
         replayParserButton.onclick=async()=>{
-          replayParserButton.disabled=true;replayParserButton.textContent='Запускаем…';
-          replayParserStatus.textContent='Отправляем реплей на серверный разбор…';
+          replayParserButton.disabled=true;replayParserButton.textContent='Открываем Playback…';
+          replayParserStatus.textContent='Сначала запрашиваем готовую временную шкалу STRATZ: координаты героев, убийства, смерти и покупки.';
           try{
+            const stratzBase='https://dotastat-bot.onrender.com/stratz/'+encodeURIComponent(m.match_id)+'/playback';
+            const playbackResponse=await fetch(stratzBase);
+            const playbackData=await playbackResponse.json();
+            if(playbackResponse.ok&&playbackData.status==='ready'&&playbackData.tables&&playbackData.tables.positions&&playbackData.tables.positions.length){
+              playbackData.coach_report=null;
+              drawParsedMovement(playbackData);
+              replayParserStatus.textContent='Playback загружен из STRATZ: '+playbackData.tables.positions.length.toLocaleString('ru-RU')+' точек перемещения · '+(playbackData.events||[]).length+' игровых событий.';
+              replayParserButton.textContent='STRATZ Playback загружен';
+              return;
+            }
+            replayParserStatus.textContent=(playbackData.message||'STRATZ Playback недоступен для этого матча.')+' Пробуем разобрать исходный .dem реплей…';
+            replayParserButton.textContent='Разбираем .dem…';
             const base='https://dotastat-bot.onrender.com/replay/'+encodeURIComponent(m.match_id);
             const start=await fetch(base+'/parse',{method:'POST'});
             const initial=await start.json();
